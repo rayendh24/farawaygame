@@ -5,6 +5,7 @@ import entity.CardValue
 import tools.aqua.bgw.visual.ImageVisual
 
 /**
+ * TODO: anpassen an die Karten von Faraway - vllt zwei verschiedene ImageLoader für RegionCards und SanctuaryCards
  * The full raster image containing the suits as rows (plus one special row for blank/back)
  * and values as columns (starting with the ace). As the ordering in the image is not the same
  * as the order in which the suits are declared in [CardSuit], mappings via [row] and [column]
