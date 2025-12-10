@@ -1,7 +1,23 @@
 package entity
 
 /**
- * TODO: Fill with content and add KDoc
+ * Abstract class Card shapes the baseline of the [SanctuaryCard] and [RegionCard]
+ * @property clue shows whether the card contains a clue
+ * @property questPoints the amounts of points player get for fullfilling the quest 
+ * @property night determines whether it's a night card
+ * @property quest the type of quest associated with this card
+ * @property questColors the list of colors associated with this card for the quest
+ * @property symbol the [Symbol] on the card
+ * @property questSymbol the list of symbol(s) associated with this card for the quest
  */
-abstract class Card {
+abstract class Card(
+    val clue: Boolean,
+    val questPoints: Int,
+    val night: Boolean
+) {
+    abstract val color : Color
+    abstract val quest: QuestType
+    abstract val questColors: List<Color>
+    abstract val symbol: Symbol?
+    abstract val questSymbol : List<Symbol>
 }
