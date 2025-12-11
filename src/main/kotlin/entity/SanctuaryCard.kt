@@ -1,7 +1,23 @@
 package entity
 
 /**
- * TODO: Fill with content and add KDoc and change parameters in Card
+ * Represents the Sanctuary Card
+ * @param clue shows whether the card has a clue or not
+ * @param questPoints determines the points a player gets if the quest is completed
+ * @param night determines whether it's a night card or not
+ * @property quest represents the [QuestType] of the card
+ * @property questColors is the list of colors the quest requires
+ * @property symbol is the [Symbol] on the card (if there is one)
+ * @property color is the color of the card
+ * @property questSymbol is the list of [Symbol](s) the quest requires
  */
-class SanctuaryCard() : Card(){
-}
+class SanctuaryCard(
+    clue: Boolean,
+    questPoints: Int,
+    night: Boolean,
+    override val quest: QuestType,
+    override val questColors: List<Color>,
+    override val symbol: Symbol?,
+    override val color :  Color,
+    override val questSymbol : List<Symbol>,
+) : Card(clue,questPoints,night)
