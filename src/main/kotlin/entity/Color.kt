@@ -8,5 +8,6 @@ enum class Color {
     BLUE,
     RED,
     GREEN,
-    YELLOW
+    YELLOW,
+    COLORLESS
 }
