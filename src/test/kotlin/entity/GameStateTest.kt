@@ -21,7 +21,7 @@ class GameStateTest {
       night        = true,
       quest        = QuestType.COLOR,
       questColors  = listOf(Color.RED, Color.BLUE),
-      symbol       = null,
+      symbol       = listOf(),
       color        = Color.BLUE,
       questSymbol  = listOf(),
       regionTime   = 20,
@@ -33,7 +33,7 @@ class GameStateTest {
       night        = false,
       quest        = QuestType.CLUE,
       questColors  = listOf(),
-      symbol       = Symbol.ANIMAL,
+      symbol       = listOf(Symbol.ANIMAL),
       color        = Color.COLORLESS,
       questSymbol  = listOf(Symbol.MINERAL)
     )
