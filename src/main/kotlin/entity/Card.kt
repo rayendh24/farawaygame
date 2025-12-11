@@ -7,7 +7,7 @@ package entity
  * @property night determines whether it's a night card
  * @property quest the type of quest associated with this card
  * @property questColors the list of colors associated with this card for the quest
- * @property symbol the [Symbol] on the card
+ * @property symbol a list of [Symbol]s on the card
  * @property questSymbol the list of symbol(s) associated with this card for the quest
  */
 abstract class Card(
@@ -18,6 +18,6 @@ abstract class Card(
     abstract val color : Color
     abstract val quest: QuestType
     abstract val questColors: List<Color>
-    abstract val symbol: Symbol?
+    abstract val symbol: List<Symbol>
     abstract val questSymbol : List<Symbol>
 }
