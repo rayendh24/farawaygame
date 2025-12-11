@@ -11,6 +11,7 @@ package entity
  */
 class GameState(
   var currentPlayer : Int,
+  var currentRound  : Int,
   var phase : Phase
 ) 
 {
@@ -30,7 +31,8 @@ class GameState(
   fun clone() : GameState  {
     val clonedState = GameState(
       currentPlayer = this.currentPlayer,
-      phase         = this.phase
+      phase         = this.phase,
+      currentRound  = this.currentRound
     )
 
     clonedState.players.addAll(this.players)

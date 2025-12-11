@@ -53,7 +53,8 @@ class GameStateTest {
     )
     gameState = GameState(
         currentPlayer    = 0,
-        phase           = Phase.SELECT_SANCTUARY_CARD,
+        phase            = Phase.SELECT_SANCTUARY_CARD,
+        currentRound     = 0
     )
     gameState.players.add(player1)
     gameState.players.add(bot)
@@ -68,6 +69,7 @@ class GameStateTest {
     fun testGameStateCloning() {
         assertTrue(gameState.players.equals(clonedState.players))
         assertTrue(gameState.phase.equals(clonedState.phase))
+        assertTrue(gameState.currentRound.equals(clonedState.currentRound))
         assertTrue(gameState.drawPileSanctuary.equals(clonedState.drawPileSanctuary))
         assertTrue(gameState.drawPileRegion.equals(clonedState.drawPileRegion))
     }
