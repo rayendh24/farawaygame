@@ -17,7 +17,7 @@ class SanctuaryCard(
     night: Boolean,
     override val quest: QuestType,
     override val questColors: List<Color>,
-    override val symbol: Symbol?,
+    override val symbol: List<Symbol>,
     override val color :  Color,
     override val questSymbol : List<Symbol>,
 ) : Card(clue,questPoints,night)
