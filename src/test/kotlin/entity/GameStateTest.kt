@@ -1,0 +1,75 @@
+package entity
+
+import kotlin.test.BeforeTest
+import kotlin.test.assertTrue
+import org.junit.jupiter.api.Test
+
+class GameStateTest {
+    private lateinit var player1 : Player
+    private lateinit var bot : Player
+    private lateinit var gameState : GameState
+    private lateinit var clonedState: GameState
+    private lateinit var testSanctuaryCard : SanctuaryCard
+    private lateinit var testRegionCard : RegionCard
+
+    @BeforeTest
+    fun setup() {
+
+    testRegionCard = RegionCard(
+      clue         = false,
+      questPoints  = 10,
+      night        = true,
+      quest        = QuestType.COLOR,
+      questColors  = listOf(Color.RED, Color.BLUE),
+      symbol       = null,
+      color        = Color.BLUE,
+      questSymbol  = listOf(),
+      regionTime   = 20,
+      conditions   = listOf(Symbol.MINERAL)
+    )
+    testSanctuaryCard = SanctuaryCard(
+      clue         = true,
+      questPoints  = 5,
+      night        = false,
+      quest        = QuestType.CLUE,
+      questColors  = listOf(),
+      symbol       = Symbol.ANIMAL,
+      color        = Color.COLORLESS,
+      questSymbol  = listOf(Symbol.MINERAL)
+    )
+    player1 = Player(
+      name = "Player1",
+      type = PlayerType.LOCAL
+    )
+    player1.hand.add(testRegionCard)
+    player1.playedRegionCards.add(testRegionCard)
+    player1.selectableSanctuaryCards.add(testSanctuaryCard)
+    player1.playedSanctuaryCards.add(testSanctuaryCard)
+
+    bot = Player(
+        name            = "Bot",
+        type            = PlayerType.BOT,
+        botDifficulty   = 2,
+    )
+    gameState = GameState(
+        currentPlayer    = 0,
+        phase           = Phase.SELECT_SANCTUARY_CARD,
+    )
+    gameState.players.add(player1)
+    gameState.players.add(bot)
+    gameState.drawPileSanctuary.add(testSanctuaryCard)
+    gameState.drawPileRegion.add(testRegionCard)
+    gameState.availableRegionCards.add(testRegionCard)
+
+    clonedState = gameState.clone()
+    }
+
+    @Test
+    fun testGameStateCloning() {
+        assertTrue(gameState.players.equals(clonedState.players))
+        assertTrue(gameState.phase.equals(clonedState.phase))
+        assertTrue(gameState.drawPileSanctuary.equals(clonedState.drawPileSanctuary))
+        assertTrue(gameState.drawPileRegion.equals(clonedState.drawPileRegion))
+    }
+
+}

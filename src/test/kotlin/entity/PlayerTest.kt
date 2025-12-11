@@ -2,6 +2,7 @@ package entity
 
 import kotlin.test.BeforeTest
 import kotlin.test.assertTrue
+import org.junit.jupiter.api.Test
 
 class PlayerTest {
   
@@ -46,6 +47,7 @@ class PlayerTest {
     player2 = player1.clone()
   }
 
+  @Test
   fun testPlayerCloning() {
     assertTrue(player1.name.equals(player2.name))
     assertTrue(player1.type.equals(player2.type))
