@@ -16,11 +16,11 @@ class RegionCard(
     clue: Boolean,
     questPoints: Int,
     night: Boolean,
-    override val quest: QuestType,
-    override val questColors: List<Color>,
-    override val symbol: List<Symbol>,
-    override val color:  Color,
-    override val questSymbol: List<Symbol>,
     val regionTime: Int,
-    val conditions: List<Symbol>
-) : Card(clue, questPoints, night) {}
+    val conditions: List<Symbol>            = listOf(),
+    override val quest: QuestType           = QuestType.NONE,
+    override val questColors: List<Color>   = listOf(),
+    override val symbol: List<Symbol>       = listOf(),
+    override val color:  Color              = Color.COLORLESS,
+    override val questSymbol: List<Symbol>  = listOf(),
+) : Card(clue, questPoints, night)
