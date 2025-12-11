@@ -4,6 +4,10 @@ import kotlin.test.BeforeTest
 import kotlin.test.assertTrue
 import org.junit.jupiter.api.Test
 
+/**
+ * This class contains the test data we use to check if we can successfully clone the [GameState]
+ * objects 
+ */ 
 class GameStateTest {
     private lateinit var player1 : Player
     private lateinit var bot : Player
@@ -12,6 +16,10 @@ class GameStateTest {
     private lateinit var testSanctuaryCard : SanctuaryCard
     private lateinit var testRegionCard : RegionCard
 
+    /**
+     * This function is used to set up test data,
+     * it runs before all tests, hence the @BeforeTest tag
+     */ 
     @BeforeTest
     fun setup() {
 
@@ -65,6 +73,9 @@ class GameStateTest {
     clonedState = gameState.clone()
     }
 
+    /**
+     * tests if all attributes of the [GameState] object is cloned correctly
+     */ 
     @Test
     fun testGameStateCloning() {
         assertTrue(gameState.players.equals(clonedState.players))

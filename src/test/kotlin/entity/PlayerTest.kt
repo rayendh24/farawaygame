@@ -4,13 +4,22 @@ import kotlin.test.BeforeTest
 import kotlin.test.assertTrue
 import org.junit.jupiter.api.Test
 
+/**
+ * This class contains the test data we use to check if we can successfully clone the [Player]
+ * objects 
+ */ 
+
 class PlayerTest {
-  
+
   private lateinit var player1 : Player
   private lateinit var player2 : Player
   private lateinit var testRegionCard : RegionCard
   private lateinit var testSanctuaryCard : SanctuaryCard
 
+  /**
+   * This function is used to set up test data,
+   * it runs before all tests, hence the @BeforeTest tag
+   */ 
   @BeforeTest
   fun setup() {
     testRegionCard = RegionCard(
@@ -47,6 +56,9 @@ class PlayerTest {
     player2 = player1.clone()
   }
 
+  /**
+   * tests if all attributes of the [Player] object is cloned correctly
+   */ 
   @Test
   fun testPlayerCloning() {
     assertTrue(player1.name.equals(player2.name))
