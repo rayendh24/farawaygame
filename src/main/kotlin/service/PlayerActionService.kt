@@ -1,0 +1,150 @@
+package service
+
+import entity.*
+
+/**
+ * Service layer class providing the logic for the possible actions a player can perform in Faraway.
+ *
+ * @param rootService The [RootService] instance to access other service methods and the entity layer.
+ */
+class PlayerActionService(private val rootService: RootService) : AbstractRefreshingService() {
+
+
+    /**
+     * Finalizes the player's starting hand by selecting a specific subset of cards from the initially dealt cards.
+     * This is primarily used for the advanced game variant (drafting the start hand), otherwise the cards are dealt to the player by system (No drafting needed).
+     *
+     * @param handCards The list of cards the player has chosen to keep (or rather,  received).
+     *
+     * Preconditions:
+     * - The GameState must be `INITIALIZED` and `ACTIV`
+     * - The `handCards` list must contain the valid number of cards according to the rules (e.g., 3 cards).
+     *
+     * Postconditions:
+     * - The player's hand is updated to contain only the cards in `handCards`.
+     * - Any unselected cards are removed from the game and goes under the region card pile).
+     * - Once all players have made their selection, the game transitions to endPhase() and the first active round.
+     * - The `refresh` methods are called to reflect the new game state.
+     *
+     * @returns This method has no return value (`Unit`).
+     * @param handCards: Eine Liste von [RegionCard]s
+     * @throws IllegalStateException If the game is not initialized or active (optionally use require not throw)
+     * @throws IllegalArgumentException If the list size is incorrect or contains invalid cards.
+     */
+    fun selectStartHand(handCards: List<RegionCard>) {
+        // Method Implementation
+    }
+
+    /**
+     * Allows the player to play a region card into the exploration field.
+     *
+     * @param regionCard the [RegionCard] selected by the player
+     *
+     * Preconditions:
+     * - A game is running
+     * - The game is in PLAY_HAND_CARD phase
+     * - regionCard is in player's hand
+     *
+     * Postconditions:
+     * - The region card is added into exploration field
+     *
+     * @returns This method has no return value
+     *
+     * @throws IllegalStateException if no game is running
+     * @throws IllegalArgumentException if game not in PLAY_HAND_CARD phase
+     * @throws IllegalArgumentException if regionCard not in player's hand
+     */
+    fun playRegionCard(regionCard: RegionCard) {
+        // Method implementation
+    }
+
+    /**
+     * Allows the player to play the selected sanctuary card.
+     *
+     * @param sanctuaryCard the [SanctuaryCard] selected by the player
+     *
+     * Preconditions:
+     * - A game is running
+     * - It is not the first round of the game
+     * - The player has played a region card
+     * - The region card on the left of the recently played card has a smaller number
+     * - sanctuaryCard is in selectableSanctuaryCards
+     *
+     * Postconditions:
+     * - The sanctuary card is added into exploration field
+     *
+     * @returns This method has no return value
+     *
+     * @throws IllegalStateException if no game is running
+     * @throws IllegalArgumentException if the game is in the first round
+     * @throws IllegalArgumentException if the player has not played a region card
+     */
+    fun selectSanctuaryCard(sanctuaryCard: SanctuaryCard) {
+        // Method implementation
+    }
+
+    /**
+     * Enables the current player to select a specific region card from the game field.
+     *
+     * @param regionCard The region card that the player wishes to select.
+     *
+     * Preconditions:
+     * - The GameState must be `ACTIVE` (the game is running).
+     * - The passed `regionCard` must be present in the current central game display.
+     * - It must be the current player's turn to select a card.
+     *
+     * Postconditions:
+     * - The `regionCard` is removed from the game field.
+     * - The `regionCard` is added to the current player's hand.
+     * - The `refreshAfterSelectRegionCard` refresher is called to update the UI.
+     *
+     * @returns This method has no return value (`Unit`).
+     *
+     * @throws IllegalStateException If the game is not initialized or active (optionally use require not throw)
+     * @throws IllegalArgumentException If `regionCard` is null or not found in the game field.
+     */
+    fun selectRegionCard(regionCard: RegionCard) {
+        // Method Implementation
+    }
+
+    /**
+     * Allows the player to undo an action during a local game.
+     *
+     * Preconditions:
+     * - A game is running
+     * - It is not the start of the game (undoStack is not empty)
+     *
+     * Postconditions:
+     * - Current game state is cloned into redoStack
+     * - Game state is set to previous game state
+     *
+     * @returns This method has no return value
+     *
+     * @throws IllegalStateException if no game is running
+     * @throws IllegalArgumentException if undoStack is empty
+     */
+    fun undo() {
+        // Method implementation
+    }
+
+    /**
+     * Allows the player to redo an action during a local game.
+     *
+     * Preconditions:
+     * - A game is running
+     * - Undo already occurred at least once (redoStack is not empty)
+     *
+     * Postconditions:
+     * - Current game state is cloned into undoStack
+     * - Game state is set to next game state
+     *
+     * @returns This method has no return value
+     *
+     * @throws IllegalStateException if no game is running
+     * @throws IllegalArgumentException if redoStack is empty
+     */
+    fun redo() {
+        // Method implementation
+    }
+
+}
