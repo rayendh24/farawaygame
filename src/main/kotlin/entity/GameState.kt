@@ -1,5 +1,5 @@
 package entity
-import kotlinx.serialization.Serializable
+
 /**
  * GameState stores all necessary information about the current game
  * @property currentPlayer determines the index of the current player
@@ -9,30 +9,37 @@ import kotlinx.serialization.Serializable
  * @property drawPileRegion stores all [RegionCard]s we will draw in the game
  * @property availableRegionCards contains the [RegionCard]s players choose from the center of the board after placing their [RegionCard]s to the journey path
  */
-@Serializable
 class GameState(
   var currentPlayer : Int,
   var currentRound  : Int,
-  var phase : Phase,
-  val players : MutableList<Player> = mutableListOf(),
-  val drawPileSanctuary : MutableList<SanctuaryCard> = mutableListOf(),
-  val drawPileRegion : MutableList<RegionCard> = mutableListOf(),
-  val availableRegionCards : MutableList<RegionCard> = mutableListOf()
+  var phase : Phase
 ) 
 {
+  val players : MutableList<Player> = mutableListOf()
+
+  val drawPileSanctuary : MutableList<SanctuaryCard> = mutableListOf()
+
+  val drawPileRegion : MutableList<RegionCard> = mutableListOf()
+
+  val availableRegionCards : MutableList<RegionCard> = mutableListOf()
+
+
   /**
    * Clones the current game state and returns a new [GameState] object
    * @returns a [GameState] object
    */
   fun clone() : GameState  {
-    return GameState(
-      currentPlayer             = this.currentPlayer,
-      phase                     = this.phase,
-      currentRound              = this.currentRound,
-      players                   = this.players,
-      drawPileSanctuary         = this.drawPileSanctuary,
-      drawPileRegion            = this.drawPileRegion,
-      availableRegionCards      = this.availableRegionCards
+    val clonedState = GameState(
+      currentPlayer = this.currentPlayer,
+      phase         = this.phase,
+      currentRound  = this.currentRound
     )
+
+    clonedState.players.addAll(this.players)
+    clonedState.drawPileSanctuary.addAll(this.drawPileSanctuary)
+    clonedState.drawPileRegion.addAll(this.drawPileRegion)
+    clonedState.availableRegionCards.addAll(this.availableRegionCards)
+
+    return clonedState
   }
 }

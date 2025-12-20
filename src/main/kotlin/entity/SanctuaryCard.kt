@@ -1,6 +1,5 @@
 package entity
-import kotlinx.serialization.Serializable
-import kotlinx.serialization.SerialName
+
 /**
  * Represents the Sanctuary Card
  * @param clue shows whether the card has a clue or not
@@ -12,15 +11,14 @@ import kotlinx.serialization.SerialName
  * @property color is the color of the card
  * @property questSymbol is the list of [Symbol](s) the quest requires
  */
-@Serializable
-@SerialName("SanctuaryCard")
 class SanctuaryCard(
-    override val clue: Boolean,
-    override val questPoints: Int,
-    override val night: Boolean,
+    clue: Boolean,
+    questPoints: Int,
+    night: Boolean,
     override val quest: QuestType           = QuestType.NONE,
     override val color :  Color             = Color.COLORLESS,
     override val questColors: List<Color>   = listOf(),
     override val symbol: List<Symbol>       = listOf(),
     override val questSymbol : List<Symbol> = listOf(),
-) : Card()
+
+) : Card(clue,questPoints,night)

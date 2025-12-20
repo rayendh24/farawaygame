@@ -1,5 +1,5 @@
 package entity
-import kotlinx.serialization.Serializable
+
 /**
  * Abstract class Card shapes the baseline of the [SanctuaryCard] and [RegionCard]
  * @property clue shows whether the card contains a clue
@@ -10,11 +10,11 @@ import kotlinx.serialization.Serializable
  * @property symbol a list of [Symbol]s on the card
  * @property questSymbol the list of symbol(s) associated with this card for the quest
  */
-@Serializable
-abstract class Card() {
-    abstract val clue: Boolean
-    abstract val questPoints: Int
-    abstract val night: Boolean
+abstract class Card(
+    val clue: Boolean,
+    val questPoints: Int,
+    val night: Boolean
+) {
     abstract val color : Color
     abstract val quest: QuestType
     abstract val questColors: List<Color>
