@@ -1,6 +1,7 @@
 package service
 
 import entity.*
+import kotlin.checkNotNull
 
 /**
  * Service layer class providing the logic for the possible actions a player can perform in Faraway.
@@ -101,10 +102,18 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
      * @returns This method has no return value (`Unit`).
      *
      * @throws IllegalStateException If the game is not initialized or active (optionally use require not throw)
-     * @throws IllegalArgumentException If `regionCard` is null or not found in the game field.
+     * @throws IllegalArgumentException If `regionCard` is not in the game field.
      */
     fun selectRegionCard(regionCard: RegionCard) {
-        // Method Implementation
+        val game = checkNotNull(rootService.currentGame) { "Game is not initialized yet!" }
+        val currentState = checkNotNull(game.currentState) { "There is no game running!" }
+        require(regionCard in currentState.availableRegionCards) { "Selected region card should be in game field!" }
+        val currentPlayer = currentState.players[currentState.currentPlayer % currentState.players.size]
+        currentState.availableRegionCards.remove(regionCard)
+        currentPlayer.hand.add(regionCard)
+        println("${currentPlayer.name} selected the card ${regionCard}")
+
+        onAllRefreshables { refreshAfterSelectRegionCard(regionCard) }
     }
 
     /**
