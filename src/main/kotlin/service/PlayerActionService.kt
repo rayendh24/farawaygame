@@ -2,6 +2,9 @@ package service
 
 import entity.*
 import kotlin.checkNotNull
+import kotlinx.serialization.json.*
+import kotlinx.serialization.SerializationException
+import java.io.File
 
 /**
  * Service layer class providing the logic for the possible actions a player can perform in Faraway.
@@ -154,6 +157,42 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
      */
     fun redo() {
         // Method implementation
+    }
+
+
+    /**
+     * loads the [currentGame] from a JSON file
+     * @param saveFile the file game tries to load the GameState 
+     * from (set by default for testing purposes)
+     * @throws IllegalArgumentException if the save file doesn't exist,
+     * cannot read or is not a file.
+     * @throws IllegalStateException if the game cannot load for some reason
+     */
+    fun loadGame(saveFile : File = File("savegame.json")) {
+      val json = Json {
+        prettyPrint = true
+        ignoreUnknownKeys = true
+      }
+      require(saveFile.exists()) { "Save file doesn't exist!" }
+      require(saveFile.isFile()) { "Path is not a file!" }
+      require(saveFile.canRead()) { "Cannot read the save file!" }
+
+      try {
+        val jsonFile = saveFile.readText()
+        require(jsonFile.isNotBlank()) { "Save file is empty" }
+        val loadedGame = json.decodeFromString<FarawayGame>(jsonFile)
+        rootService.currentGame = loadedGame
+
+        onAllRefreshables { refreshAfterLoadGame() }
+
+        println("Game loaded successfully from ${saveFile.absolutePath}")
+      } catch(e : SerializationException) {
+        throw IllegalStateException("Save file contains invalid JSON", e)
+      }
+    }
+
+    fun saveGame() {
+
     }
 
 }
