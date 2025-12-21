@@ -1,5 +1,5 @@
 package entity
-
+import kotlinx.serialization.Serializable
 
 /**
  * FarawayGame contains all entity information necessary for the entity layer and creates
@@ -10,8 +10,9 @@ package entity
  * @property redoStack contains the `GameState` objects that were undone,
  * allowing actions to be redone using [PlayerActionService.redo].
  * */
+ @Serializable
  class FarawayGame {
    var currentState : GameState? = null
-   val redoStack   : ArrayDeque<GameState> = ArrayDeque()
-   val undoStack   : ArrayDeque<GameState> = ArrayDeque()
+   val redoStack    : MutableList<GameState> = mutableListOf()
+   val undoStack    : MutableList<GameState> = mutableListOf()
  }
