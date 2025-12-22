@@ -2,9 +2,11 @@ package service
 
 import entity.*
 import kotlin.checkNotNull
-import kotlinx.serialization.json.*
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.encodeToString
 import kotlinx.serialization.SerializationException
 import java.io.File
+import java.io.IOException
 
 /**
  * Service layer class providing the logic for the possible actions a player can perform in Faraway.
@@ -191,8 +193,31 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
       }
     }
 
+    /**
+     * Saves the [currentGame] data into a JSON file at project root
+     * @throws IllegalArgumentException if the file can't be written
+     * @throws IllegalStateException if [currentGame] is null
+     */
     fun saveGame() {
-
+      val game = checkNotNull(rootService.currentGame) { "There is no game to save!" }
+      val json = Json {
+        prettyPrint = true
+        ignoreUnknownKeys = true
+        encodeDefaults = true
+      }
+      val saveFile = File("savegame.json")
+      if(!saveFile.exists()) {
+        saveFile.createNewFile() 
+      }
+      require(saveFile.canWrite()) { "Can't write into the save file!" }
+      try {
+        val jsonData = json.encodeToString<FarawayGame>(game)
+        saveFile.writeText(jsonData)
+      } catch(e: IOException) {
+        throw IllegalStateException("Failed to save game: ${e.message}", e)
+      } catch(e: Exception) {
+        throw IllegalStateException("Unexpected error saving game: ${e.message}", e)
+      }
     }
 
 }
