@@ -28,7 +28,7 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
      *
      * Postconditions:
      * - The player's hand is updated to contain only the cards in `handCards`.
-     * - Any unselected cards are removed from the game and goes under the region card pile).
+     * - Any unselected cards are removed from the game and goes under the region card pile().
      * - Once all players have made their selection, the game transitions to endPhase() and the first active round.
      * - The `refresh` methods are called to reflect the new game state.
      *
@@ -116,7 +116,7 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
         val currentPlayer = currentState.players[currentState.currentPlayer % currentState.players.size]
         currentState.availableRegionCards.remove(regionCard)
         currentPlayer.hand.add(regionCard)
-        println("${currentPlayer.name} selected the card ${regionCard}")
+        println("${currentPlayer.name} selected the card $regionCard")
 
         onAllRefreshables { refreshAfterSelectRegionCard(regionCard) }
     }
@@ -170,7 +170,7 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
 
 
     /**
-     * loads the [currentGame] from a JSON file
+     * loads the [RootService.currentGame] from a JSON file
      * @param saveFile the file game tries to load the GameState 
      * from (set by default for testing purposes)
      * @throws IllegalArgumentException if the save file doesn't exist,
@@ -201,9 +201,9 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
     }
 
     /**
-     * Saves the [currentGame] data into a JSON file at project root
+     * Saves the currentGame data into a JSON file at project root
      * @throws IllegalArgumentException if the file can't be written
-     * @throws IllegalStateException if [currentGame] is null
+     * @throws IllegalStateException if currentGame is null
      */
     fun saveGame() {
       val game = checkNotNull(rootService.currentGame) { "There is no game to save!" }
