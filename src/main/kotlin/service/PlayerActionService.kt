@@ -60,6 +60,7 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
         val currentState = checkNotNull(game.currentState) { "There is no game running!" }
         require(currentState.phase == Phase.PLAY_HAND_CARD)
         val currentPlayer = currentState.players[currentState.currentPlayer]
+        require(regionCard in currentPlayer.hand) { "Played region card was not in player's hand!" }
         currentPlayer.hand.remove(regionCard)
         currentPlayer.playedRegionCards.add(regionCard)
         println("${currentPlayer.name} played a region card.")
