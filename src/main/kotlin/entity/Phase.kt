@@ -5,7 +5,7 @@ package entity
  * play a hand card, select a sanctuary card, select a region card
  */
 enum class Phase {
+    SELECT_STARTING_HAND,
     PLAY_HAND_CARD,
-    SELECT_SANCTUARY_CARD,
-    SELECT_REGION_CARD
+    SELECT_CARDS
 }

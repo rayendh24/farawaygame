@@ -33,7 +33,7 @@ class SelectRegionCardTest {
     state = GameState(
       currentPlayer = 0,
       currentRound  = 1,
-      phase         = Phase.SELECT_REGION_CARD
+      phase         = Phase.SELECT_CARDS
     )
     game  = FarawayGame()
     testRegionCard1 = RegionCard(

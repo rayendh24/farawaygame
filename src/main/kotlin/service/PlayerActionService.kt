@@ -18,7 +18,7 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
      * @param handCards The list of cards the player has chosen to keep (or rather,  received).
      *
      * Preconditions:
-     * - The GameState must be `INITIALIZED` and `ACTIV`
+     * - The GameState must be `INITIALIZED` and `ACTIVE`
      * - The `handCards` list must contain the valid number of cards according to the rules (e.g., 3 cards).
      *
      * Postconditions:
@@ -28,12 +28,14 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
      * - The `refresh` methods are called to reflect the new game state.
      *
      * @returns This method has no return value (`Unit`).
-     * @param handCards: Eine Liste von [RegionCard]s
+     * @param handCards: A list of [RegionCard]s
      * @throws IllegalStateException If the game is not initialized or active (optionally use require not throw)
      * @throws IllegalArgumentException If the list size is incorrect or contains invalid cards.
      */
     fun selectStartHand(handCards: List<RegionCard>) {
-        // Method Implementation
+        val game = checkNotNull(rootService.currentGame) { "Game is not initialized yet!" }
+        val currentState = checkNotNull(game.currentState) { "There is no game running!" }
+
     }
 
     /**
