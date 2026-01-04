@@ -23,7 +23,7 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
      *
      * Postconditions:
      * - The player's hand is updated to contain only the cards in `handCards`.
-     * - Any unselected cards are removed from the game and goes under the region card pile).
+     * - Any unselected cards are removed from the game and goes under the region card pile.
      * - Once all players have made their selection, the game transitions to endPhase() and the first active round.
      * - The `refresh` methods are called to reflect the new game state.
      *
@@ -35,7 +35,16 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
     fun selectStartHand(handCards: List<RegionCard>) {
         val game = checkNotNull(rootService.currentGame) { "Game is not initialized yet!" }
         val currentState = checkNotNull(game.currentState) { "There is no game running!" }
-
+        val player = currentState.players[currentState.currentPlayer % currentState.players.size]
+        require(currentState.phase == Phase.SELECT_STARTING_HAND)
+        require(handCards.size == 3) { "Amount of selected hand cards must be 3." }
+        require(player.hand.containsAll(handCards)) { "Selected card(s) are not in player's hand." }
+        val unselectedCards = player.hand.filter { it !in handCards }
+        player.hand.removeAll(unselectedCards)
+        currentState.drawPileRegion.addAll(unselectedCards)
+        val clonedState = currentState.clone()
+        game.undoStack.add(clonedState)
+        rootService.gameService.endTurn()
     }
 
     /**
