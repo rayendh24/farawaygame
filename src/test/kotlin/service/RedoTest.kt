@@ -40,12 +40,12 @@ class RedoTest {
     val gameState = GameState(
       currentPlayer = 0,
       currentRound  = 4,
-      phase         = Phase.SELECT_REGION_CARD
+      phase         = Phase.SELECT_STARTING_HAND
     )
     val gameStateAtStack = GameState(
       currentPlayer  = 1,
       currentRound   = 3,
-      phase          = Phase.SELECT_REGION_CARD
+      phase          = Phase.SELECT_CARDS
     )
     game.currentState = gameState
     game.redoStack.add(gameStateAtStack)
@@ -65,12 +65,12 @@ class RedoTest {
     val gameState = GameState(
       currentPlayer = 0,
       currentRound  = 4,
-      phase         = Phase.SELECT_REGION_CARD
+      phase         = Phase.SELECT_STARTING_HAND
     )
     val gameStateAtStack = GameState(
       currentPlayer  = 1,
       currentRound   = 3,
-      phase          = Phase.SELECT_REGION_CARD
+      phase          = Phase.PLAY_HAND_CARD
     )
     game.currentState = gameState
     game.redoStack.add(gameStateAtStack)
@@ -89,7 +89,7 @@ class RedoTest {
     val gameState = GameState(
       currentPlayer = 0,
       currentRound  = 4,
-      phase         = Phase.SELECT_REGION_CARD
+      phase         = Phase.SELECT_STARTING_HAND
     )
     game.currentState = gameState
     assertThrows<IllegalArgumentException> {
