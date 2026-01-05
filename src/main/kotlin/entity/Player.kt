@@ -1,5 +1,5 @@
 package entity
-
+import kotlinx.serialization.Serializable
 /**
  * [Player] class represents the players that partake in FarawayGame.
  * @property score is the score players get at the end of the game which determines the winner
@@ -11,6 +11,7 @@ package entity
  * @property selectableSanctuaryCards the [SanctuaryCard]s player choose after gaining during the their turn
  * @property playedSanctuaryCards the [SanctuaryCard]s player selects during the game and stays on the left side of journey path
  */
+@Serializable
 class Player(
   var score : Int = 0,
   val name : String,

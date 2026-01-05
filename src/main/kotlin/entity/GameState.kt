@@ -1,5 +1,5 @@
 package entity
-
+import kotlinx.serialization.Serializable
 /**
  * GameState stores all necessary information about the current game
  * @property currentPlayer determines the index of the current player
@@ -9,7 +9,8 @@ package entity
  * @property drawPileRegion stores all [RegionCard]s we will draw in the game
  * @property availableRegionCards contains the [RegionCard]s players choose from the center of the board after placing their [RegionCard]s to the journey path
  */
-class GameState(
+@Serializable
+data class GameState(
   var currentPlayer : Int,
   var currentRound  : Int,
   var phase : Phase
