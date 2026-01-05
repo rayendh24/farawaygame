@@ -16,29 +16,40 @@ import java.io.IOException
 class PlayerActionService(private val rootService: RootService) : AbstractRefreshingService() {
 
 
-    /**
-     * Finalizes the player's starting hand by selecting a specific subset of cards from the initially dealt cards.
-     * This is primarily used for the advanced game variant (drafting the start hand), otherwise the cards are dealt to the player by system (No drafting needed).
-     *
-     * @param handCards The list of cards the player has chosen to keep (or rather,  received).
-     *
-     * Preconditions:
-     * - The GameState must be `INITIALIZED` and `ACTIV`
-     * - The `handCards` list must contain the valid number of cards according to the rules (e.g., 3 cards).
-     *
-     * Postconditions:
-     * - The player's hand is updated to contain only the cards in `handCards`.
-     * - Any unselected cards are removed from the game and goes under the region card pile().
-     * - Once all players have made their selection, the game transitions to endPhase() and the first active round.
-     * - The `refresh` methods are called to reflect the new game state.
-     *
-     * @returns This method has no return value (`Unit`).
-     * @param handCards: Eine Liste von [RegionCard]s
-     * @throws IllegalStateException If the game is not initialized or active (optionally use require not throw)
-     * @throws IllegalArgumentException If the list size is incorrect or contains invalid cards.
-     */
+  /**
+   * Finalizes the player's starting hand by selecting a specific subset of cards from the initially dealt cards.
+   * This is primarily used for the advanced game variant (drafting the start hand), otherwise the cards are dealt to the player by system (No drafting needed).
+   *
+   * @param handCards The list of cards the player has chosen to keep (or rather,  received).
+   *
+   * Preconditions:
+   * - The GameState must be `INITIALIZED` and `ACTIVE`
+   * - The `handCards` list must contain the valid number of cards according to the rules (e.g., 3 cards).
+   *
+   * Postconditions:
+   * - The player's hand is updated to contain only the cards in `handCards`.
+   * - Any unselected cards are removed from the game and goes under the region card pile.
+   * - Once all players have made their selection, the game transitions to endPhase() and the first active round.
+   * - The `refresh` methods are called to reflect the new game state.
+   *
+   * @returns This method has no return value (`Unit`).
+   * @param handCards: A list of [RegionCard]s
+   * @throws IllegalStateException If the game is not initialized or active (optionally use require not throw)
+   * @throws IllegalArgumentException If the list size is incorrect or contains invalid cards.
+   */
     fun selectStartHand(handCards: List<RegionCard>) {
-        // Method Implementation
+      val game = checkNotNull(rootService.currentGame) { "Game is not initialized yet!" }
+      val currentState = checkNotNull(game.currentState) { "There is no game running!" }
+      val player = currentState.players[currentState.currentPlayer % currentState.players.size]
+      require(currentState.phase == Phase.SELECT_STARTING_HAND)
+      require(handCards.size == 3) { "Amount of selected hand cards must be 3." }
+      require(player.hand.containsAll(handCards)) { "Selected card(s) are not in player's hand." }
+      val unselectedCards = player.hand.filter { it !in handCards }
+      player.hand.removeAll(unselectedCards)
+      currentState.drawPileRegion.addAll(unselectedCards)
+      val clonedState = currentState.clone()
+      game.undoStack.add(clonedState)
+      rootService.gameService.endTurn()
     }
 
     /**
@@ -61,7 +72,18 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
      * @throws IllegalArgumentException if regionCard not in player's hand
      */
     fun playRegionCard(regionCard: RegionCard) {
-        // Method implementation
+      val game = checkNotNull(rootService.currentGame) { "Game is not initialized yet!" }
+      val currentState = checkNotNull(game.currentState) { "There is no game running!" }
+      require(currentState.phase == Phase.PLAY_HAND_CARD)
+      val currentPlayer = currentState.players[currentState.currentPlayer % currentState.players.size]
+      require(regionCard in currentPlayer.hand) { "Played region card was not in player's hand!" }
+      currentPlayer.hand.remove(regionCard)
+      currentPlayer.playedRegionCards.add(regionCard)
+      println("${currentPlayer.name} played a region card.")
+      val clonedState = currentState.clone()
+      game.undoStack.add(clonedState)
+
+      onAllRefreshables { refreshAfterPlayCard() }
     }
 
     /**
@@ -86,7 +108,7 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
      * @throws IllegalArgumentException if the player has not played a region card
      */
     fun selectSanctuaryCard(sanctuaryCard: SanctuaryCard) {
-        // Method implementation
+      // Method implementation
     }
 
     /**
@@ -110,15 +132,15 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
      * @throws IllegalArgumentException If `regionCard` is not in the game field.
      */
     fun selectRegionCard(regionCard: RegionCard) {
-        val game = checkNotNull(rootService.currentGame) { "Game is not initialized yet!" }
-        val currentState = checkNotNull(game.currentState) { "There is no game running!" }
-        require(regionCard in currentState.availableRegionCards) { "Selected region card should be in game field!" }
-        val currentPlayer = currentState.players[currentState.currentPlayer % currentState.players.size]
-        currentState.availableRegionCards.remove(regionCard)
-        currentPlayer.hand.add(regionCard)
-        println("${currentPlayer.name} selected the card $regionCard")
+      val game = checkNotNull(rootService.currentGame) { "Game is not initialized yet!" }
+      val currentState = checkNotNull(game.currentState) { "There is no game running!" }
+      require(regionCard in currentState.availableRegionCards) { "Selected region card should be in game field!" }
+      val currentPlayer = currentState.players[currentState.currentPlayer % currentState.players.size]
+      currentState.availableRegionCards.remove(regionCard)
+      currentPlayer.hand.add(regionCard)
+      println("${currentPlayer.name} selected the card $regionCard")
 
-        onAllRefreshables { refreshAfterSelectRegionCard(regionCard) }
+      onAllRefreshables { refreshAfterSelectRegionCard(regionCard) }
     }
 
     /**
@@ -138,7 +160,7 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
      * @throws IllegalArgumentException if undoStack is empty
      */
     fun undo() {
-        // Method implementation
+      // Method implementation
     }
 
     /**
@@ -158,14 +180,14 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
      * @throws IllegalArgumentException if redoStack is empty
      */
     fun redo() {
-        val game = checkNotNull(rootService.currentGame) { "There is no game running!" }
-        require(game.redoStack.isNotEmpty()) { "No action is undone to redo yet!" }
-        val currentStateToClone = checkNotNull(game.currentState) { "Current game state is null!" } 
-        val clonedState  = currentStateToClone.clone()
-        game.undoStack.add(clonedState)
-        game.currentState = game.redoStack.removeLast()
+      val game = checkNotNull(rootService.currentGame) { "There is no game running!" }
+      require(game.redoStack.isNotEmpty()) { "No action is undone to redo yet!" }
+      val currentStateToClone = checkNotNull(game.currentState) { "Current game state is null!" } 
+      val clonedState  = currentStateToClone.clone()
+      game.undoStack.add(clonedState)
+      game.currentState = game.redoStack.removeLast()
 
-        onAllRefreshables { refreshAfterRedo() }
+      onAllRefreshables { refreshAfterRedo() }
     }
 
 
@@ -196,14 +218,14 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
 
         println("Game loaded successfully from ${saveFile.absolutePath}")
       } catch(e : SerializationException) {
-        throw IllegalStateException("Save file contains invalid JSON", e)
+        throw SerializationException("Save file contains invalid JSON", e)
       }
     }
 
     /**
-     * Saves the currentGame data into a JSON file at project root
+     * Saves the [RootService.currentGame] data into a JSON file at project root
      * @throws IllegalArgumentException if the file can't be written
-     * @throws IllegalStateException if currentGame is null
+     * @throws IllegalStateException if [RootService.currentGame] is null
      */
     fun saveGame() {
       val game = checkNotNull(rootService.currentGame) { "There is no game to save!" }
@@ -227,4 +249,4 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
       }
     }
 
-}
+  }

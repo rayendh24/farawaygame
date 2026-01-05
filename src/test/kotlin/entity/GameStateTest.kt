@@ -61,7 +61,7 @@ class GameStateTest {
     )
     gameState = GameState(
         currentPlayer    = 0,
-        phase            = Phase.SELECT_SANCTUARY_CARD,
+        phase            = Phase.SELECT_CARDS,
         currentRound     = 0
     )
     gameState.players.add(player1)
