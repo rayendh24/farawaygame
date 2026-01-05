@@ -23,12 +23,12 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
      * @param handCards The list of cards the player has chosen to keep (or rather,  received).
      *
      * Preconditions:
-     * - The GameState must be `INITIALIZED` and `ACTIV`
+     * - The GameState must be `INITIALIZED` and `ACTIVE`
      * - The `handCards` list must contain the valid number of cards according to the rules (e.g., 3 cards).
      *
      * Postconditions:
      * - The player's hand is updated to contain only the cards in `handCards`.
-     * - Any unselected cards are removed from the game and goes under the region card pile).
+     * - Any unselected cards are removed from the game and goes under the region card pile.
      * - Once all players have made their selection, the game transitions to endPhase() and the first active round.
      * - The `refresh` methods are called to reflect the new game state.
      *
@@ -194,9 +194,9 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
     }
 
     /**
-     * Saves the [currentGame] data into a JSON file at project root
+     * Saves the [RootService.currentGame] data into a JSON file at project root
      * @throws IllegalArgumentException if the file can't be written
-     * @throws IllegalStateException if [currentGame] is null
+     * @throws IllegalStateException if [RootService.currentGame] is null
      */
     fun saveGame() {
       val game = checkNotNull(rootService.currentGame) { "There is no game to save!" }

@@ -15,7 +15,7 @@ import kotlinx.serialization.json.Json
 import entity.*
 
 /**
- * Contains the tests for [saveGame] fucntion
+ * Contains the tests for the [service.PlayerActionService.saveGame] function
  */
 class SaveGameTest {
   private lateinit var rootService : RootService
@@ -46,7 +46,7 @@ class SaveGameTest {
    * Tests a successful game save
    */
   @Test
-  fun saveGameSuccesfully() {
+  fun saveGameSuccessfully() {
     val player1 = Player(
       score = 10,
       name  = "Max",
@@ -81,7 +81,7 @@ class SaveGameTest {
 
   /**
    * Tests if an exception is thrown when
-   * [currentGame] is null
+   * [service.RootService.currentGame] is null
    */
   @Test
   fun saveGameCurrentGameIsNull() {
