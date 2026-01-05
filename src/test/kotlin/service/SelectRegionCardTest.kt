@@ -8,11 +8,10 @@ import kotlin.test.assertEquals
 import kotlin.IllegalArgumentException
 import kotlin.IllegalStateException
 import org.junit.jupiter.api.assertThrows
-import service.TestRefreshable
 
 
 /**
- * This class contains the tests for [selectRegionCard] function
+ * This class contains the tests for [PlayerActionService.selectRegionCard] function
  */
 class SelectRegionCardTest {
   private lateinit var testRefreshable : TestRefreshable
@@ -33,7 +32,7 @@ class SelectRegionCardTest {
     state = GameState(
       currentPlayer = 0,
       currentRound  = 1,
-      phase         = Phase.SELECT_REGION_CARD
+      phase         = Phase.SELECT_CARDS
     )
     game  = FarawayGame()
     testRegionCard1 = RegionCard(
