@@ -1,7 +1,7 @@
 package service
 
 import entity.*
-
+import kotlin.checkNotNull
 /**
  * Service layer class providing the logic for actions that are not directly related to
  * a player's actions
@@ -37,7 +37,81 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         playerTypes: List<PlayerType>,
         advancedHandCards: Boolean
     ) {
-        // Method implementation
+        val game = checkNotNull(rootService.currentGame) { "Game is not initialized yet!" }
+        val state = checkNotNull(game.currentState) { "There is no game running!" }
+        // --- parameter checks ---
+        require(players.isNotEmpty()) { "players cannot be empty" }
+        require(botDifficulties.isNotEmpty()) { "botDifficulties cannot be empty" }
+        require(playerTypes.isNotEmpty()) { "playerTypes cannot be empty" }
+
+        require(players.size == playerTypes.size && players.size == botDifficulties.size) {
+            "players, playerTypes and botDifficulties must have the same size"
+        }
+
+        for (i in players.indices) {
+            if (playerTypes[i] == PlayerType.BOT) {
+                require(botDifficulties[i] > 0) { "Bots must have a difficulty > 0" }
+            } else {
+                require(botDifficulties[i] == 0) { "Human players must have difficulty 0" }
+            }
+        }
+
+        // create fresh game state
+        val newGame = FarawayGame()
+        val newState = GameState(
+            currentPlayer = 0,
+            currentRound = 1,
+            phase = Phase.PLAY_HAND_CARD
+        )
+        newGame.currentState = newState
+        rootService.currentGame = newGame
+
+
+
+        // fill draw piles (these methods must fill state.drawPileRegion / state.drawPileSanctuary)
+        createRegionDrawStack()
+        createSanctuaryDrawStack()
+
+        // create and add players to state
+        for (i in players.indices) {
+            val type = playerTypes[i]
+            val diff: Int? = if (type == PlayerType.BOT) botDifficulties[i] else null
+
+            state.players.add(
+                Player(
+                    name = players[i],
+                    type = type,
+                    botDifficulty = diff
+                )
+            )
+        }
+
+        // deal start hands from region draw pile
+        val cardsPerPlayer = if (advancedHandCards) 5 else 3
+
+        repeat(cardsPerPlayer) {
+            for (player in state.players) {
+                check(state.drawPileRegion.isNotEmpty()) {
+                    "Region draw pile empty while dealing start hands"
+                }
+                player.hand.add(state.drawPileRegion.removeAt(0))
+            }
+        }
+
+        state.availableRegionCards.clear()
+        val middleSize = state.players.size + 1   // adjust if your official rules differ
+        repeat(middleSize) {
+            check(state.drawPileRegion.isNotEmpty()) { "Region draw pile empty while filling middle." }
+            state.availableRegionCards.add(state.drawPileRegion.removeAt(0))
+        }
+
+
+        // Decide which phase you want right after dealing:
+        // - If advanced: players must now pick 3 out of 5 (your selectStartHand() should handle that)
+        // - If normal: you can begin with PLAY_HAND_CARD immediately
+        state.phase = if (advancedHandCards) Phase.SELECT_REGION_CARD else Phase.PLAY_HAND_CARD
+
+        onAllRefreshables { refreshAfterStartGame() }
     }
 
 
