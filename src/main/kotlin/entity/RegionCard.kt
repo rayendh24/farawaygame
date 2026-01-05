@@ -1,4 +1,6 @@
 package entity
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.SerialName
 
 /**
  * Represents the [RegionCard]s players place on their journey path
@@ -12,10 +14,12 @@ package entity
  * @property regionTime 
  * @property conditions is the list of [Symbol]s for conditions
  */
+@Serializable
+@SerialName("RegionCard")
 class RegionCard(
-    clue: Boolean,
-    questPoints: Int,
-    night: Boolean,
+    override val clue: Boolean,
+    override val questPoints: Int,
+    override val night: Boolean,
     val regionTime: Int,
     val conditions: List<Symbol>            = listOf(),
     override val quest: QuestType           = QuestType.NONE,
@@ -23,4 +27,4 @@ class RegionCard(
     override val symbol: List<Symbol>       = listOf(),
     override val color:  Color              = Color.COLORLESS,
     override val questSymbol: List<Symbol>  = listOf(),
-) : Card(clue, questPoints, night)
+) : Card()

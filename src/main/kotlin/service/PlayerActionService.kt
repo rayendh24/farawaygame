@@ -2,6 +2,11 @@ package service
 
 import entity.*
 import kotlin.checkNotNull
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.SerializationException
+import java.io.File
+import java.io.IOException
 
 /**
  * Service layer class providing the logic for the possible actions a player can perform in Faraway.
@@ -165,6 +170,65 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
      */
     fun redo() {
         // Method implementation
+    }
+
+
+    /**
+     * loads the [currentGame] from a JSON file
+     * @param saveFile the file game tries to load the GameState 
+     * from (set by default for testing purposes)
+     * @throws IllegalArgumentException if the save file doesn't exist,
+     * cannot read or is not a file.
+     * @throws IllegalStateException if the game cannot load for some reason
+     */
+    fun loadGame(saveFile : File = File("savegame.json")) {
+      val json = Json {
+        prettyPrint = true
+        ignoreUnknownKeys = true
+      }
+      require(saveFile.exists()) { "Save file doesn't exist!" }
+      require(saveFile.isFile()) { "Path is not a file!" }
+      require(saveFile.canRead()) { "Cannot read the save file!" }
+
+      try {
+        val jsonFile = saveFile.readText()
+        require(jsonFile.isNotBlank()) { "Save file is empty" }
+        val loadedGame = json.decodeFromString<FarawayGame>(jsonFile)
+        rootService.currentGame = loadedGame
+
+        onAllRefreshables { refreshAfterLoadGame() }
+
+        println("Game loaded successfully from ${saveFile.absolutePath}")
+      } catch(e : SerializationException) {
+        throw IllegalStateException("Save file contains invalid JSON", e)
+      }
+    }
+
+    /**
+     * Saves the [RootService.currentGame] data into a JSON file at project root
+     * @throws IllegalArgumentException if the file can't be written
+     * @throws IllegalStateException if [RootService.currentGame] is null
+     */
+    fun saveGame() {
+      val game = checkNotNull(rootService.currentGame) { "There is no game to save!" }
+      val json = Json {
+        prettyPrint = true
+        ignoreUnknownKeys = true
+        encodeDefaults = true
+      }
+      val saveFile = File("savegame.json")
+      if(!saveFile.exists()) {
+        saveFile.createNewFile() 
+      }
+      require(saveFile.canWrite()) { "Can't write into the save file!" }
+      try {
+        val jsonData = json.encodeToString<FarawayGame>(game)
+        saveFile.writeText(jsonData)
+      } catch(e: IOException) {
+        throw IllegalStateException("Failed to save game: ${e.message}", e)
+      } catch(e: Exception) {
+        throw IllegalStateException("Unexpected error saving game: ${e.message}", e)
+      }
     }
 
 }
