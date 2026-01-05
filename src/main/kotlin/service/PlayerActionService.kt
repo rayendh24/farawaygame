@@ -211,7 +211,7 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
 
         println("Game loaded successfully from ${saveFile.absolutePath}")
       } catch(e : SerializationException) {
-        throw IllegalStateException("Save file contains invalid JSON", e)
+        throw SerializationException("Save file contains invalid JSON", e)
       }
     }
 

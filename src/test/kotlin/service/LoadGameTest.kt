@@ -8,13 +8,13 @@ import kotlin.test.assertFalse
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.IllegalArgumentException
-import kotlin.IllegalStateException
 import kotlin.collections.mutableListOf
 import org.junit.jupiter.api.assertThrows
 import service.TestRefreshable
 import java.io.File
 import kotlinx.serialization.json.*
 import kotlinx.serialization.encodeToString
+import kotlinx.serialization.SerializationException
 import entity.*
 
 
@@ -145,7 +145,7 @@ class LoadGameTest  {
       """.trimIndent()
     )
 
-    assertThrows<IllegalStateException> {
+    assertThrows<SerializationException> {
       rootService.playerActionService.loadGame(testSaveFile)
     }
   }
