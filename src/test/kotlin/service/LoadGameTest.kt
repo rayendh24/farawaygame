@@ -72,7 +72,7 @@ class LoadGameTest  {
       )
     }
     val player2 = Player(score = 15, name = "Bob", type = PlayerType.LOCAL)
-    val gameState = GameState(currentPlayer = 1, currentRound = 3, phase = Phase.SELECT_REGION_CARD)
+    val gameState = GameState(currentPlayer = 1, currentRound = 3, phase = Phase.SELECT_CARDS)
     gameState.players.addAll(listOf(player1, player2))
 
     val previousState = gameState.clone()
@@ -93,12 +93,12 @@ class LoadGameTest  {
     assertTrue(testRefreshable.refreshAfterLoadGameCalled)
 
     val loadedGame = checkNotNull(rootService.currentGame)
-    val loadedState =checkNotNull(loadedGame.currentState) 
-    { "State of the loaded game shouldn't be null" }
+    val loadedState =
+    checkNotNull(loadedGame.currentState) { "State of the loaded game shouldn't be null" }
 
     assertEquals(1, loadedState.currentPlayer)
     assertEquals(3, loadedState.currentRound)
-    assertEquals(Phase.SELECT_REGION_CARD, loadedState.phase)
+    assertEquals(Phase.SELECT_CARDS, loadedState.phase)
     assertEquals("Alice", loadedState.players.get(0).name)
     assertEquals("Bob", loadedState.players.get(1).name)
     assertEquals(10, loadedState.players.get(0).score)
@@ -162,7 +162,7 @@ class LoadGameTest  {
     game.currentState = GameState(
       currentPlayer = 0,
       currentRound  = 1,
-      phase         = Phase.SELECT_SANCTUARY_CARD
+      phase         = Phase.SELECT_CARDS
     )
     testSaveFile.writeText(json.encodeToString(game))
     rootService.playerActionService.loadGame(testSaveFile)

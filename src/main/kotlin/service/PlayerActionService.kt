@@ -33,12 +33,23 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
      * - The `refresh` methods are called to reflect the new game state.
      *
      * @returns This method has no return value (`Unit`).
-     * @param handCards: Eine Liste von [RegionCard]s
+     * @param handCards: A list of [RegionCard]s
      * @throws IllegalStateException If the game is not initialized or active (optionally use require not throw)
      * @throws IllegalArgumentException If the list size is incorrect or contains invalid cards.
      */
     fun selectStartHand(handCards: List<RegionCard>) {
-        // Method Implementation
+        val game = checkNotNull(rootService.currentGame) { "Game is not initialized yet!" }
+        val currentState = checkNotNull(game.currentState) { "There is no game running!" }
+        val player = currentState.players[currentState.currentPlayer % currentState.players.size]
+        require(currentState.phase == Phase.SELECT_STARTING_HAND)
+        require(handCards.size == 3) { "Amount of selected hand cards must be 3." }
+        require(player.hand.containsAll(handCards)) { "Selected card(s) are not in player's hand." }
+        val unselectedCards = player.hand.filter { it !in handCards }
+        player.hand.removeAll(unselectedCards)
+        currentState.drawPileRegion.addAll(unselectedCards)
+        val clonedState = currentState.clone()
+        game.undoStack.add(clonedState)
+        rootService.gameService.endTurn()
     }
 
     /**
