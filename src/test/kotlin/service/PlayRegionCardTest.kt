@@ -133,7 +133,7 @@ class PlayRegionCard {
   fun playRegionCard_NotInRightPhase() {
     val testGame = checkNotNull(rootService.currentGame)
     val testState = checkNotNull(testGame.currentState)
-    testState.phase = Phase.SELECT_SANCTUARY_CARD
+    testState.phase = Phase.SELECT_STARTING_HAND
 
     assertThrows<IllegalArgumentException> {
       rootService.playerActionService.playRegionCard(testRegionCard2)
