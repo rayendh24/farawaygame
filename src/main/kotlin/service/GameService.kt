@@ -109,7 +109,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         // Decide which phase you want right after dealing:
         // - If advanced: players must now pick 3 out of 5 (your selectStartHand() should handle that)
         // - If normal: you can begin with PLAY_HAND_CARD immediately
-        state.phase = if (advancedHandCards) Phase.SELECT_REGION_CARD else Phase.PLAY_HAND_CARD
+        state.phase = if (advancedHandCards) Phase.SELECT_STARTING_HAND else Phase.PLAY_HAND_CARD
 
         onAllRefreshables { refreshAfterStartGame() }
     }
