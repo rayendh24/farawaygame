@@ -72,7 +72,18 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
      * @throws IllegalArgumentException if regionCard not in player's hand
      */
     fun playRegionCard(regionCard: RegionCard) {
-        // Method implementation
+        val game = checkNotNull(rootService.currentGame) { "Game is not initialized yet!" }
+        val currentState = checkNotNull(game.currentState) { "There is no game running!" }
+        require(currentState.phase == Phase.PLAY_HAND_CARD)
+        val currentPlayer = currentState.players[currentState.currentPlayer % currentState.players.size]
+        require(regionCard in currentPlayer.hand) { "Played region card was not in player's hand!" }
+        currentPlayer.hand.remove(regionCard)
+        currentPlayer.playedRegionCards.add(regionCard)
+        println("${currentPlayer.name} played a region card.")
+        val clonedState = currentState.clone()
+        game.undoStack.add(clonedState)
+
+        onAllRefreshables { refreshAfterPlayCard() }
     }
 
     /**
