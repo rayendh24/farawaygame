@@ -15,7 +15,6 @@ import service.TestRefreshable
 import java.io.File
 import kotlinx.serialization.json.*
 import kotlinx.serialization.encodeToString
-import kotlinx.serialization.SerializationException
 import entity.*
 
 
@@ -132,7 +131,7 @@ class LoadGameTest  {
   }
 
   /**
-   * Tests if the function throws SerializationException
+   * Tests if the function throws IllegalStateException
    * if the save game contains invalid JSON
    */
   @Test
@@ -146,7 +145,7 @@ class LoadGameTest  {
       """.trimIndent()
     )
 
-    assertThrows<SerializationException> {
+    assertThrows<IllegalStateException> {
       rootService.playerActionService.loadGame(testSaveFile)
     }
   }
