@@ -37,35 +37,35 @@ class SelectStartHandTest {
             questPoints = 7,
             night = false,
             regionTime = 10,
-            color = Color.GREEN
+            biome = Biome.GREEN
         )
         regionCard2 = RegionCard(
             clue = true,
             questPoints = 3,
             night = true,
             regionTime = 28,
-            color = Color.GREEN
+            biome = Biome.GREEN
         )
         regionCard3 = RegionCard(
             clue = true,
             questPoints = 3,
             night = false,
             regionTime = 1,
-            color = Color.BLUE
+            biome = Biome.BLUE
         )
         regionCard4 = RegionCard(
             clue = false,
             questPoints = 8,
             night = true,
             regionTime = 19,
-            color = Color.RED
+            biome = Biome.RED
         )
         regionCard5 = RegionCard(
             clue = false,
             questPoints = 4,
             night = true,
             regionTime = 44,
-            color = Color.YELLOW
+            biome = Biome.YELLOW
         )
         player1.hand.addAll(listOf<RegionCard>(regionCard1, regionCard2, regionCard3, regionCard4, regionCard5))
         game.currentState = gameState
@@ -109,7 +109,7 @@ class SelectStartHandTest {
             questPoints = 8,
             night = true,
             regionTime = 19,
-            color = Color.YELLOW
+            biome = Biome.YELLOW
         )
         assertFailsWith<IllegalArgumentException> {
             rootService.playerActionService.selectStartHand(

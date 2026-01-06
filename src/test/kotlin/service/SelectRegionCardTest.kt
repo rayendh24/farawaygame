@@ -40,14 +40,14 @@ class SelectRegionCardTest {
       questPoints = 6,
       night = false,
       regionTime = 10,
-      color = Color.RED
+      biome = Biome.RED
     )
     testRegionCard2 = RegionCard(
       clue = false,
       questPoints = 6,
       night = false,
       regionTime = 10,
-      color = Color.BLUE
+      biome = Biome.BLUE
     )
     player1 = Player(
       name = "Player1",
