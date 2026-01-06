@@ -2,7 +2,6 @@ package service
 
 import entity.*
 import kotlin.checkNotNull
-
 /**
  * Service layer class providing the logic for actions that are not directly related to
  * a player's actions
@@ -138,37 +137,9 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
      * @returns This method has no return value
      */
     fun endTurn() {
-         val game = checkNotNull(rootService.currentGame) { "Game is not initialized yet!" }
-        val state = checkNotNull(game.currentState) { "There is no game running!" }
-        require(state.players.isNotEmpty()) { "There are no players in the game!" }
-
-         val clonedState = state.clone()
-        game.undoStack.add(clonedState)
-
-        val players = state.players
-        // Index des Spielers, der gerade beendet hat
-        val previousIndex = state.currentPlayer % players.size
-        val wasLastOnTurn = previousIndex == players.lastIndex
-
-        // nächsten Spieler setzen
-        state.currentPlayer = state.currentPlayer + 1
-
-        // refillSelectableSanctuaryCards nach Regeln aufrufen
-        when (state.phase) {
-            Phase.PLAY_HAND_CARD -> if (wasLastOnTurn) refillSelectableSanctuaryCards()
-            Phase.SELECT_CARDS -> if (!wasLastOnTurn) refillSelectableSanctuaryCards()
-            else -> {  }
-        }
-
-        // Wenn alle Spieler ihre Aktion abgeschlossen haben, Phase beenden
-        if (wasLastOnTurn) {
-            endPhase()
-            return
-        }
-
-        // UI aktualisieren
-        onAllRefreshables { refreshAfterEndTurn() }
+        // Method implementation
     }
+
     /**
      * Switches from the current phase to the next one.
      * The game always proceeds in two phases, except for an additional phase
@@ -188,50 +159,9 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
      * @returns This method has no return value
      */
     fun endPhase() {
-         val game = checkNotNull(rootService.currentGame) { "Game is not initialized yet!" }
-        val state = checkNotNull(game.currentState) { "There is no game running!" }
-        require(state.players.isNotEmpty()) { "There are no players in the game!" }
-
-         val clonedState = state.clone()
-        game.undoStack.add(clonedState)
-
-        when (state.phase) {
-            Phase.PLAY_HAND_CARD -> {
-                // Ende der PLAY_HAND_CARD-Phase:
-                //   direkt zur SELECT_CARDS-Phase wechseln
-
-                state.phase = Phase.SELECT_CARDS
-                state.currentPlayer = 0
-            }
-
-            Phase.SELECT_CARDS -> {
-                // Ende der SELECT_CARDS-Phase:
-                // Punkte berechnen und neue Runde / neue mittlere Regionkarten vorbereiten
-                calculatePoints()
-
-                state.currentRound = state.currentRound + 1
-                state.phase = Phase.PLAY_HAND_CARD
-                state.currentPlayer = 0
-
-                // verfügbare Regionkarten auffüllen (Anzahl = players.size + 1)
-                state.availableRegionCards.clear()
-                val middleSize = state.players.size + 1
-                repeat(middleSize) {
-                    check(state.drawPileRegion.isNotEmpty()) { "Region draw pile empty while refilling middle." }
-                    state.availableRegionCards.add(state.drawPileRegion.removeAt(0))
-                }
-            }
-
-            else -> {
-             //  zur Spiel-Phase zurücksetzen
-                state.phase = Phase.PLAY_HAND_CARD
-                state.currentPlayer = 0
-            }
-        }
-
-        // UI aktualisieren
-        onAllRefreshables { refreshAfterEndPhase() }
+        // Method implementation
     }
+
     private fun createSanctuaryDrawStack() {
         // Method implementation
     }
