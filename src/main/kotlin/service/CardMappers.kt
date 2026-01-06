@@ -83,12 +83,30 @@ private fun SymbolCountsDTO.toSymbolList(): List<Symbol> {
  * Help function to decide the QuestType based on the list of strings.
  */
 private fun determineQuestType(types: List<String>): QuestType {
-    TODO()
+    return when {
+      types.isEmpty() -> QuestType.NONE
+      types.contains("biome_all") -> QuestType.COLORSET
+      types.contains("night") -> QuestType.NIGHT
+      types.contains("clue") -> QuestType.CLUE
+      types.any { it.startsWith("biome_") && it != "biome_all" } -> QuestType.COLOR
+      types.any { it.startsWith("wonders_") } -> QuestType.SYMBOL
+      else -> QuestType.NONE
+    }
 }
 
 /**
  * Help function to decide what Biome is needed
  */
 private fun extractQuestBiomes(types: List<String>): List<Biome> {
-    TODO()
+    return types
+    .filter { it.startsWith("biome_") && it != "biome_all" } 
+    .mapNotNull { type ->
+      when(type) {
+        "biome_blue" -> Biome.BLUE
+        "biome_green" -> Biome.GREEN
+        "biome_yellow" -> Biome.YELLOW
+        "biome_red"   -> Biome.RED
+        else         -> null
+      }
+    }
 }
