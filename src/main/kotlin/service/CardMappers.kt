@@ -49,12 +49,22 @@ fun CardDTO.toEntity(): Card {
  * Help function to convert the Strings of the JSON File to Biome ENUMS.
  */
 private fun String.toBiomeEnum(): Biome {
-  TODO()
+    return when (this.lowercase()) { // makes the read data lowercase
+        "blue" -> Biome.BLUE
+        "green" -> Biome.GREEN
+        "yellow" -> Biome.YELLOW
+        "red" -> Biome.RED
+        else -> Biome.NONE
+    }
 }
 
 /**
  * Help function to convert the read amount of a symbol to a list of symbols
  */
 private fun SymbolCountsDTO.toSymbolList(): List<Symbol> {
-    TODO()
+    val list = mutableListOf<Symbol>()
+    repeat(this.mineral) { list.add(Symbol.MINERAL) }
+    repeat(this.animal)  { list.add(Symbol.ANIMAL) }
+    repeat(this.plant)   { list.add(Symbol.PLANT) }
+    return list
 }
