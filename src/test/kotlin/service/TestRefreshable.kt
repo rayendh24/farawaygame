@@ -70,7 +70,7 @@ class TestRefreshable(val rootService : RootService) : Refreshable {
   /**
    * just sets the refresh value to true for testing
   */ 
-  override fun refreshAfterEndPhase(phase : Phase) {
+  override fun refreshAfterEndPhase() {
     refreshAfterEndPhaseCalled = true
   }
   /**
