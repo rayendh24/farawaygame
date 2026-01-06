@@ -1,4 +1,5 @@
 package service
+
 import entity.*
 
 /**
@@ -11,10 +12,19 @@ fun CardDTO.toEntity(): Card {
     // Parse the quest logic
     var mappedQuestType = QuestType.NONE
     var mappedQuestPoints = 0
-    var mappedQuestBiomes = mutableListOf<Biome>()
+    var mappedQuestBiomes = listOf<Biome>()
     var mappedQuestSymbols = listOf<Symbol>()
 
+    // Does the quest exists?
+    val currentQuest = this.quest
+    if (currentQuest != null) {
+        mappedQuestPoints = currentQuest.fame
+        mappedQuestSymbols = currentQuest.prerequisites.toSymbolList()
 
+        // Use helper-functions to fill the data
+        mappedQuestType = determineQuestType(currentQuest.types)
+        mappedQuestBiomes = extractQuestBiomes(currentQuest.types)
+    }
 
     // Return either SanctuaryCard or RegionCard
     return if (this.sanctuary) {
@@ -64,7 +74,21 @@ private fun String.toBiomeEnum(): Biome {
 private fun SymbolCountsDTO.toSymbolList(): List<Symbol> {
     val list = mutableListOf<Symbol>()
     repeat(this.mineral) { list.add(Symbol.MINERAL) }
-    repeat(this.animal)  { list.add(Symbol.ANIMAL) }
-    repeat(this.plant)   { list.add(Symbol.PLANT) }
+    repeat(this.animal) { list.add(Symbol.ANIMAL) }
+    repeat(this.plant) { list.add(Symbol.PLANT) }
     return list
+}
+
+/**
+ * Help function to decide the QuestType based on the list of strings.
+ */
+private fun determineQuestType(types: List<String>): QuestType {
+    TODO()
+}
+
+/**
+ * Help function to decide what Biome is needed
+ */
+private fun extractQuestBiomes(types: List<String>): List<Biome> {
+    TODO()
 }
