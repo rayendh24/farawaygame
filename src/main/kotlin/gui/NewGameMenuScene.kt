@@ -1,65 +1,77 @@
 package gui
 
+import entity.FarawayGame
 import service.Refreshable
 import service.RootService
 import tools.aqua.bgw.core.MenuScene
-import tools.aqua.bgw.components.uicomponents.Label
 import tools.aqua.bgw.components.uicomponents.Button
 import tools.aqua.bgw.visual.ImageVisual
 
-class NewGameMenuScene(private val rootService: RootService) : MenuScene(1920, 1080), Refreshable {
 
-
-    private val topBanner = Label(
-        posX = 0,
-        posY = 0,
-        width = 1920,
-        height = 825,
-        visual = ImageVisual("backgrounds/menu_background.svg")
-    )
+class NewGameMenuScene(private val app: FarawayApplication, private val rootService: RootService) : MenuScene(1920, 1080, ImageVisual("backgrounds/main_background.png")), Refreshable {
 
     val localButton = Button(
         width = 475,
         height = 47,
         posX = 723,
         posY = 697,
-        visual = ImageVisual("buttons/menu_button.svg")
-    )
+        visual = ImageVisual("buttons/localButton.png")
+    ).apply {
+        onMouseClicked = {
+
+        }
+    }
 
     val hostButton = Button(
         width = 475,
         height = 47,
         posX = 723,
         posY = 760,
-        visual = ImageVisual("buttons/menu_button.svg")
-    )
+        visual = ImageVisual("buttons/hostButton.png")
+    ).apply {
+        onMouseClicked = {
+
+        }
+    }
 
     val joinButton = Button(
         width = 475,
         height = 47,
         posX = 723,
         posY = 823,
-        visual = ImageVisual("buttons/menu_button.svg")
-    )
+        visual = ImageVisual("buttons/joinButton.png")
+    ).apply {
+        onMouseClicked = {
+
+        }
+    }
 
     val loadButton = Button(
         width = 475,
         height = 47,
         posX = 723,
         posY = 886,
-        visual = ImageVisual("buttons/menu_button.svg")
-    )
+        visual = ImageVisual("buttons/loadButton.png")
+    ).apply {
+        onMouseClicked = {
+
+        }
+    }
 
     val exitButton = Button(
         width = 475,
         height = 47,
         posX = 723,
         posY = 949,
-        visual = ImageVisual("buttons/menu_button.svg")
-    )
+        visual = ImageVisual("buttons/exitButton.png")
+    ).apply {
+        onMouseClicked = {
+            app.exit()
+        }
+    }
 
     init {
-        addComponents(topBanner,
+        addComponents(
             localButton,
             hostButton,
             joinButton,
