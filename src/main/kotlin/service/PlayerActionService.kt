@@ -95,7 +95,7 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
      * - A game is running
      * - It is not the first round of the game
      * - The player has played a region card
-     * - The region card on the left of the recently played card has a smaller number
+     * - The region card on the left of the recently played card has a smaller region time
      * - sanctuaryCard is in selectableSanctuaryCards
      *
      * Postconditions:
@@ -108,7 +108,45 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
      * @throws IllegalArgumentException if the player has not played a region card
      */
     fun selectSanctuaryCard(sanctuaryCard: SanctuaryCard) {
-        // Method implementation
+        val game = checkNotNull(rootService.currentGame) { "Game is not initialized yet!" }
+        val currentState = checkNotNull(game.currentState) { "There is no game running!" }
+
+        require(currentState.phase == Phase.SELECT_CARDS){
+            "Sanctuaries can only selected during SELECT_CARDS phase."
+        }
+
+        require(currentState.currentRound > 1){
+            "Sanctuaries cannot be played (or owned) in the first round "
+        }
+
+        val currentPlayerIndex = currentState.currentPlayer
+        val currentPlayer = currentState.players[currentPlayerIndex]
+
+        val playedRegions = currentPlayer.playedRegionCards
+        require(playedRegions.size >= 2) {
+            "Not enough region cards played the fulfill Sanctuary conditions"
+        }
+
+        val currentRegionCard = playedRegions[playedRegions.size - 1]
+        val previousRegionCard = playedRegions[playedRegions.size - 2]
+        require(currentRegionCard.regionTime > previousRegionCard.regionTime) {
+            "Region time should be greater than the previous region time"
+        }
+
+        require(currentPlayer.selectableSanctuaryCards.contains(sanctuaryCard)) {
+            "Player does not have this sanctuary card."
+        }
+
+        //save state for undo
+        val clonedState = currentState.clone()
+        game.undoStack.add(clonedState)
+
+        //move card from Selectable --> played
+        currentPlayer.playedSanctuaryCards.add(sanctuaryCard)
+        currentPlayer.selectableSanctuaryCards.remove(sanctuaryCard)
+
+        onAllRefreshables { refreshAfterSelectSanctuaryCard(sanctuaryCard) }
+
     }
 
     /**
