@@ -5,10 +5,10 @@ import kotlinx.serialization.Serializable
  * blue, red, green, yellow
  */
 @Serializable
-enum class Color {
+enum class Biome {
     BLUE,
     RED,
     GREEN,
     YELLOW,
-    COLORLESS
+    NONE
 }

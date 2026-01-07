@@ -6,11 +6,7 @@ import org.junit.jupiter.api.assertThrows
 import kotlin.test.assertTrue
 import kotlin.test.assertFalse
 import kotlin.test.assertEquals
-import kotlin.test.assertNotNull
 import kotlin.IllegalArgumentException
-import kotlin.collections.mutableListOf
-import org.junit.jupiter.api.assertThrows
-import service.TestRefreshable
 import java.io.File
 import kotlinx.serialization.json.*
 import kotlinx.serialization.encodeToString
@@ -65,7 +61,7 @@ class LoadGameTest  {
           night = false,
           questPoints = 10,
           clue = false,
-          color = Color.RED,
+          biome = Biome.RED,
           conditions = listOf(Symbol.ANIMAL,Symbol.MINERAL)
         )
       )
