@@ -46,6 +46,9 @@ class SelectSanctuaryCardTest {
     private lateinit var testRegionCard1: RegionCard
     private lateinit var testRegionCard2: RegionCard
 
+    /**
+    * This function sets up the objects we use for the tests
+    */
     @BeforeEach
     fun setup() {
         game = FarawayGame()
@@ -94,6 +97,10 @@ class SelectSanctuaryCardTest {
         rootService.currentGame = game
     }
 
+    /**
+    * Test if the function throws IllegalArgumentException
+    * if the function is called in the first round
+    */
     @Test
     fun selectSanctuaryCardInFirstRound() {
         val state = checkNotNull(game.currentState)
@@ -103,6 +110,10 @@ class SelectSanctuaryCardTest {
         }
     }
 
+    /**
+    * Test if the function throws IllegalStateException 
+    * if the function is called with RootService.currentGame == null
+    */
     @Test
     fun selectSanctuaryCardWithoutGame() {
         assertThrows<IllegalStateException> {
@@ -110,6 +121,11 @@ class SelectSanctuaryCardTest {
         }
     }
 
+    /**
+    * Test if function throws IllegalArgumentException
+    * if a [SanctuaryCard] outside of Player's hand is given
+    * as a parameter 
+    */
     @Test
     fun selectSanctuaryCardNotSelectable() {
         assertThrows<IllegalArgumentException> {
@@ -117,6 +133,9 @@ class SelectSanctuaryCardTest {
         }
     }
 
+    /**
+    * Tests if the function works properly
+    */
     @Test
     fun selectSanctuaryCardSuccessful() {
         val game = checkNotNull(rootService.currentGame)
@@ -131,6 +150,9 @@ class SelectSanctuaryCardTest {
         assertEquals(0, player1.selectableSanctuaryCards.size)
     }
 
+    /**
+    * Tests if the function calls [Refreshable.refreshAftersSelectSanctuaryCard]
+    */
     @Test
     fun selectSanctuaryCardCallsRefreshables() {
         assertFalse(testRefreshable.refreshAfterSelectSanctuaryCardCalled)
