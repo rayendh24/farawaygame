@@ -39,7 +39,7 @@ class RedoTest {
   fun redoSuccessfully() {
     val gameState = GameState(
       currentPlayer = 0,
-      currentRound  = 4,
+      currentRound  = 1,
       phase         = Phase.SELECT_STARTING_HAND
     )
     val gameStateAtStack = GameState(
@@ -64,7 +64,7 @@ class RedoTest {
   fun redoCallsRefreshable() {
     val gameState = GameState(
       currentPlayer = 0,
-      currentRound  = 4,
+      currentRound  = 1,
       phase         = Phase.SELECT_STARTING_HAND
     )
     val gameStateAtStack = GameState(
@@ -88,7 +88,7 @@ class RedoTest {
   fun redoWithEmptyStacks() {
     val gameState = GameState(
       currentPlayer = 0,
-      currentRound  = 4,
+      currentRound  = 1,
       phase         = Phase.SELECT_STARTING_HAND
     )
     game.currentState = gameState
