@@ -11,19 +11,6 @@ import java.io.File
  * Contains the tests for the helper functions in [CardMappers]
  */
 class CardMappersTest {
-  /**
-   * This contains all the cards from the imported JSON file
-   */
-  companion object {
-    private lateinit var cards : List<CardDTO> 
-
-    @JvmStatic
-    @BeforeAll
-    fun loadCards() {
-      val jsonString = File("src/main/resources/faraway_cards.json").readText()
-      cards = Json.decodeFromString(jsonString)
-    }
-  }
 
   /**
    * Tests if our DTO2Entity functions parses and 
@@ -241,7 +228,21 @@ class CardMappersTest {
       colorsetQuests + colorQuests + symbolQuests + nightQuests + clueQuests + noneQuests)
     }
 
+  /**
+   * This contains all the cards from the imported JSON file
+   */
+  companion object {
+    private lateinit var cards : List<CardDTO> 
+
+    @JvmStatic
+    @BeforeAll
+    fun loadCards() {
+      val jsonString = File("src/main/resources/faraway_cards.json").readText()
+      cards = Json.decodeFromString(jsonString)
+    }
   }
+
+}
 
 
 
