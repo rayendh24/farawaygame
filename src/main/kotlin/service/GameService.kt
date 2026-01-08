@@ -186,7 +186,23 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
     }
 
     private fun createRegionDrawStack() {
-        // Method implementation
+        val game = checkNotNull(rootService.currentGame) { "Game is not initialized yet!" }
+        val state = checkNotNull(game.currentState) { "There is no game running!" }
+
+        val resource = checkNotNull(javaClass.getResource("/faraway_cards.json")){
+            "Could not find faraway_cards.json in resources"
+        }
+        val jsonContent = resource.readText()
+
+        val cardDtos = Json.decodeFromString<List<CardDTO>>(jsonContent)
+
+        val regionCards : List<RegionCard> = cardDtos
+        .filter { !it.sanctuary }
+        .mapNotNull { it.toEntity() as RegionCard }
+        .shuffled()
+
+        state.drawPileRegion.addAll(regionCards)
+
     }
 
     private fun refillSelectableSanctuaryCards() {
