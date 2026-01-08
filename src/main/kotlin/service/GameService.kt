@@ -169,27 +169,20 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         val game = checkNotNull(rootService.currentGame) { "Game is not initialized yet!" }
         val state = checkNotNull(game.currentState) { "There is no game running!" }
 
-        val resource = checkNotNull(javaClass.getResource("faraway_cards.json")){
+        val resource = checkNotNull(javaClass.getResource("/faraway_cards.json")){
             "Could not find faraway_cards.json in resources"
         }
         val jsonContent = resource.readText()
 
         val cardDtos = Json.decodeFromString<List<CardDTO>>(jsonContent)
 
-        val sanctuaryCards = mutableListOf<SanctuaryCard>()
+        val sanctuaryCards : List<SanctuaryCard> = cardDtos
+        .filter { it.sanctuary }
+        .mapNotNull { it.toEntity() as SanctuaryCard }
+        .shuffled()
 
-        // Filter and map
-        for (dto in cardDtos){
-            if(dto.sanctuary){
-                val entity = dto.toEntity()
-                if(entity is SanctuaryCard){
-                    sanctuaryCards.add(entity)
-                }
-            }
-        }
-
-        sanctuaryCards.shuffle()
         state.drawPileSanctuary.addAll(sanctuaryCards)
+
     }
 
     private fun createRegionDrawStack() {
