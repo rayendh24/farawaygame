@@ -100,6 +100,8 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
      *
      * Postconditions:
      * - The sanctuary card is added into exploration field
+     * - other sanctuary cards in player's selectable sanctuary card field will be 
+     *   sent back to draw pile of sanctuary cards
      *
      * @returns This method has no return value
      *
@@ -112,28 +114,30 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
         val currentState = checkNotNull(game.currentState) { "There is no game running!" }
 
         require(currentState.phase == Phase.SELECT_CARDS){
-            "Sanctuaries can only selected during SELECT_CARDS phase."
+            "Sanctuaries can only be selected during SELECT_CARDS phase."
         }
 
         require(currentState.currentRound > 1){
             "Sanctuaries cannot be played (or owned) in the first round "
         }
 
-        val currentPlayerIndex = currentState.currentPlayer
+        val currentPlayerIndex = currentState.currentPlayer % currentState.players.size
         val currentPlayer = currentState.players[currentPlayerIndex]
 
         val playedRegions = currentPlayer.playedRegionCards
         require(playedRegions.size >= 2) {
-            "Not enough region cards played the fulfill Sanctuary conditions"
+            "Not enough region cards played to fulfill Sanctuary conditions"
         }
 
-        val currentRegionCard = playedRegions[playedRegions.size - 1]
+        /* TODO: This should be asked at after playRegionCard() 
+
+         val currentRegionCard = playedRegions[playedRegions.size - 1]
         val previousRegionCard = playedRegions[playedRegions.size - 2]
         require(currentRegionCard.regionTime > previousRegionCard.regionTime) {
             "Region time should be greater than the previous region time"
-        }
+        }*/
 
-        require(currentPlayer.selectableSanctuaryCards.contains(sanctuaryCard)) {
+        require(sanctuaryCard in currentPlayer.selectableSanctuaryCards) {
             "Player does not have this sanctuary card."
         }
 
@@ -146,7 +150,6 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
         currentPlayer.selectableSanctuaryCards.remove(sanctuaryCard)
 
         onAllRefreshables { refreshAfterSelectSanctuaryCard(sanctuaryCard) }
-
     }
 
     /**
@@ -176,11 +179,14 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
         val currentPlayer = currentState.players[currentState.currentPlayer % currentState.players.size]
         currentState.availableRegionCards.remove(regionCard)
         currentPlayer.hand.add(regionCard)
-        println("${currentPlayer.name} selected the card ${regionCard}")
 
+        val clonedState = currentState.clone()
+        game.undoStack.add(clonedState)
+
+
+        println("${currentPlayer.name} selected the card $regionCard")
         onAllRefreshables { refreshAfterSelectRegionCard(regionCard) }
     }
-
     /**
      * Allows the player to undo an action during a local game.
      *
@@ -218,39 +224,47 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
      * @throws IllegalArgumentException if redoStack is empty
      */
     fun redo() {
-        // Method implementation
+        val game = checkNotNull(rootService.currentGame) { "There is no game running!" }
+        require(game.redoStack.isNotEmpty()) { "No action is undone to redo yet!" }
+        check(!game.isOnlineGame) { "Can't undo in an online game." }
+        val currentStateToClone = checkNotNull(game.currentState) { "Current game state is null!" }
+        val clonedState = currentStateToClone.clone()
+        game.undoStack.add(clonedState)
+        game.currentState = game.redoStack.removeLast()
+
+        onAllRefreshables { refreshAfterRedo() }
     }
 
 
     /**
-     * loads the [currentGame] from a JSON file
-     * @param saveFile the file game tries to load the GameState 
+     * loads the [RootService.currentGame] from a JSON file
+     * @param saveFile the file game tries to load the GameState
      * from (set by default for testing purposes)
      * @throws IllegalArgumentException if the save file doesn't exist,
      * cannot read or is not a file.
      * @throws IllegalStateException if the game cannot load for some reason
      */
-    fun loadGame(saveFile : File = File("savegame.json")) {
-      val json = Json {
-        prettyPrint = true
-        ignoreUnknownKeys = true
-      }
-      require(saveFile.exists()) { "Save file doesn't exist!" }
-      require(saveFile.isFile()) { "Path is not a file!" }
-      require(saveFile.canRead()) { "Cannot read the save file!" }
+    fun loadGame(saveFile: File = File("savegame.json")) {
+        val json = Json {
+            prettyPrint = true
+            ignoreUnknownKeys = true
+        }
+        require(saveFile.exists()) { "Save file doesn't exist!" }
+        require(saveFile.isFile()) { "Path is not a file!" }
+        require(saveFile.canRead()) { "Cannot read the save file!" }
 
-      try {
-        val jsonFile = saveFile.readText()
-        require(jsonFile.isNotBlank()) { "Save file is empty" }
-        val loadedGame = json.decodeFromString<FarawayGame>(jsonFile)
-        rootService.currentGame = loadedGame
+        try {
+            val jsonFile = saveFile.readText()
+            require(jsonFile.isNotBlank()) { "Save file is empty" }
+            val loadedGame = json.decodeFromString<FarawayGame>(jsonFile)
+            rootService.currentGame = loadedGame
 
-        onAllRefreshables { refreshAfterLoadGame() }
+            onAllRefreshables { refreshAfterLoadGame() }
 
-        println("Game loaded successfully from ${saveFile.absolutePath}")
-      } catch(e : SerializationException) {
-        throw SerializationException("Save file contains invalid JSON", e)
-      }
+            println("Game loaded successfully from ${saveFile.absolutePath}")
+        } catch (e: SerializationException) {
+            throw SerializationException("Save file contains invalid JSON", e)
+        }
     }
 
     /**
@@ -259,25 +273,25 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
      * @throws IllegalStateException if [RootService.currentGame] is null
      */
     fun saveGame() {
-      val game = checkNotNull(rootService.currentGame) { "There is no game to save!" }
-      val json = Json {
-        prettyPrint = true
-        ignoreUnknownKeys = true
-        encodeDefaults = true
-      }
-      val saveFile = File("savegame.json")
-      if(!saveFile.exists()) {
-        saveFile.createNewFile() 
-      }
-      require(saveFile.canWrite()) { "Can't write into the save file!" }
-      try {
-        val jsonData = json.encodeToString<FarawayGame>(game)
-        saveFile.writeText(jsonData)
-      } catch(e: IOException) {
-        throw IllegalStateException("Failed to save game: ${e.message}", e)
-      } catch(e: Exception) {
-        throw IllegalStateException("Unexpected error saving game: ${e.message}", e)
-      }
+        val game = checkNotNull(rootService.currentGame) { "There is no game to save!" }
+        val json = Json {
+            prettyPrint = true
+            ignoreUnknownKeys = true
+            encodeDefaults = true
+        }
+        val saveFile = File("savegame.json")
+        if (!saveFile.exists()) {
+            saveFile.createNewFile()
+        }
+        require(saveFile.canWrite()) { "Can't write into the save file!" }
+        try {
+            val jsonData = json.encodeToString<FarawayGame>(game)
+            saveFile.writeText(jsonData)
+        } catch (e: IOException) {
+            throw IllegalStateException("Failed to save game: ${e.message}", e)
+        } catch (e: Exception) {
+            throw IllegalStateException("Unexpected error saving game: ${e.message}", e)
+        }
     }
 
 }
