@@ -100,6 +100,8 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
      *
      * Postconditions:
      * - The sanctuary card is added into exploration field
+     * - other sanctuary cards in player's selectable sanctuary card field will be 
+     *   sent back to draw pile of sanctuary cards
      *
      * @returns This method has no return value
      *
@@ -119,7 +121,7 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
             "Sanctuaries cannot be played (or owned) in the first round "
         }
 
-        val currentPlayerIndex = currentState.currentPlayer
+        val currentPlayerIndex = currentState.currentPlayer % currentState.players.size
         val currentPlayer = currentState.players[currentPlayerIndex]
 
         val playedRegions = currentPlayer.playedRegionCards
@@ -133,7 +135,7 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
             "Region time should be greater than the previous region time"
         }
 
-        require(currentPlayer.selectableSanctuaryCards.contains(sanctuaryCard)) {
+        require(sanctuaryCard in currentPlayer.selectableSanctuaryCards) {
             "Player does not have this sanctuary card."
         }
 
@@ -172,11 +174,13 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
     fun selectRegionCard(regionCard: RegionCard) {
         val game = checkNotNull(rootService.currentGame) { "Game is not initialized yet!" }
         val currentState = checkNotNull(game.currentState) { "There is no game running!" }
-        require(regionCard in currentState.availableRegionCards) { "Selected region card should be in game field!" }
         val currentPlayer = currentState.players[currentState.currentPlayer % currentState.players.size]
+        require(regionCard in currentState.availableRegionCards) { "Selected region card should be in game field!" }
+
         currentState.availableRegionCards.remove(regionCard)
         currentPlayer.hand.add(regionCard)
-        println("${currentPlayer.name} selected the card ${regionCard}")
+        println("${currentPlayer.name} selected the card $regionCard")
+        currentPlayer.playedRegionNr = regionCard.questPoints
 
         onAllRefreshables { refreshAfterSelectRegionCard(regionCard) }
     }
