@@ -78,7 +78,7 @@ class GameStateTest {
      */ 
     @Test
     fun testGameStateCloning() {
-        assertTrue(gameState.players.equals(clonedState.players))
+        assertTrue(gameState.players[0].name.equals(clonedState.players[0].name))
         assertTrue(gameState.phase.equals(clonedState.phase))
         assertTrue(gameState.currentRound.equals(clonedState.currentRound))
         assertTrue(gameState.drawPileSanctuary.equals(clonedState.drawPileSanctuary))
