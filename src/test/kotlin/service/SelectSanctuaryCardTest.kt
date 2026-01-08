@@ -41,6 +41,8 @@ class SelectSanctuaryCardTest {
   private lateinit var player1 : Player
   private lateinit var rootService : RootService
   private lateinit var rootServiceWithOutGame : RootService
+  private lateinit var testRegionCard1 : RegionCard
+  private lateinit var testRegionCard2 : RegionCard
 
   @BeforeEach
   fun setup() {
@@ -48,20 +50,32 @@ class SelectSanctuaryCardTest {
     state = GameState(
       currentPlayer = 0,
       currentRound  = 2,
-      phase         = Phase.SELECT_SANCTUARY_CARD
+      phase         = Phase.SELECT_CARDS
     )
     testSanctuaryCard1 = SanctuaryCard(
       clue = true,
       questPoints = 10,
       night = true,
-      color = Color.GREEN,
+      biome = Biome.GREEN,
       symbol = listOf(Symbol.PLANT,Symbol.ANIMAL)
     )
     testSanctuaryCard2 = SanctuaryCard(
       clue = false,
       questPoints = 9,
       night = false,
-      color = Color.RED
+      biome = Biome.RED
+    )
+    testRegionCard1 = RegionCard(
+      clue = true,
+      night = false,
+      questPoints = 10, 
+      regionTime = 1
+    )
+    testRegionCard2 = RegionCard(
+      clue = false,
+      night = true,
+      questPoints = 0, 
+      regionTime = 4
     )
     player1 = Player(
       name = "Player1",
@@ -106,6 +120,9 @@ class SelectSanctuaryCardTest {
     val game = checkNotNull(rootService.currentGame)
     val state = checkNotNull(game.currentState)
     val player1 = state.players[0]
+    player1.playedRegionCards.add(testRegionCard1)
+    player1.playedRegionCards.add(testRegionCard2)
+
     rootService.playerActionService.selectSanctuaryCard(testSanctuaryCard1)
 
     assertTrue(testSanctuaryCard1 in player1.playedSanctuaryCards)
@@ -115,7 +132,14 @@ class SelectSanctuaryCardTest {
   @Test
   fun selectSanctuaryCardCallsRefreshables() {
     assertFalse(testRefreshable.refreshAfterSelectSanctuaryCardCalled)
+
     rootService.playerActionService.selectSanctuaryCard(testSanctuaryCard1)
+    val game = checkNotNull(rootService.currentGame)
+    val state = checkNotNull(game.currentState)
+    val player1 = state.players[0]
+    player1.playedRegionCards.add(testRegionCard1)
+    player1.playedRegionCards.add(testRegionCard2)
+
     assertTrue(testRefreshable.refreshAfterSelectSanctuaryCardCalled)
   }
 

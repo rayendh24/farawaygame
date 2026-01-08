@@ -114,7 +114,7 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
         val currentState = checkNotNull(game.currentState) { "There is no game running!" }
 
         require(currentState.phase == Phase.SELECT_CARDS){
-            "Sanctuaries can only selected during SELECT_CARDS phase."
+            "Sanctuaries can only be selected during SELECT_CARDS phase."
         }
 
         require(currentState.currentRound > 1){
@@ -126,14 +126,16 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
 
         val playedRegions = currentPlayer.playedRegionCards
         require(playedRegions.size >= 2) {
-            "Not enough region cards played the fulfill Sanctuary conditions"
+            "Not enough region cards played to fulfill Sanctuary conditions"
         }
 
-        val currentRegionCard = playedRegions[playedRegions.size - 1]
+        /* TODO: This should be asked at after playRegionCard() 
+
+         val currentRegionCard = playedRegions[playedRegions.size - 1]
         val previousRegionCard = playedRegions[playedRegions.size - 2]
         require(currentRegionCard.regionTime > previousRegionCard.regionTime) {
             "Region time should be greater than the previous region time"
-        }
+        }*/
 
         require(sanctuaryCard in currentPlayer.selectableSanctuaryCards) {
             "Player does not have this sanctuary card."
