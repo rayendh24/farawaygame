@@ -1,13 +1,14 @@
 package entity
-
+import kotlinx.serialization.Serializable
 /**
  * Enum to distinguish between the four different colors:
  * blue, red, green, yellow
  */
-enum class Color {
+@Serializable
+enum class Biome {
     BLUE,
     RED,
     GREEN,
     YELLOW,
-    COLORLESS
+    NONE
 }

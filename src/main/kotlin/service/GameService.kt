@@ -1,7 +1,8 @@
 package service
 
 import entity.*
-
+import kotlinx.serialization.json.Json
+import kotlin.checkNotNull
 /**
  * Service layer class providing the logic for actions that are not directly related to
  * a player's actions
@@ -28,16 +29,100 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
      *
      * @returns This method has no return value
      *
-     * @throws IllegalStateException If the gamestate isn't active or initialized.
+     * @throws IllegalStateException If [RootService.currentGame] is not null
      * @throws IllegalArgumentException If any parameter is empty or not initialized.
      */
     fun startGame(
         players: List<String>,
-        botDifficulties: List<Int>,
+        botDifficulties: List<Int?>, // Since players' botDifficulty are null, list elements should be nullable
         playerTypes: List<PlayerType>,
         advancedHandCards: Boolean
     ) {
-        // Method implementation
+        // Having a notNull check is detrimental here, 
+        // since we want our currentGame and currentState to be null at start
+        check(rootService.currentGame == null) { "There should be no active game!" }
+        require(players.isNotEmpty()) { "players cannot be empty" }
+        require(botDifficulties.isNotEmpty()) { "botDifficulties cannot be empty" }
+        require(playerTypes.isNotEmpty()) { "playerTypes cannot be empty" }
+
+        require(players.size == playerTypes.size && players.size == botDifficulties.size) {
+            "players, playerTypes and botDifficulties must have the same size"
+        }
+
+        for (i in players.indices) {
+            if (playerTypes[i] == PlayerType.BOT) {
+                checkNotNull(botDifficulties[i]) { "Bots must have a difficulty > 0" }
+            } else {
+                check(botDifficulties[i] == null) { "Human players must have difficulty 0" }
+            }
+        }
+
+        // create fresh game state
+        val newGame = FarawayGame()
+        val newState = GameState(
+            currentPlayer = 0,
+            currentRound = 1,
+            phase = Phase.PLAY_HAND_CARD
+        )
+
+
+
+        newGame.currentState = newState
+        rootService.currentGame = newGame
+        // fill draw piles (these methods must fill state.drawPileRegion / state.drawPileSanctuary)
+        createRegionDrawStack()
+        createSanctuaryDrawStack()
+
+        // create and add players to state
+        for (i in players.indices) {
+            val type = playerTypes[i]
+            val diff: Int? = if (type == PlayerType.BOT) botDifficulties[i] else null
+
+            newState.players.add(
+                Player(
+                    name = players[i],
+                    type = type,
+                    botDifficulty = diff
+                )
+            )
+        }
+
+        // deal start hands from region draw pile
+        val cardsPerPlayer = if (advancedHandCards) 5 else 3
+
+        repeat(cardsPerPlayer) {
+            for (player in newState.players) {
+                check(newState.drawPileRegion.isNotEmpty()) {
+                    "Region draw pile empty while dealing start hands"
+                }
+                player.hand.add(newState.drawPileRegion.removeAt(0))
+            }
+        }
+
+        newState.availableRegionCards.clear()
+        val middleSize = newState.players.size + 1
+        repeat(middleSize) {
+            check(newState.drawPileRegion.isNotEmpty()) { "Region draw pile empty while filling middle." }
+            newState.availableRegionCards.add(newState.drawPileRegion.removeAt(0))
+        }
+
+
+        // Decide which phase you want right after dealing:
+        // - If advanced: players must now pick 3 out of 5 (your selectStartHand() should handle that)
+        // - If normal: you can begin with PLAY_HAND_CARD immediately
+        newState.phase = if (advancedHandCards) Phase.SELECT_STARTING_HAND else Phase.PLAY_HAND_CARD
+
+        // These assignments should be done at the end as well, since variable at left-hand-side saves the old version of the data
+        // e.g
+        // var x = 5
+        // var y = x
+        // x = 7 
+        // println(x)     // 7
+        // println(y)     // 5
+        newGame.currentState = newState
+        rootService.currentGame = newGame
+
+        onAllRefreshables { refreshAfterStartGame() }
     }
 
 
@@ -87,13 +172,47 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
     fun endPhase() {
         // Method implementation
     }
-
+    /**
+     * loads the sanctuary cards from a JSON file and fills the drawPileSanctuary.
+     */
     private fun createSanctuaryDrawStack() {
-        // Method implementation
+        val game = checkNotNull(rootService.currentGame) { "Game is not initialized yet!" }
+        val state = checkNotNull(game.currentState) { "There is no game running!" }
+
+        val resource = checkNotNull(javaClass.getResource("/faraway_cards.json")){
+            "Could not find faraway_cards.json in resources"
+        }
+        val jsonContent = resource.readText()
+
+        val cardDtos = Json.decodeFromString<List<CardDTO>>(jsonContent)
+
+        val sanctuaryCards : List<SanctuaryCard> = cardDtos
+        .filter { it.sanctuary }
+        .mapNotNull { it.toEntity() as SanctuaryCard }
+        .shuffled()
+
+        state.drawPileSanctuary.addAll(sanctuaryCards)
+
     }
 
     private fun createRegionDrawStack() {
-        // Method implementation
+        val game = checkNotNull(rootService.currentGame) { "Game is not initialized yet!" }
+        val state = checkNotNull(game.currentState) { "There is no game running!" }
+
+        val resource = checkNotNull(javaClass.getResource("/faraway_cards.json")){
+            "Could not find faraway_cards.json in resources"
+        }
+        val jsonContent = resource.readText()
+
+        val cardDtos = Json.decodeFromString<List<CardDTO>>(jsonContent)
+
+        val regionCards : List<RegionCard> = cardDtos
+        .filter { !it.sanctuary }
+        .mapNotNull { it.toEntity() as RegionCard }
+        .shuffled()
+
+        state.drawPileRegion.addAll(regionCards)
+
     }
 
     private fun refillSelectableSanctuaryCards() {
