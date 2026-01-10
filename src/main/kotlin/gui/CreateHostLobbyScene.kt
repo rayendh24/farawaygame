@@ -11,6 +11,7 @@ import tools.aqua.bgw.util.Font
 import tools.aqua.bgw.visual.ColorVisual
 import tools.aqua.bgw.visual.ImageVisual
 
+
 class CreateHostLobbyScene(
     private val app: FarawayApplication,
     private val rootService: RootService
@@ -18,9 +19,24 @@ class CreateHostLobbyScene(
     MenuScene(
         1920,
         1080,
-        ImageVisual("backgrounds/main_background.png")
+        ColorVisual.TRANSPARENT
     ), Refreshable {
 
+
+    private val mainBackground = Label(
+        posX = 0,
+        posY = 0,
+        width = 1920,
+        height = 1080,
+        visual = ImageVisual("backgrounds/main_background.png")
+    )
+
+    private val inputFont = Font(
+        size = 22,
+        color = Color.BLACK,
+        family = "Rag",
+        fontWeight = Font.FontWeight.BOLD
+    )
 
     private val nameFrame = Label(
         posX = 722,
@@ -53,17 +69,22 @@ class CreateHostLobbyScene(
         height = 47,
         visual = ImageVisual("buttons/createButton.png")
     ).apply{
+        isDisabled = true
         onMouseClicked = {
             val name = nameInput.text.trim()
             val sessionID = sessionIDInput.text.trim()
             val gameID = gameIDInput.text.trim()
-            Thread {
-                //rootService.networkService.hostGame(name, sessionID, gameID)
-            }
+
+//            Thread {
+//                rootService.networkService.hostGame(name, sessionID, gameID)
+//            }
         }
     }
 
-    private val exitButton = Button(
+    private val nameDisplay = Label(
+    )
+
+    private val backButton = Button(
         posX = 722,
         posY = 949,
         width = 475,
@@ -71,20 +92,10 @@ class CreateHostLobbyScene(
         visual = ImageVisual("buttons/exitButton.png")
     ).apply{
         onMouseClicked = {
-            app.exit()
+            //app.showMenuScene(newGameMenuScene)
         }
 
     }
-
-    private val toolTipLabel = Label(
-        width = 200,
-        height = 30,
-        font = Font(size = 11, color = Color(0, 0, 0), family = "Rag-Regular"),
-        visual = ColorVisual.TRANSPARENT
-    ).apply {
-        isVisible = false
-    }
-
 
     private val nameInput: TextField = TextField(
         posX = 722,
@@ -93,23 +104,12 @@ class CreateHostLobbyScene(
         height = 47,
         text = "",
         prompt = "NAME",
-        font = Font(size = 16, color = Color(0, 0, 0), family = "Rag-Regular")
+        font = inputFont,
     ).apply {
+        isVisible = false
         visual = ColorVisual.TRANSPARENT
 
         val maxNameLength = 8
-
-        onMouseEntered = {
-            toolTipLabel.text = "Maximal $maxNameLength Zeichen"
-
-            toolTipLabel.posX = this.posX
-            toolTipLabel.posY = this.posY + this.height
-            toolTipLabel.isVisible = true
-        }
-
-        onMouseExited = {
-            toolTipLabel.isVisible = false
-        }
 
         onTextChanged = {
             if(text.length > maxNameLength){
@@ -117,6 +117,7 @@ class CreateHostLobbyScene(
             }
             createButton.isDisabled = sessionIDInput.text.isBlank() || gameIDInput.text.isBlank() || text.isBlank()
         }
+
 
     }
 
@@ -127,23 +128,12 @@ class CreateHostLobbyScene(
         height = 47,
         text = "",
         prompt = "SESSION ID",
-        font = Font(size = 16, color = Color(0, 0, 0), family = "Rag-Regular"),
+        font = inputFont
     ).apply {
         visual = ColorVisual.TRANSPARENT
 
         val maxNameLength = 8
 
-        onMouseEntered = {
-            toolTipLabel.text = "Example ..."
-
-            toolTipLabel.posX = this.posX
-            toolTipLabel.posY = this.posY + this.height
-            toolTipLabel.isVisible = true
-        }
-
-        onMouseExited = {
-            toolTipLabel.isVisible = false
-        }
 
         onTextChanged = {
             if(text.length > maxNameLength){
@@ -161,23 +151,12 @@ class CreateHostLobbyScene(
         height = 47,
         text = "",
         prompt = "GAME ID",
-        font = Font(size = 16, color = Color(0, 0, 0), family = "Rag-Regular"),
+        font = inputFont
     ).apply {
         visual = ColorVisual.TRANSPARENT
 
         val maxNameLength = 8
 
-        onMouseEntered = {
-            toolTipLabel.text = "Example ..."
-
-            toolTipLabel.posX = this.posX
-            toolTipLabel.posY = this.posY + this.height
-            toolTipLabel.isVisible = true
-        }
-
-        onMouseExited = {
-            toolTipLabel.isVisible = false
-        }
 
         onTextChanged = {
             if(text.length > maxNameLength){
@@ -185,6 +164,22 @@ class CreateHostLobbyScene(
             }
             createButton.isDisabled = nameInput.text.isBlank() || sessionIDInput.text.isBlank() || text.isBlank()
         }
+
+    }
+
+    init {
+
+        addComponents(
+            mainBackground,
+            nameFrame,
+            sessionIDFrame,
+            gameIDFrame,
+            nameInput,
+            sessionIDInput,
+            gameIDInput,
+            createButton,
+            backButton
+        )
 
     }
 
