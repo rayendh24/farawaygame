@@ -1,6 +1,5 @@
 package gui
 
-import entity.FarawayGame
 import service.Refreshable
 import service.RootService
 import tools.aqua.bgw.core.MenuScene
@@ -9,7 +8,7 @@ import tools.aqua.bgw.components.uicomponents.Label
 import tools.aqua.bgw.visual.ImageVisual
 
 
-class WaitingForHostScene(private val app: FarawayApplication, private val rootService: RootService) : MenuScene(1920, 1080, ImageVisual("backgrounds/main_background.png")), Refreshable {
+class WaitingForHostScene(private val rootService: RootService) : MenuScene(1920, 1080, ImageVisual("backgrounds/main_background.png")), Refreshable {
 
     val waitingLabel = Label(
         width = 633,
@@ -22,7 +21,8 @@ class WaitingForHostScene(private val app: FarawayApplication, private val rootS
         width = 200,
         height = 200,
         posX = 860,
-        posY = 773
+        posY = 773,
+        visual = ImageVisual("")
     )
 
     val backButton = Button(
@@ -31,14 +31,12 @@ class WaitingForHostScene(private val app: FarawayApplication, private val rootS
         posX = 1866,
         posY = 21,
         visual = ImageVisual("buttons/cross.png")
-    ).apply {
-        onMouseClicked = {
-
-        }
-    }
+    )
 
 
     init {
+        rootService.addRefreshable(this)
+
         addComponents(
             waitingLabel,
             eclipseLabel,
