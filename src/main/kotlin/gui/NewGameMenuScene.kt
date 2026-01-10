@@ -1,6 +1,5 @@
 package gui
 
-import entity.FarawayGame
 import service.Refreshable
 import service.RootService
 import tools.aqua.bgw.core.MenuScene
@@ -16,11 +15,7 @@ class NewGameMenuScene(private val app: FarawayApplication, private val rootServ
         posX = 723,
         posY = 697,
         visual = ImageVisual("buttons/localButton.png")
-    ).apply {
-        onMouseClicked = {
-
-        }
-    }
+    )
 
     val hostButton = Button(
         width = 475,
@@ -28,11 +23,7 @@ class NewGameMenuScene(private val app: FarawayApplication, private val rootServ
         posX = 723,
         posY = 760,
         visual = ImageVisual("buttons/hostButton.png")
-    ).apply {
-        onMouseClicked = {
-
-        }
-    }
+    )
 
     val joinButton = Button(
         width = 475,
@@ -40,11 +31,7 @@ class NewGameMenuScene(private val app: FarawayApplication, private val rootServ
         posX = 723,
         posY = 823,
         visual = ImageVisual("buttons/joinButton.png")
-    ).apply {
-        onMouseClicked = {
-
-        }
-    }
+    )
 
     val loadButton = Button(
         width = 475,
@@ -52,11 +39,7 @@ class NewGameMenuScene(private val app: FarawayApplication, private val rootServ
         posX = 723,
         posY = 886,
         visual = ImageVisual("buttons/loadButton.png")
-    ).apply {
-        onMouseClicked = {
-
-        }
-    }
+    )
 
     val exitButton = Button(
         width = 475,
@@ -64,13 +47,11 @@ class NewGameMenuScene(private val app: FarawayApplication, private val rootServ
         posX = 723,
         posY = 949,
         visual = ImageVisual("buttons/exitButton.png")
-    ).apply {
-        onMouseClicked = {
-            app.exit()
-        }
-    }
+    )
 
     init {
+        rootService.addRefreshable(this)
+
         addComponents(
             localButton,
             hostButton,
