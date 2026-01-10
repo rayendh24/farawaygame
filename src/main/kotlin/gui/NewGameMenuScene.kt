@@ -7,7 +7,7 @@ import tools.aqua.bgw.components.uicomponents.Button
 import tools.aqua.bgw.visual.ImageVisual
 
 
-class NewGameMenuScene(private val app: FarawayApplication, private val rootService: RootService) : MenuScene(1920, 1080, ImageVisual("backgrounds/main_background.png")), Refreshable {
+class NewGameMenuScene(private val rootService: RootService) : MenuScene(1920, 1080, ImageVisual("backgrounds/main_background.png")), Refreshable {
 
     val localButton = Button(
         width = 475,

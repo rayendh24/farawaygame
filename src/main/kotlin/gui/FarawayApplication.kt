@@ -22,7 +22,7 @@ class FarawayApplication : BoardGameApplication("FarAway"), Refreshable {
      * The main game scene displayed in the application.
      */
 
-//    private val newGameMenuScene = NewGameMenuScene(rootService)
+    private val newGameMenuScene = NewGameMenuScene(rootService)
 //
 //    private val createHostLobbyScene = CreateHostLobbyScene(rootService)
 //
@@ -41,27 +41,27 @@ class FarawayApplication : BoardGameApplication("FarAway"), Refreshable {
 
         rootService.addRefreshable(this)
 
-//        newGameMenuScene.localButton.onMouseClicked = {
-//            //this.showMenuScene()
-//        }
-//
-//        newGameMenuScene.hostButton.onMouseClicked = {
-//            //this.showMenuScene()
-//        }
-//
-//        newGameMenuScene.joinButton.onMouseClicked = {
-//            //this.showMenuScene(joinOnlineLobbyScene)
-//        }
-//
-//        newGameMenuScene.loadButton.onMouseClicked = {
-//
-//        }
-//
-//        newGameMenuScene.exitButton.onMouseClicked = {
-//            this.exit()
-//        }
-//
-//        this.showMenuScene(newGameMenuScene)
+        newGameMenuScene.localButton.onMouseClicked = {
+            //this.showMenuScene()
+        }
+
+        newGameMenuScene.hostButton.onMouseClicked = {
+            //this.showMenuScene()
+        }
+
+        newGameMenuScene.joinButton.onMouseClicked = {
+            //this.showMenuScene(joinOnlineLobbyScene)
+        }
+
+        newGameMenuScene.loadButton.onMouseClicked = {
+
+        }
+
+        newGameMenuScene.exitButton.onMouseClicked = {
+            this.exit()
+        }
+
+        this.showMenuScene(newGameMenuScene)
     }
 
     override fun refreshAfterStartGame(){
