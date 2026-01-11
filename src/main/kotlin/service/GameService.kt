@@ -230,7 +230,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         }
 
         // UI aktualisieren
-        onAllRefreshables { refreshAfterEndPhase() }
+        onAllRefreshables { refreshAfterEndPhase(state.phase) }
     }
     private fun createSanctuaryDrawStack() {
         // Method implementation
