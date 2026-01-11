@@ -5,7 +5,7 @@ import kotlinx.serialization.Serializable
  * @property currentPlayer determines the index of the current player
  * @property phase determines in which phase we are currently
  * @property players is the list of players
- * @property drawPileSanctuary stores all [SanctuaryCard]s we will draw in the game 
+ * @property drawPileSanctuary stores all [SanctuaryCard]s we will draw in the game
  * @property drawPileRegion stores all [RegionCard]s we will draw in the game
  * @property availableRegionCards contains the [RegionCard]s players choose from the center of the board after placing their [RegionCard]s to the journey path
  */
@@ -14,7 +14,7 @@ data class GameState(
   var currentPlayer : Int,
   var currentRound  : Int,
   var phase : Phase
-) 
+)
 {
   val players : MutableList<Player> = mutableListOf()
 
@@ -36,7 +36,10 @@ data class GameState(
       currentRound  = this.currentRound
     )
 
-    clonedState.players.addAll(this.players)
+      this.players.forEach { player ->
+          // Player.clone() must be used to prevent wrong references
+          clonedState.players.add(player.clone())
+      }
     clonedState.drawPileSanctuary.addAll(this.drawPileSanctuary)
     clonedState.drawPileRegion.addAll(this.drawPileRegion)
     clonedState.availableRegionCards.addAll(this.availableRegionCards)
