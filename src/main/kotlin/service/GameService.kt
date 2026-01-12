@@ -226,7 +226,6 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
                 state.availableRegionCards.clear()
                 val middleSize = state.players.size + 1
                 repeat(middleSize) {
-                    check(state.drawPileRegion.isNotEmpty()) { "Region draw pile empty while refilling middle." }
                     state.availableRegionCards.add(state.drawPileRegion.removeAt(0))
                 }
             }
