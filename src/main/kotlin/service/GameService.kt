@@ -49,6 +49,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
             "players, playerTypes and botDifficulties must have the same size"
         }
 
+
         for (i in players.indices) {
             if (playerTypes[i] == PlayerType.BOT) {
                 checkNotNull(botDifficulties[i]) { "Bots must have a difficulty > 0" }
@@ -129,7 +130,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
     /**
      * Ends the turn active player's turn. The game then immediately switches to the next
     player. If all players were active in the phase, endPhase() is called.
-     * Additionally refillSelectableSanctuaryCards() is called if:
+     * Additionally. refillSelectableSanctuaryCards() is called if:
      * - during PLAY_HAND_CARD, the player is the last one on their turn
      * - during SELECT_CARDS, the player is not the last one on their turn
      *
@@ -170,7 +171,48 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
      * @returns This method has no return value
      */
     fun endPhase() {
-        // Method implementation
+        val game = checkNotNull(rootService.currentGame) { "No game running" }
+        val state = checkNotNull(game.currentState) { "No game state" }
+
+        // check end condition
+        var gameOver = true
+        for (player in state.players) {
+            if (player.playedRegionCards.size < 8) {
+                gameOver = false
+                break
+            }
+        }
+
+        if (gameOver) {
+            endGame()
+            return
+        }
+
+        // reorder players after PLAY_HAND_CARD
+        if (state.phase == Phase.PLAY_HAND_CARD) {
+            for (i in 0 until state.players.size - 1) {
+                for (j in 0 until state.players.size - i - 1) {
+                    if (state.players[j].playedRegionNr > state.players[j + 1].playedRegionNr) {
+                        val temp = state.players[j]
+                        state.players[j] = state.players[j + 1]
+                        state.players[j + 1] = temp
+                    }
+                }
+            }
+        }
+
+        // normal phase switch
+        state.phase = when (state.phase) {
+            Phase.SELECT_STARTING_HAND -> Phase.PLAY_HAND_CARD
+            Phase.PLAY_HAND_CARD -> Phase.SELECT_CARDS
+            Phase.SELECT_CARDS -> Phase.PLAY_HAND_CARD
+        }
+
+        state.currentPlayer = 0
+
+        onAllRefreshables {
+            refreshAfterEndPhase(state.phase)
+        }
     }
     /**
      * loads the sanctuary cards from a JSON file and fills the drawPileSanctuary.
@@ -220,7 +262,190 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
     }
 
     private fun calculatePoints() {
-        // Method implementation
+        val game = checkNotNull(rootService.currentGame) { "Game not initialized" }
+        val state = checkNotNull(game.currentState) { "No game running" }
+
+        for (player in state.players) {
+
+            val regions = player.playedRegionCards
+            val sanctuaries = player.playedSanctuaryCards
+
+            require(regions.size == 8) {
+                "Player ${player.name} must have exactly 8 region cards"
+            }
+
+            var totalScore = 0
+
+            /*
+             * REGION SCORING (right to left)
+             */
+            for (i in 7 downTo 0) {
+
+                val card = regions[i]
+
+                // scoring window
+                val window = mutableListOf<Card>()
+                for (j in i..7) window.add(regions[j])
+                window.addAll(sanctuaries)
+
+                val nightCount = window.count { it.night }
+                val clueCount = window.count { it.clue }
+
+                val biomeCount = mutableMapOf<Biome, Int>()
+                val symbolCount = mutableMapOf<Symbol, Int>()
+
+                for (c in window) {
+                    biomeCount[c.biome] =
+                        biomeCount.getOrDefault(c.biome, 0) + 1
+
+                    for (s in c.symbol) {
+                        symbolCount[s] =
+                            symbolCount.getOrDefault(s, 0) + 1
+                    }
+                }
+
+                var points = 0
+
+                when (card.quest) {
+
+                    QuestType.NIGHT ->
+                        points = card.questPoints * nightCount
+
+                    QuestType.CLUE ->
+                        points = card.questPoints * clueCount
+
+                    QuestType.COLOR ->
+                        points = card.questPoints *
+                                biomeCount.getOrDefault(card.biome, 0)
+
+                    QuestType.COLORSET -> {
+                        val sets = card.questBiomes.minOf {
+                            biomeCount.getOrDefault(it, 0)
+                        }
+                        points = card.questPoints * sets
+                    }
+
+                    QuestType.SYMBOL -> {
+                        var sum = 0
+                        for (sym in card.questSymbol) {
+                            sum += symbolCount.getOrDefault(sym, 0)
+                        }
+                        points = card.questPoints * sum
+                    }
+
+                    QuestType.NONE -> {}
+                }
+
+                totalScore += points
+            }
+
+            /*
+             * SANCTUARY SCORING (all cards)
+             */
+            val allCards = mutableListOf<Card>()
+            allCards.addAll(regions)
+            allCards.addAll(sanctuaries)
+
+            val totalNight = allCards.count { it.night }
+            val totalClue = allCards.count { it.clue }
+
+            val totalBiomeCount = mutableMapOf<Biome, Int>()
+            val totalSymbolCount = mutableMapOf<Symbol, Int>()
+
+            for (c in allCards) {
+                totalBiomeCount[c.biome] =
+                    totalBiomeCount.getOrDefault(c.biome, 0) + 1
+
+                for (s in c.symbol) {
+                    totalSymbolCount[s] =
+                        totalSymbolCount.getOrDefault(s, 0) + 1
+                }
+            }
+
+            for (s in sanctuaries) {
+
+                when (s.quest) {
+
+                    QuestType.NIGHT ->
+                        totalScore += s.questPoints * totalNight
+
+                    QuestType.CLUE ->
+                        totalScore += s.questPoints * totalClue
+
+                    QuestType.COLOR ->
+                        totalScore += s.questPoints *
+                                totalBiomeCount.getOrDefault(s.biome, 0)
+
+                    QuestType.COLORSET -> {
+                        val sets = s.questBiomes.minOf {
+                            totalBiomeCount.getOrDefault(it, 0)
+                        }
+                        totalScore += s.questPoints * sets
+                    }
+
+                    QuestType.SYMBOL -> {
+                        var sum = 0
+                        for (sym in s.questSymbol) {
+                            sum += totalSymbolCount.getOrDefault(sym, 0)
+                        }
+                        totalScore += s.questPoints * sum
+                    }
+
+                    QuestType.NONE -> {}
+                }
+            }
+
+            // store final score in player
+            player.score = totalScore
+        }
+    }
+
+
+    private fun endGame() {
+        val game = checkNotNull(rootService.currentGame) { "No game running" }
+        val state = checkNotNull(game.currentState) { "No game state" }
+
+        // calculate final scores
+        calculatePoints()
+
+        // stop the game
+        state.currentPlayer = -1
+
+        var winner = state.players[0]
+        // determine winner
+        for (player in state.players) {
+
+            if (player.score > winner.score) {
+                winner = player
+            }
+            else if (player.score == winner.score) {
+
+                // find min regionTime of current winner
+                var winnerMinTime = Int.MAX_VALUE
+                for (card in winner.playedRegionCards) {
+                    if (card.regionTime < winnerMinTime) {
+                        winnerMinTime = card.regionTime
+                    }
+                }
+
+                // find min regionTime of this player
+                var playerMinTime = Int.MAX_VALUE
+                for (card in player.playedRegionCards) {
+                    if (card.regionTime < playerMinTime) {
+                        playerMinTime = card.regionTime
+                    }
+                }
+
+                // tie-break rule
+                if (playerMinTime < winnerMinTime) {
+                    winner = player
+                }
+            }
+        }
+
+        onAllRefreshables {
+            refreshAfterEndGame(winner)
+        }
     }
 
 }
