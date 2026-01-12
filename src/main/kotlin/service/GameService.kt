@@ -159,7 +159,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         val wasLastOnTurn = previousIndex == players.lastIndex
 
         // nächsten Spieler setzen
-        state.currentPlayer = state.currentPlayer + 1
+        state.currentPlayer += 1
 
         // refillSelectableSanctuaryCards nach Regeln aufrufen
         when (state.phase) {
@@ -218,7 +218,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
                 // Punkte berechnen und neue Runde / neue mittlere Regionkarten vorbereiten
                 calculatePoints()
 
-                state.currentRound = state.currentRound + 1
+                state.currentRound += 1
                 state.phase = Phase.PLAY_HAND_CARD
                 state.currentPlayer = 0
 
