@@ -154,28 +154,29 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         require(state.players.isNotEmpty()) { "There are no players in the game!" }
 
         val players = state.players
-        // Index des Spielers, der gerade beendet hat
+        // Get the index of the current player in the list, to deduce later if he was the last player
         val previousIndex = state.currentPlayer % players.size
         val wasLastOnTurn = previousIndex == players.lastIndex
 
-        // nächsten Spieler setzen
+        // Set next player
         state.currentPlayer += 1
 
-        // refillSelectableSanctuaryCards nach Regeln aufrufen
+        // Call refillSelectableSanctuaryCards according to the rules
         when (state.phase) {
             Phase.PLAY_HAND_CARD -> if (wasLastOnTurn) refillSelectableSanctuaryCards()
             Phase.SELECT_CARDS -> if (!wasLastOnTurn) refillSelectableSanctuaryCards()
             else -> {}
         }
 
-        // Wenn alle Spieler ihre Aktion abgeschlossen haben, Phase beenden
+        onAllRefreshables {refreshAfterEndTurn()}
+
+        // End phase, if all players did their action
         if (wasLastOnTurn) {
             endPhase()
             return
         }
 
-        // UI aktualisieren
-        onAllRefreshables { refreshAfterEndTurn() }
+
     }
 
     /**
@@ -206,23 +207,20 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
 
         when (state.phase) {
             Phase.PLAY_HAND_CARD -> {
-                // Ende der PLAY_HAND_CARD-Phase:
-                //   direkt zur SELECT_CARDS-Phase wechseln
+                // End of PLAY_HAND_CARD-Phase:
+                //   switch directly to SELECT_CARDS-Phase
 
                 state.phase = Phase.SELECT_CARDS
                 state.currentPlayer = 0
             }
 
             Phase.SELECT_CARDS -> {
-                // Ende der SELECT_CARDS-Phase:
-                // Punkte berechnen und neue Runde / neue mittlere Regionkarten vorbereiten
-                calculatePoints()
-
+                // End of SELECT_CARDS-Phase:
+                // Prepare new round with the region cards in center
                 state.currentRound += 1
                 state.phase = Phase.PLAY_HAND_CARD
                 state.currentPlayer = 0
 
-                // verfügbare Regionkarten auffüllen (Anzahl = players.size + 1)
                 state.availableRegionCards.clear()
                 val middleSize = state.players.size + 1
                 repeat(middleSize) {
@@ -232,13 +230,13 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
             }
 
             else -> {
-                //  zur Spiel-Phase zurücksetzen
+                // End of SELECT_START_HAND-Phase:
                 state.phase = Phase.PLAY_HAND_CARD
                 state.currentPlayer = 0
             }
         }
 
-        // UI aktualisieren
+        // Refresh UI
         onAllRefreshables { refreshAfterEndPhase(state.phase) }
     }
 
