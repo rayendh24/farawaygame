@@ -216,7 +216,31 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
     }
 
     private fun refillSelectableSanctuaryCards() {
-        // Method implementation
+        val game = checkNotNull(rootService.currentGame) { "Game is not initialized yet!" }
+        val state = checkNotNull(game.currentState) { "There is no game running!" }
+
+        val player = state.players[state.currentPlayer]
+        val playedRegions = player.playedRegionCards
+
+        if(playedRegions.size < 2) return
+
+        val currentCard = playedRegions[playedRegions.size - 1]
+        val previousCard = playedRegions[playedRegions.size - 2]
+
+        if(currentCard.regionTime > previousCard.regionTime){
+
+            var cardsToDraw = 1
+
+            cardsToDraw += player.playedRegionCards.count {it.clue}
+            cardsToDraw += player.playedSanctuaryCards.count {it.clue}
+
+            repeat(cardsToDraw) {
+                if (state.drawPileSanctuary.isNotEmpty()){
+                    player.selectableSanctuaryCards.add(state.drawPileSanctuary.removeAt(0))
+                }
+            }
+        }
+
     }
 
     private fun calculatePoints() {
