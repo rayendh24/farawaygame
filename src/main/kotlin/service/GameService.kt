@@ -209,7 +209,8 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
             Phase.PLAY_HAND_CARD -> {
                 // End of PLAY_HAND_CARD-Phase:
                 //   switch directly to SELECT_CARDS-Phase
-
+                // We should sort the players list before changeing the phase
+                state.players.sortBy { it.playedRegionNr }
                 state.phase = Phase.SELECT_CARDS
                 state.currentPlayer = 0
             }
