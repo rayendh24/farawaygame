@@ -215,6 +215,9 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
 
     }
 
+    /**
+     * Fills the selectableSanctuaryCards pile of the player for him to choose sanctuary cards
+     */
     private fun refillSelectableSanctuaryCards() {
         val game = checkNotNull(rootService.currentGame) { "Game is not initialized yet!" }
         val state = checkNotNull(game.currentState) { "There is no game running!" }
