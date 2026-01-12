@@ -281,6 +281,12 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
 
     }
 
+    /**
+     * Needs to check, if the player is allowed to choose a sanctuary card (due to having played
+     * a RegionCard with higher Number than directly before). If he just gets one SanctuaryCard, still
+     * the selectableSanctuaryCards attribute in [entity.Player] is filled, so the player has the option
+     * to observe the newly acquired card.
+     */
     private fun refillSelectableSanctuaryCards() {
         // Method implementation
     }
