@@ -129,14 +129,6 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
             "Not enough region cards played to fulfill Sanctuary conditions"
         }
 
-        /* TODO: This should be asked at after playRegionCard() 
-
-         val currentRegionCard = playedRegions[playedRegions.size - 1]
-        val previousRegionCard = playedRegions[playedRegions.size - 2]
-        require(currentRegionCard.regionTime > previousRegionCard.regionTime) {
-            "Region time should be greater than the previous region time"
-        }*/
-
         require(sanctuaryCard in currentPlayer.selectableSanctuaryCards) {
             "Player does not have this sanctuary card."
         }
@@ -148,6 +140,10 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
         //move card from Selectable --> played
         currentPlayer.playedSanctuaryCards.add(sanctuaryCard)
         currentPlayer.selectableSanctuaryCards.remove(sanctuaryCard)
+        if(currentPlayer.selectableSanctuaryCards.isNotEmpty()) {
+            currentState.drawPileSanctuary.addAll(currentPlayer.selectableSanctuaryCards)
+            currentPlayer.selectableSanctuaryCards.clear()
+        }
 
         onAllRefreshables { refreshAfterSelectSanctuaryCard(sanctuaryCard) }
     }
