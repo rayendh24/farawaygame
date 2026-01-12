@@ -201,17 +201,18 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         val game = checkNotNull(rootService.currentGame) { "Game is not initialized yet!" }
         val state = checkNotNull(game.currentState) { "There is no game running!" }
         require(state.players.isNotEmpty()) { "There are no players in the game!" }
+        val currentPlayerIndex = state.currentPlayer % state.players.size
+        require(currentPlayerIndex == 0) { "Not all players did their action" }
 
         val clonedState = state.clone()
         game.undoStack.add(clonedState)
 
         when (state.phase) {
             Phase.PLAY_HAND_CARD -> {
-                // End of PLAY_HAND_CARD-Phase:
-                //   switch directly to SELECT_CARDS-Phase
-                // We should sort the players list before changeing the phase
-                state.players.sortBy { it.playedRegionNr }
                 state.phase = Phase.SELECT_CARDS
+
+                // Change the order of the list of players
+                state.players.sortBy { it.playedRegionNr }
                 state.currentPlayer = 0
             }
 
