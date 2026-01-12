@@ -204,9 +204,6 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         val currentPlayerIndex = state.currentPlayer % state.players.size
         require(currentPlayerIndex == 0) { "Not all players did their action" }
 
-        val clonedState = state.clone()
-        game.undoStack.add(clonedState)
-
         when (state.phase) {
             Phase.PLAY_HAND_CARD -> {
                 state.phase = Phase.SELECT_CARDS
