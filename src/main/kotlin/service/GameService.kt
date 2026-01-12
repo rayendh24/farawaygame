@@ -149,12 +149,9 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
      * @returns This method has no return value
      */
     fun endTurn() {
-         val game = checkNotNull(rootService.currentGame) { "Game is not initialized yet!" }
+        val game = checkNotNull(rootService.currentGame) { "Game is not initialized yet!" }
         val state = checkNotNull(game.currentState) { "There is no game running!" }
         require(state.players.isNotEmpty()) { "There are no players in the game!" }
-
-         val clonedState = state.clone()
-        game.undoStack.add(clonedState)
 
         val players = state.players
         // Index des Spielers, der gerade beendet hat
@@ -168,7 +165,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         when (state.phase) {
             Phase.PLAY_HAND_CARD -> if (wasLastOnTurn) refillSelectableSanctuaryCards()
             Phase.SELECT_CARDS -> if (!wasLastOnTurn) refillSelectableSanctuaryCards()
-            else -> {  }
+            else -> {}
         }
 
         // Wenn alle Spieler ihre Aktion abgeschlossen haben, Phase beenden
@@ -180,6 +177,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         // UI aktualisieren
         onAllRefreshables { refreshAfterEndTurn() }
     }
+
     /**
      * Switches from the current phase to the next one.
      * The game always proceeds in two phases, except for an additional phase
@@ -199,11 +197,11 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
      * @returns This method has no return value
      */
     fun endPhase() {
-         val game = checkNotNull(rootService.currentGame) { "Game is not initialized yet!" }
+        val game = checkNotNull(rootService.currentGame) { "Game is not initialized yet!" }
         val state = checkNotNull(game.currentState) { "There is no game running!" }
         require(state.players.isNotEmpty()) { "There are no players in the game!" }
 
-         val clonedState = state.clone()
+        val clonedState = state.clone()
         game.undoStack.add(clonedState)
 
         when (state.phase) {
@@ -234,7 +232,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
             }
 
             else -> {
-             //  zur Spiel-Phase zurücksetzen
+                //  zur Spiel-Phase zurücksetzen
                 state.phase = Phase.PLAY_HAND_CARD
                 state.currentPlayer = 0
             }
@@ -243,21 +241,22 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         // UI aktualisieren
         onAllRefreshables { refreshAfterEndPhase(state.phase) }
     }
+
     private fun createSanctuaryDrawStack() {
         val game = checkNotNull(rootService.currentGame) { "Game is not initialized yet!" }
         val state = checkNotNull(game.currentState) { "There is no game running!" }
 
-        val resource = checkNotNull(javaClass.getResource("/faraway_cards.json")){
+        val resource = checkNotNull(javaClass.getResource("/faraway_cards.json")) {
             "Could not find faraway_cards.json in resources"
         }
         val jsonContent = resource.readText()
 
         val cardDtos = Json.decodeFromString<List<CardDTO>>(jsonContent)
 
-        val sanctuaryCards : List<SanctuaryCard> = cardDtos
-        .filter { it.sanctuary }
-        .mapNotNull { it.toEntity() as SanctuaryCard }
-        .shuffled()
+        val sanctuaryCards: List<SanctuaryCard> = cardDtos
+            .filter { it.sanctuary }
+            .mapNotNull { it.toEntity() as SanctuaryCard }
+            .shuffled()
 
         state.drawPileSanctuary.addAll(sanctuaryCards)
 
@@ -267,17 +266,17 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         val game = checkNotNull(rootService.currentGame) { "Game is not initialized yet!" }
         val state = checkNotNull(game.currentState) { "There is no game running!" }
 
-        val resource = checkNotNull(javaClass.getResource("/faraway_cards.json")){
+        val resource = checkNotNull(javaClass.getResource("/faraway_cards.json")) {
             "Could not find faraway_cards.json in resources"
         }
         val jsonContent = resource.readText()
 
         val cardDtos = Json.decodeFromString<List<CardDTO>>(jsonContent)
 
-        val regionCards : List<RegionCard> = cardDtos
-        .filter { !it.sanctuary }
-        .mapNotNull { it.toEntity() as RegionCard }
-        .shuffled()
+        val regionCards: List<RegionCard> = cardDtos
+            .filter { !it.sanctuary }
+            .mapNotNull { it.toEntity() as RegionCard }
+            .shuffled()
 
         state.drawPileRegion.addAll(regionCards)
 
