@@ -139,6 +139,7 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
 
         //move card from Selectable --> played
         currentPlayer.playedSanctuaryCards.add(sanctuaryCard)
+        currentPlayer.selectableSanctuaryCards.remove(sanctuaryCard)
         if(currentPlayer.selectableSanctuaryCards.isNotEmpty()) {
             currentState.drawPileSanctuary.addAll(currentPlayer.selectableSanctuaryCards)
             currentPlayer.selectableSanctuaryCards.clear()
