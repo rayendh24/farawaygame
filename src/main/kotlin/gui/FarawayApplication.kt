@@ -33,8 +33,8 @@ class FarawayApplication : BoardGameApplication("FarAway"), Refreshable {
 //    val waitingForHostScene = WaitingForHostScene(this, rootService)
 //
 //    val farAwayScene = FarAwayScene(this, rootService)
-//
-//    val gameFinishedMenuScene = GameFinishedMenuScene(this, rootService)
+
+    val gameFinishedMenuScene = GameFinishedMenuScene(this, rootService)
 //
     init {
         loadFont("font/Rag-Regular.otf")
@@ -50,7 +50,7 @@ class FarawayApplication : BoardGameApplication("FarAway"), Refreshable {
 //            gameFinishedMenuScene
             )
 
-        //showMenuScene(newGameMenuScene)
+        showMenuScene(gameFinishedMenuScene)
 
     }
 

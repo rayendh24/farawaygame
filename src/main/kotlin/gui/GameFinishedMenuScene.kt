@@ -23,7 +23,7 @@ import kotlin.math.max
 
 
 class GameFinishedMenuScene (
-    private val app: SopraApplication,
+    private val app: FarawayApplication,
     private val root: RootService
 ) : MenuScene(background = ColorVisual(255,255,255)), Refreshable {
 

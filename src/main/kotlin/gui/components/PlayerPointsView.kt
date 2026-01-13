@@ -1,6 +1,6 @@
 package gui.components
 
-import gui.SopraApplication
+import gui.FarawayApplication
 import tools.aqua.bgw.components.container.LinearLayout
 import tools.aqua.bgw.components.layoutviews.Pane
 import tools.aqua.bgw.components.uicomponents.Label
@@ -11,7 +11,7 @@ class PlayerPointsView(
     width: Number,
     height: Number,
     val playerId: Int,
-    app: SopraApplication
+    app: FarawayApplication
 ) :
     Pane<Label>(
         posX = posX,
