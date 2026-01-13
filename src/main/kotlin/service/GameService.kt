@@ -243,7 +243,22 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
     }
 
 
-    private fun endGame() {
+    private fun endGame() {  val game = checkNotNull(rootService.currentGame) { "No game running" }
+        val state = checkNotNull(game.currentState) { "No game state" }
+
+        // calculate final scores
+        calculatePoints()
+
+        val winner = state.players.maxWith(
+            compareBy<Player> { it.score }
+                .thenBy { player -> player.playedRegionCards.minOf { it.regionTime } }
+        )
+
+        onAllRefreshables { refreshAfterEndGame(winner) }
+        //Reset current game to null after refreshing
+        rootService.currentGame = null
+
+
     }
 
 
@@ -322,7 +337,158 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
     }
 
     private fun calculatePoints() {
-        // Method implementation
+        val game = checkNotNull(rootService.currentGame) { "Game not initialized" }
+        val state = checkNotNull(game.currentState) { "No game running" }
+
+        for (player in state.players) {
+
+            val regions = player.playedRegionCards
+            val sanctuaries = player.playedSanctuaryCards
+
+            require(regions.size == 8) {
+                "Player ${player.name} must have exactly 8 region cards"
+            }
+
+            var totalScore = 0
+
+
+            for (i in 7 downTo 0) {
+
+                val card = regions[i]
+
+
+                val window = mutableListOf<Card>()
+                for (j in i..7) window.add(regions[j])
+                window.addAll(sanctuaries)
+
+                val nightCount = window.count { it.night }
+                val clueCount = window.count { it.clue }
+
+                val biomeCount = mutableMapOf<Biome, Int>()
+                val symbolCount = mutableMapOf<Symbol, Int>()
+
+                for (c in window) {
+                    biomeCount[c.biome] =
+                        biomeCount.getOrDefault(c.biome, 0) + 1
+
+                    for (s in c.symbol) {
+                        symbolCount[s] =
+                            symbolCount.getOrDefault(s, 0) + 1
+                    }
+                }
+
+                var points = 0
+
+
+                val requiredCounts = mutableMapOf<Symbol, Int>()
+                for (sym in card.conditions) {
+                    requiredCounts[sym] = requiredCounts.getOrDefault(sym, 0) + 1
+                }
+
+                var conditionsFulfilled = true
+                for ((symbol, requiredAmount) in requiredCounts) {
+                    val actualAmount = symbolCount.getOrDefault(symbol, 0)
+                    if (actualAmount < requiredAmount) {
+                        conditionsFulfilled = false
+                        break
+                    }
+                }
+
+                if (!conditionsFulfilled) {
+                    continue // skip scoring this card
+                }
+
+                when (card.quest) {
+
+                    QuestType.NIGHT ->
+                        points = card.questPoints * nightCount
+
+                    QuestType.CLUE ->
+                        points = card.questPoints * clueCount
+
+                    QuestType.COLOR ->
+                        points = card.questPoints *
+                                biomeCount.getOrDefault(card.biome, 0)
+
+                    QuestType.COLORSET -> {
+                        val sets = card.questBiomes.minOf {
+                            biomeCount.getOrDefault(it, 0)
+                        }
+                        points = card.questPoints * sets
+                    }
+
+                    QuestType.SYMBOL -> {
+                        var sum = 0
+                        for (sym in card.questSymbol) {
+                            sum += symbolCount.getOrDefault(sym, 0)
+                        }
+                        points = card.questPoints * sum
+                    }
+
+                    QuestType.NONE -> {}
+                }
+
+                totalScore += points
+            }
+
+
+            val allCards = mutableListOf<Card>()
+            allCards.addAll(regions)
+            allCards.addAll(sanctuaries)
+
+            val totalNight = allCards.count { it.night }
+            val totalClue = allCards.count { it.clue }
+
+            val totalBiomeCount = mutableMapOf<Biome, Int>()
+            val totalSymbolCount = mutableMapOf<Symbol, Int>()
+
+            for (c in allCards) {
+                totalBiomeCount[c.biome] =
+                    totalBiomeCount.getOrDefault(c.biome, 0) + 1
+
+                for (s in c.symbol) {
+                    totalSymbolCount[s] =
+                        totalSymbolCount.getOrDefault(s, 0) + 1
+                }
+            }
+
+            for (s in sanctuaries) {
+
+                when (s.quest) {
+
+                    QuestType.NIGHT ->
+                        totalScore += s.questPoints * totalNight
+
+                    QuestType.CLUE ->
+                        totalScore += s.questPoints * totalClue
+
+                    QuestType.COLOR ->
+                        totalScore += s.questPoints *
+                                totalBiomeCount.getOrDefault(s.biome, 0)
+
+                    QuestType.COLORSET -> {
+                        val sets = s.questBiomes.minOf {
+                            totalBiomeCount.getOrDefault(it, 0)
+                        }
+                        totalScore += s.questPoints * sets
+                    }
+
+                    QuestType.SYMBOL -> {
+                        var sum = 0
+                        for (sym in s.questSymbol) {
+                            sum += totalSymbolCount.getOrDefault(sym, 0)
+                        }
+                        totalScore += s.questPoints * sum
+                    }
+
+                    QuestType.NONE -> {}
+                }
+            }
+
+            // store final score in player
+            player.score = totalScore
+        }
+
     }
 
 }
