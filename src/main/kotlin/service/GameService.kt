@@ -174,32 +174,16 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         val game = checkNotNull(rootService.currentGame) { "No game running" }
         val state = checkNotNull(game.currentState) { "No game state" }
 
-        // check end condition
-        var gameOver = true
-        for (player in state.players) {
-            if (player.playedRegionCards.size < 8) {
-                gameOver = false
-                break
-            }
-        }
 
-        if (gameOver) {
+        if (state.players.all { it.playedRegionCards.size == 8 }) {
             endGame()
             return
         }
 
+
         // reorder players after PLAY_HAND_CARD
         if (state.phase == Phase.PLAY_HAND_CARD) {
-            for (i in 0 until state.players.size - 1) {
-                for (j in 0 until state.players.size - i - 1) {
-                    if (state.players[j].playedRegionNr > state.players[j + 1].playedRegionNr) {
-                        val temp = state.players[j]
-                        state.players[j] = state.players[j + 1]
-                        state.players[j + 1] = temp
-                    }
-                }
-            }
-        }
+            state.players.sortBy { it.playedRegionNr }        }
 
         // normal phase switch
         state.phase = when (state.phase) {
@@ -209,6 +193,15 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         }
 
         state.currentPlayer = 0
+
+        state.currentRound++
+
+        state.availableRegionCards.clear()
+        repeat(state.players.size + 1) {
+            if (state.drawPileRegion.isNotEmpty()) {
+                state.availableRegionCards.add(state.drawPileRegion.removeAt(0))
+            }
+        }
 
         onAllRefreshables {
             refreshAfterEndPhase(state.phase)
