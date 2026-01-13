@@ -243,20 +243,21 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
     }
 
 
-    private fun endGame() {  val game = checkNotNull(rootService.currentGame) { "No game running" }
-        val state = checkNotNull(game.currentState) { "No game state" }
+    private fun endGame() {  
+      val game = checkNotNull(rootService.currentGame) { "No game running" }
+      val state = checkNotNull(game.currentState) { "No game state" }
 
-        // calculate final scores
-        calculatePoints()
+      // calculate final scores
+      calculatePoints()
 
-        val winner = state.players.maxWith(
-            compareBy<Player> { it.score }
-                .thenBy { player -> player.playedRegionCards.minOf { it.regionTime } }
-        )
+      val winner = state.players.maxWith(
+        compareBy<Player> { it.score }
+        .thenBy { player -> - player.playedRegionCards.minOf { it.regionTime } }
+      )
 
-        onAllRefreshables { refreshAfterEndGame(winner) }
-        //Reset current game to null after refreshing
-        rootService.currentGame = null
+      onAllRefreshables { refreshAfterEndGame(winner) }
+      //Reset current game to null after refreshing
+      rootService.currentGame = null
 
 
     }
@@ -385,13 +386,12 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
                     requiredCounts[sym] = requiredCounts.getOrDefault(sym, 0) + 1
                 }
 
-                var conditionsFulfilled = true
-                for ((symbol, requiredAmount) in requiredCounts) {
-                    val actualAmount = symbolCount.getOrDefault(symbol, 0)
-                    if (actualAmount < requiredAmount) {
-                        conditionsFulfilled = false
-                        break
-                    }
+                // Added the case where there is no condition so it 
+                // accepts it automatically if [RegionCard.conditions] is empty
+                val conditionsFulfilled =
+                requiredCounts.isEmpty() ||
+                requiredCounts.all { (symbol, requiredAmount) ->
+                  symbolCount.getOrDefault(symbol, 0) >= requiredAmount
                 }
 
                 if (!conditionsFulfilled) {
