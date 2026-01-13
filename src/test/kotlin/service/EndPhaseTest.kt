@@ -166,6 +166,29 @@ class EndPhaseTest {
     }
 
     /**
+     * TODO: activate, when endGame() is implemented
+     * Tests the call of endGame(), when all players have 8 played regionCards.
+     */
+//    @Test
+//    fun testCallOfEndGame() {
+//        state.phase = Phase.SELECT_CARDS
+//        state.currentPlayer = 0
+//
+//        val card1 = RegionCard(
+//            clue = true,
+//            night = false,
+//            questPoints = 5,
+//            regionTime = 1
+//        )
+//        repeat(8){
+//            player1.playedRegionCards.add(card1)
+//            player2.playedRegionCards.add(card1)
+//        }
+//        rootService.gameService.endPhase()
+//        assertTrue(testRefreshable.refreshAfterEndGameCalled)
+//    }
+
+    /**
      * Tests that endPhase throws an exception if not all players have acted.
      */
     @Test
