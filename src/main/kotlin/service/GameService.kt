@@ -3,7 +3,6 @@ package service
 import entity.*
 import kotlinx.serialization.json.Json
 import kotlin.checkNotNull
-
 /**
  * Service layer class providing the logic for actions that are not directly related to
  * a player's actions
@@ -149,34 +148,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
      * @returns This method has no return value
      */
     fun endTurn() {
-        val game = checkNotNull(rootService.currentGame) { "Game is not initialized yet!" }
-        val state = checkNotNull(game.currentState) { "There is no game running!" }
-        require(state.players.isNotEmpty()) { "There are no players in the game!" }
-
-        val players = state.players
-        // Get the index of the current player in the list, to deduce later if he was the last player
-        val previousIndex = state.currentPlayer % players.size
-        val wasLastOnTurn = previousIndex == players.lastIndex
-
-        // Set next player
-        state.currentPlayer += 1
-
-        // Call refillSelectableSanctuaryCards according to the rules
-        when (state.phase) {
-            Phase.PLAY_HAND_CARD -> if (wasLastOnTurn) refillSelectableSanctuaryCards()
-            Phase.SELECT_CARDS -> if (!wasLastOnTurn) refillSelectableSanctuaryCards()
-            else -> {}
-        }
-
-        onAllRefreshables {refreshAfterEndTurn()}
-
-        // End phase, if all players did their action
-        if (wasLastOnTurn) {
-            endPhase()
-            return
-        }
-
-
+        // Method implementation
     }
 
     /**
@@ -198,61 +170,26 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
      * @returns This method has no return value
      */
     fun endPhase() {
-        val game = checkNotNull(rootService.currentGame) { "Game is not initialized yet!" }
-        val state = checkNotNull(game.currentState) { "There is no game running!" }
-        require(state.players.isNotEmpty()) { "There are no players in the game!" }
-        val currentPlayerIndex = state.currentPlayer % state.players.size
-        require(currentPlayerIndex == 0) { "Not all players did their action" }
-
-        when (state.phase) {
-            Phase.PLAY_HAND_CARD -> {
-                state.phase = Phase.SELECT_CARDS
-
-                // Change the order of the list of players
-                state.players.sortBy { it.playedRegionNr }
-                state.currentPlayer = 0
-            }
-
-            Phase.SELECT_CARDS -> {
-                // End of SELECT_CARDS-Phase:
-                // Prepare new round with the region cards in center
-                state.currentRound += 1
-                state.phase = Phase.PLAY_HAND_CARD
-                state.currentPlayer = 0
-
-                state.availableRegionCards.clear()
-                val middleSize = state.players.size + 1
-                repeat(middleSize) {
-                    state.availableRegionCards.add(state.drawPileRegion.removeAt(0))
-                }
-            }
-
-            else -> {
-                // End of SELECT_START_HAND-Phase:
-                state.phase = Phase.PLAY_HAND_CARD
-                state.currentPlayer = 0
-            }
-        }
-
-        // Refresh UI
-        onAllRefreshables { refreshAfterEndPhase(state.phase) }
+        // Method implementation
     }
-
+    /**
+     * loads the sanctuary cards from a JSON file and fills the drawPileSanctuary.
+     */
     private fun createSanctuaryDrawStack() {
         val game = checkNotNull(rootService.currentGame) { "Game is not initialized yet!" }
         val state = checkNotNull(game.currentState) { "There is no game running!" }
 
-        val resource = checkNotNull(javaClass.getResource("/faraway_cards.json")) {
+        val resource = checkNotNull(javaClass.getResource("/faraway_cards.json")){
             "Could not find faraway_cards.json in resources"
         }
         val jsonContent = resource.readText()
 
         val cardDtos = Json.decodeFromString<List<CardDTO>>(jsonContent)
 
-        val sanctuaryCards: List<SanctuaryCard> = cardDtos
-            .filter { it.sanctuary }
-            .mapNotNull { it.toEntity() as SanctuaryCard }
-            .shuffled()
+        val sanctuaryCards : List<SanctuaryCard> = cardDtos
+        .filter { it.sanctuary }
+        .mapNotNull { it.toEntity() as SanctuaryCard }
+        .shuffled()
 
         state.drawPileSanctuary.addAll(sanctuaryCards)
 
@@ -262,30 +199,51 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         val game = checkNotNull(rootService.currentGame) { "Game is not initialized yet!" }
         val state = checkNotNull(game.currentState) { "There is no game running!" }
 
-        val resource = checkNotNull(javaClass.getResource("/faraway_cards.json")) {
+        val resource = checkNotNull(javaClass.getResource("/faraway_cards.json")){
             "Could not find faraway_cards.json in resources"
         }
         val jsonContent = resource.readText()
 
         val cardDtos = Json.decodeFromString<List<CardDTO>>(jsonContent)
 
-        val regionCards: List<RegionCard> = cardDtos
-            .filter { !it.sanctuary }
-            .mapNotNull { it.toEntity() as RegionCard }
-            .shuffled()
+        val regionCards : List<RegionCard> = cardDtos
+        .filter { !it.sanctuary }
+        .mapNotNull { it.toEntity() as RegionCard }
+        .shuffled()
 
         state.drawPileRegion.addAll(regionCards)
 
     }
 
     /**
-     * Needs to check, if the player is allowed to choose a sanctuary card (due to having played
-     * a RegionCard with higher Number than directly before). If he just gets one SanctuaryCard, still
-     * the selectableSanctuaryCards attribute in [entity.Player] is filled, so the player has the option
-     * to observe the newly acquired card.
+     * Fills the selectableSanctuaryCards pile of the player for him to choose sanctuary cards
      */
     private fun refillSelectableSanctuaryCards() {
-        // Method implementation
+        val game = checkNotNull(rootService.currentGame) { "Game is not initialized yet!" }
+        val state = checkNotNull(game.currentState) { "There is no game running!" }
+
+        val player = state.players[state.currentPlayer]
+        val playedRegions = player.playedRegionCards
+
+        if(playedRegions.size < 2) return
+
+        val currentCard = playedRegions[playedRegions.size - 1]
+        val previousCard = playedRegions[playedRegions.size - 2]
+
+        if(currentCard.regionTime > previousCard.regionTime){
+
+            var cardsToDraw = 1
+
+            cardsToDraw += player.playedRegionCards.count {it.clue}
+            cardsToDraw += player.playedSanctuaryCards.count {it.clue}
+
+            repeat(cardsToDraw) {
+                if (state.drawPileSanctuary.isNotEmpty()){
+                    player.selectableSanctuaryCards.add(state.drawPileSanctuary.removeAt(0))
+                }
+            }
+        }
+
     }
 
     private fun calculatePoints() {
