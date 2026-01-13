@@ -269,14 +269,12 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
 
             var totalScore = 0
 
-            /*
-             * REGION SCORING (right to left)
-             */
+
             for (i in 7 downTo 0) {
 
                 val card = regions[i]
 
-                // scoring window
+
                 val window = mutableListOf<Card>()
                 for (j in i..7) window.add(regions[j])
                 window.addAll(sanctuaries)
@@ -298,6 +296,25 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
                 }
 
                 var points = 0
+
+
+                val requiredCounts = mutableMapOf<Symbol, Int>()
+                for (sym in card.conditions) {
+                    requiredCounts[sym] = requiredCounts.getOrDefault(sym, 0) + 1
+                }
+
+                var conditionsFulfilled = true
+                for ((symbol, requiredAmount) in requiredCounts) {
+                    val actualAmount = symbolCount.getOrDefault(symbol, 0)
+                    if (actualAmount < requiredAmount) {
+                        conditionsFulfilled = false
+                        break
+                    }
+                }
+
+                if (!conditionsFulfilled) {
+                    continue // skip scoring this card
+                }
 
                 when (card.quest) {
 
@@ -332,9 +349,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
                 totalScore += points
             }
 
-            /*
-             * SANCTUARY SCORING (all cards)
-             */
+
             val allCards = mutableListOf<Card>()
             allCards.addAll(regions)
             allCards.addAll(sanctuaries)
