@@ -202,7 +202,16 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
      * @throws IllegalArgumentException if undoStack is empty
      */
     fun undo() {
-        // Method implementation
+        val game = checkNotNull(rootService.currentGame) { "There is no game running!" }
+        require(game.undoStack.isNotEmpty()) { "No action is undone to redo yet!" }
+        check(!game.isOnlineGame) { "Can't undo in an online game." }
+        val currentStateToClone = checkNotNull(game.currentState) { "Current game state is null!" }
+
+        val clonedState = currentStateToClone.clone()
+        game.redoStack.add(clonedState)
+        game.currentState = game.undoStack.removeLast()
+
+        onAllRefreshables { refreshAfterUndo() }
     }
 
     /**
