@@ -84,6 +84,7 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
         game.undoStack.add(clonedState)
 
         onAllRefreshables { refreshAfterPlayCard() }
+        rootService.gameService.endTurn()
     }
 
     /**
@@ -182,6 +183,7 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
 
         println("${currentPlayer.name} selected the card $regionCard")
         onAllRefreshables { refreshAfterSelectRegionCard(regionCard) }
+        rootService.gameService.endTurn()
     }
     /**
      * Allows the player to undo an action during a local game.
