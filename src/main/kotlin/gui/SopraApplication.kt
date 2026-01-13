@@ -17,13 +17,13 @@ class SopraApplication : BoardGameApplication("SoPra Game") {
     /**
      * The main game scene displayed in the application.
      */
-    private val helloScene = HelloScene()
+    private val helloScene = HostLobbyScene(this, rootService)
 
     /**
      * Initializes the application by displaying the [HelloScene].
      */
     init {
-        this.showGameScene(helloScene)
+        this.showMenuScene(helloScene, 0)
     }
 
 }
