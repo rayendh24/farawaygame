@@ -408,44 +408,15 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         // calculate final scores
         calculatePoints()
 
-        // stop the game
-        state.currentPlayer = -1
+        val winner = state.players.maxWith(
+          compareBy<Player> { it.score }
+          .thenBy { player -> player.playedRegionCards.minOf { it.regionTime } }
+        )
 
-        var winner = state.players[0]
-        // determine winner
-        for (player in state.players) {
+        onAllRefreshables { refreshAfterEndGame(winner) }
+        //Reset current game to null after refreshing
+        rootService.currentGame = null
 
-            if (player.score > winner.score) {
-                winner = player
-            }
-            else if (player.score == winner.score) {
-
-                // find min regionTime of current winner
-                var winnerMinTime = Int.MAX_VALUE
-                for (card in winner.playedRegionCards) {
-                    if (card.regionTime < winnerMinTime) {
-                        winnerMinTime = card.regionTime
-                    }
-                }
-
-                // find min regionTime of this player
-                var playerMinTime = Int.MAX_VALUE
-                for (card in player.playedRegionCards) {
-                    if (card.regionTime < playerMinTime) {
-                        playerMinTime = card.regionTime
-                    }
-                }
-
-                // tie-break rule
-                if (playerMinTime < winnerMinTime) {
-                    winner = player
-                }
-            }
-        }
-
-        onAllRefreshables {
-            refreshAfterEndGame(winner)
-        }
     }
 
 }
