@@ -4,6 +4,7 @@ import entity.Player
 import service.Refreshable
 import service.RootService
 import tools.aqua.bgw.core.BoardGameApplication
+import tools.aqua.bgw.util.Font
 
 /**
  * Represents the main application for the SoPra board game.
@@ -22,9 +23,9 @@ class FarawayApplication : BoardGameApplication("FarAway"), Refreshable {
      * The main game scene displayed in the application.
      */
 
-//    val newGameMenuScene = NewGameMenuScene(this, rootService)
+    val newGameMenuScene = NewGameMenuScene(this, rootService)
 //
-//    val createHostLobbyScene = CreateHostLobbyScene(this, rootService)
+    val createHostLobbyScene = CreateHostLobbyScene(this, rootService)
 //
 //    val joinOnlineLobbyScene = JoinOnlineLobbyScene(this, rootService)
 //
@@ -37,11 +38,13 @@ class FarawayApplication : BoardGameApplication("FarAway"), Refreshable {
 //    val gameFinishedMenuScene = GameFinishedMenuScene(this, rootService)
 //
     init {
-        loadFont("font/Rag-Regular.otf")
+        loadFont("font/Inter.ttf", "Inter", Font.FontWeight.EXTRA_BOLD)
 
         rootService.addRefreshables(
             this,
 //            newGameMenuScene,
+            createHostLobbyScene,
+            newGameMenuScene,
 //            createHostLobbyScene,
 //            joinOnlineLobbyScene,
 //            lobbyScene,
@@ -50,7 +53,7 @@ class FarawayApplication : BoardGameApplication("FarAway"), Refreshable {
 //            gameFinishedMenuScene
             )
 
-        //showMenuScene(newGameMenuScene)
+        showMenuScene(newGameMenuScene)
 
     }
 
