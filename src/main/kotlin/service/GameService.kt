@@ -169,6 +169,9 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
 
         onAllRefreshables {refreshAfterEndTurn()}
 
+        // The redoStack needs to be cleared, when a move has been done
+        game.redoStack.clear()
+
         // End phase, if all players did their action
         if (wasLastOnTurn) {
             endPhase()
