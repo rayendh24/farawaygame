@@ -17,7 +17,7 @@ import tools.aqua.bgw.visual.ImageVisual
  * @param imagePaths The images used for the buttons.
  * Path must lead to two images. Once when adding "_Selected.png" and one when adding "_Deselected.png".
  * @param initialSelectedIndex The index of the initially selected button.
- * @param app A reference to the primary [CollapsiApplication].
+ * @param app A reference to the primary [SopraApplication].
  */
 class ExclusiveButtonGroup(
     posX: Number,
@@ -55,11 +55,9 @@ class ExclusiveButtonGroup(
             height = buttonSize,
             visual = ImageVisual("${imagePaths[buttonIndex]}_Deselected.png")
         ).apply {
-            // Only call selectButton if a new button was selected.
             onMouseClicked = {
-                if (selectedIndex != buttonIndex) {
-                    selectButton(buttonIndex)
-                }
+                val nextIndex = (selectedIndex + 1) % buttonCount
+                selectButton(nextIndex)
             }
         }
     }
@@ -134,7 +132,7 @@ class ExclusiveButtonGroup(
             if (i == selectedIndex) {
                 button.visual = ImageVisual("${imagePaths[i]}_Selected.png")
             } else if (disabledButtons.contains(i)) {
-                button.visual = ImageVisual("${imagePaths[i]}_Disabled.png")
+                button.visual = ImageVisual("${imagePaths[i]}_Hard.png")
             } else {
                 button.visual = ImageVisual("${imagePaths[i]}_Deselected.png")
             }

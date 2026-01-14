@@ -1,23 +1,18 @@
 package gui
 
 import gui.components.*
+import gui.types.*
+import entity.*
 import service.Refreshable
 import service.RootService
 import tools.aqua.bgw.components.StaticComponentView
 import tools.aqua.bgw.components.layoutviews.Pane
 import tools.aqua.bgw.components.uicomponents.Button
-import tools.aqua.bgw.components.uicomponents.Label
-import tools.aqua.bgw.core.BoardGameScene
 import tools.aqua.bgw.core.Color
 import tools.aqua.bgw.core.MenuScene
 import tools.aqua.bgw.style.BorderRadius
-import tools.aqua.bgw.util.Font
 import tools.aqua.bgw.visual.ColorVisual
 import tools.aqua.bgw.visual.ImageVisual
-import tools.aqua.bgw.core.*
-import tools.aqua.bgw.visual.*
-import tools.aqua.bgw.dialog.DialogType
-import kotlin.math.max
 
 /**
  * Represents an example scene with a greeting label.
@@ -29,17 +24,24 @@ class HostLobbyScene(
 ) : MenuScene(background = ImageVisual("MenuBackground.png")), Refreshable {
 
 
-//    private val playerBackground = Label(
-//        width = 1700,
-//        height = 260,
-//        posX = 110,
-//        posY = 770,
-//        visual = ColorVisual(
-//            color = Color(0x3A213E)
-//        ).apply {
-//            style.borderRadius = BorderRadius.LARGE
-//        },
-//    )
+    /**
+     * Currently selected player types.
+     */
+    val playerTypes = mutableListOf<PlayerType>()
+
+    val botDifficulties = mutableListOf<Int>()
+
+    val playerCount get() = playerTypes.size
+
+    /** Whether this is a hosted game with online players or a fully local game. */
+    private var lobbyMode = LobbyMode.LOCAL
+
+    private val networkMode
+        get() = lobbyMode != LobbyMode.LOCAL
+
+    /** If [lobbyMode] is [LobbyMode.HOST] or [LobbyMode.GUEST], this is the index of the local player for this app. */
+    private var localPlayerIndex: Int? = null
+
 
     private val startGameButton = Button(
         width = 220,
@@ -52,7 +54,13 @@ class HostLobbyScene(
         ).apply {
             style.borderRadius = BorderRadius.MEDIUM
         },
-    )
+    ).apply {
+        onMouseClicked = {
+            tryStartGame()
+
+            app.playSound(app.clickSfx)
+        }
+    }
 
     private val advancedButton = Button(
         width = 115,
@@ -60,6 +68,20 @@ class HostLobbyScene(
         posX = 1085,
         posY = 705,
         text = "Advanced",
+        visual = ColorVisual(
+            color = Color(0xEB5C20)
+        ).apply {
+            transparency = 0.5
+            style.borderRadius = BorderRadius.MEDIUM
+        },
+    )
+
+    private val randomOrder = Button(
+        width = 115,
+        height = 45,
+        posX = 720,
+        posY = 705,
+        text = "Random order",
         visual = ColorVisual(
             color = Color(0xEB5C20)
         ).apply {
@@ -84,7 +106,7 @@ class HostLobbyScene(
         }
     )
 
-    private val playerSetupViews = List(4) { index ->
+    private val playerSetupViews = List(6) { index ->
         val spacing = 30
         val width = 200
         val height = 240
@@ -96,7 +118,24 @@ class HostLobbyScene(
             height = height,
             playerId = index,
             app = app
-        )
+        ).apply {
+            addButton.onMouseClicked = {
+                if (playerCount < 6) {
+                    addPlayer()
+                    updatePlayerSetupViews()
+                    app.playSound(app.clickSfx)
+                }
+            }
+
+            removeButton.onMouseClicked = {
+                if (playerCount > 1) {
+                    removePlayer()
+                    updatePlayerSetupViews()
+                    resetToDefault()
+                    app.playSound(app.clickSfx)
+                }
+            }
+        }
     }
 
 
@@ -106,15 +145,84 @@ class HostLobbyScene(
     init {
         addComponents(
             contentPane,
+            randomOrder,
             startGameButton,
             advancedButton,
         )
 
+        addPlayer()
+        addPlayer()
         contentPane.addAll(playerSetupViews)
-        if (playerSetupViews.size < 6) {
-            playerSetupViews.last().addButton.isVisible = true
+    }
+
+    /**
+     * Adds a player in the next free slot.
+     *
+     * @throws IllegalStateException if there were already 4 players present.
+     */
+    fun addPlayer() {
+        check(playerCount < 6) { "Tried to add a seventh player." }
+
+        val index = playerTypes.size
+
+        val playerType = if (!networkMode || localPlayerIndex == index) {
+            PlayerType.LOCAL
+        } else {
+            PlayerType.REMOTE
+        }
+
+        playerTypes.add(playerType)
+        botDifficulties.add(3)
+
+        updatePlayerSetupViews()
+    }
+
+    /**
+     * Removes the right-most player.
+     *
+     * @throws IllegalStateException if there was only 1 player (1 player is the minimum).
+     */
+    fun removePlayer() {
+        playerTypes.removeLast()
+        botDifficulties.removeLast()
+
+        updatePlayerSetupViews()
+    }
+
+
+    private fun updatePlayerSetupViews() {
+        playerSetupViews.forEachIndexed { index, view ->
+            view.isVisible = index < playerCount
+
+            val isLastVisible = (index == playerCount - 1)
+
+            view.addButton.isVisible = isLastVisible && playerCount < playerSetupViews.size
+            view.removeButton.isVisible = isLastVisible && playerCount > 1
         }
     }
+
+    private fun tryStartGame() {
+        if (playerCount < 2) {
+            //app.showDialog("Too few players", "Collapsi requires at least 2 players.", DialogType.ERROR)
+            return
+        }
+
+//        when (lobbyMode) {
+//            LobbyMode.LOCAL -> root.gameService.startGame(
+//                    playerTypes,
+//                  botDifficulties,
+//            )
+//
+//            LobbyMode.HOST -> root.networkService.startNewHostedGame(
+//                playerTypes,
+//                botDifficulties,
+//            )
+//
+//            LobbyMode.GUEST -> throw IllegalStateException("Cannot start a game in a joined lobby.")
+//        }
+    }
+
+
 }
 
 

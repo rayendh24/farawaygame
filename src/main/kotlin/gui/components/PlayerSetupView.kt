@@ -11,7 +11,7 @@ import tools.aqua.bgw.visual.ImageVisual
 import tools.aqua.bgw.visual.Visual
 
 /**
- * Custom component for the player view in the [gui.LobbyScene].
+ * Custom component for the player view in the [gui.HostLobbyScene].
  *
  * Contains the player pawn as well as buttons for player type and bot difficulty.
  *
@@ -20,8 +20,9 @@ import tools.aqua.bgw.visual.Visual
  * @param width The width of the component.
  * @param height The height of the component.
  * @param playerId The index of the player this view is for. 0-3.
- * @param app A reference to the primary [CollapsiApplication].
+ * @param app A reference to the primary [SopraApplication].
  */
+
 class PlayerSetupView(
     posX: Number,
     posY: Number,
@@ -36,9 +37,6 @@ class PlayerSetupView(
         width = width,
         height = height
     ) {
-
-    /** Whether the player for this view would be included in the game if it starts right now. */
-    var isIncluded: Boolean = false
 
     val pawnSize = 120
 
@@ -94,6 +92,21 @@ class PlayerSetupView(
         text = "Player ${playerId + 1}"
     )
 
+    val botName = Label(
+        posX = this.width / 2 - nameFieldWidth / 2,
+        posY = 10,
+        width = nameFieldWidth,
+        height = nameFieldHeight,
+        visual = ColorVisual(
+            color = Color(0xEACC38)
+        ).apply {
+            style.borderRadius = BorderRadius.MEDIUM
+        },
+        text = "Bot #${playerId + 1}"
+    ).apply {
+        isVisible = false
+    }
+
     private val removeButtonSize = 20
 
     val removeButton = Label(
@@ -108,31 +121,6 @@ class PlayerSetupView(
 
     val botButtonSize = 60
 
-    val botButton = Button(
-        posX = 10,
-        posY = cardHeight - botButtonSize,
-        width = botButtonSize,
-        height = botButtonSize,
-        visual = ImageVisual("buttons/bot.png"),
-    )
-
-    val typeSelection = ExclusiveButtonGroup(
-        posX = 0,
-        posY = cardHeight - botButtonSize,
-        width = this.width,
-        height = 80,
-        buttonSize = botButtonSize,
-        spacing = 10,
-        imagePaths = listOf(
-            "buttons/bot",
-        ),
-        initialSelectedIndex = 0,
-        app
-    ).apply {
-        isVisible = false
-    }
-
-
 //    val remoteType = Label(
 //        posX = this.width / 2 - 80 / 2,
 //        posY = 200,
@@ -143,26 +131,29 @@ class PlayerSetupView(
 //        isVisible = false
 //    }
 
-//    val difficultySelection = ExclusiveButtonGroup(
-//        posX = 0,
-//        posY = 300,
-//        width = this.width,
-//        height = 35,
-//        buttonSize = 35,
-//        spacing = 3,
-//        imagePaths = listOf(
-//            "buttons/Button_BotDifficulty_Icon",
-//            "lobbyScene/Button_BotDifficulty_1",
-//            "lobbyScene/Button_BotDifficulty_2",
-//            "lobbyScene/Button_BotDifficulty_3",
-//            "lobbyScene/Button_BotDifficulty_4"
-//        ),
-//        initialSelectedIndex = 3,
-//        app
-//    ).apply {
-//        buttons[0].isDisabled = true
-//        isVisible = false
-//    }
+    var state = 0
+
+    val visuals = listOf(
+        "buttons/bot_Deselected.png",
+        "buttons/bot_Selected.png",
+        "buttons/bot_Hard.png"
+    )
+
+    val difficultyButton = Label(
+        posX = 10,
+        posY = cardHeight - botButtonSize,
+        width = botButtonSize,
+        height = botButtonSize,
+        visual = ImageVisual(visuals[state])
+    ).apply {
+        onMouseClicked = {
+            state = (state + 1) % visuals.size
+            visual = ImageVisual(visuals[state])
+            updatePlayerCard()
+            app.playSound(app.clickSfx)
+        }
+    }
+
 
     init {
         addAll(
@@ -170,36 +161,26 @@ class PlayerSetupView(
             pawn,
             removeButton,
             addButton,
-            // botButton,
             nameField,
-            typeSelection,
+            botName,
+            difficultyButton,
         )
-        typeSelection.selectButton(0)
-        typeSelection.isVisible = !remotePlayer
-        removeButton.isVisible = playerId >= 2
     }
 
-    /**
-     * Will change whether this player is currently displayed as being included in the upcoming game.
-     *
-     * Only included players have the gradient behind them and can have their settings edited.
-     *
-     * @param isIncluded The new value for [PlayerSetupView.isIncluded].
-     */
-    fun setIsIncluded(isIncluded: Boolean) {
-        if (this.isIncluded == isIncluded)
-            return
+    private fun updatePlayerCard() {
+        botName.isVisible = playerCard.isVisible && state != 0
+        if (state == 1) botName.text = "Bot #${playerId + 1} easy"
+        if (state == 2) botName.text = "Bot #${playerId + 1} hard"
+    }
 
-        this.isIncluded = isIncluded
+    fun resetToDefault() {
+        nameField.text = "Player ${playerId + 1}"
+        botName.isVisible = false
 
-        visual = if (isIncluded) {
-            ImageVisual("LobbyScene/PlayerGradient_P${playerId + 1}.png")
-        } else {
-            Visual.EMPTY
-        }
+        state = 0
+        difficultyButton.visual = ImageVisual(visuals[state])
 
-
-        // remoteType.isVisible = isIncluded && remotePlayer
-        removeButton.isVisible = playerId >= 2
+        remotePlayer = false
+        visual = Visual.EMPTY
     }
 }
