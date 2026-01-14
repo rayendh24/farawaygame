@@ -5,6 +5,7 @@ import service.RootService
 import tools.aqua.bgw.components.uicomponents.Button
 import tools.aqua.bgw.components.uicomponents.Label
 import tools.aqua.bgw.components.uicomponents.TextField
+import tools.aqua.bgw.core.Alignment
 import tools.aqua.bgw.core.Color
 import tools.aqua.bgw.core.MenuScene
 import tools.aqua.bgw.util.Font
@@ -31,19 +32,13 @@ class CreateHostLobbyScene(
         visual = ImageVisual("backgrounds/main_background.png")
     )
 
-    private val inputFont = Font(
-        size = 22,
-        color = Color.BLACK,
-        family = "Rag",
-        fontWeight = Font.FontWeight.BOLD
-    )
 
     private val nameFrame = Label(
         posX = 722,
         posY = 700,
         width = 475,
         height = 47,
-        visual = ImageVisual("buttons/blankButton.png")
+        visual = ImageVisual("buttons/blankButton.png"),
     )
 
     private val sessionIDFrame = Label(
@@ -51,24 +46,30 @@ class CreateHostLobbyScene(
         posY = 762,
         width = 475,
         height = 47,
-        visual = ImageVisual("buttons/blankButton.png")
-    )
+        visual = ImageVisual("buttons/blankButton.png"),
+        )
 
     private val gameIDFrame = Label(
         posX = 722,
         posY = 825,
         width = 475,
         height = 47,
-        visual = ImageVisual("buttons/blankButton.png")
-    )
+        visual = ImageVisual("buttons/blankButton.png"),
+        )
 
     private val createButton = Button(
         posX = 722,
         posY = 887,
         width = 475,
         height = 47,
-        visual = ImageVisual("buttons/createButton.png")
-    ).apply{
+        visual = ImageVisual("buttons/blankButton.png"),
+        text = "CREATE",
+        font = Font(
+            size = 16,
+            color = Color(0x3A213E),
+            family = "Inter",
+            fontWeight = Font.FontWeight.EXTRA_BOLD
+        )    ).apply{
         isDisabled = true
         onMouseClicked = {
             val name = nameInput.text.trim()
@@ -81,18 +82,22 @@ class CreateHostLobbyScene(
         }
     }
 
-    private val nameDisplay = Label(
-    )
-
     private val backButton = Button(
         posX = 722,
         posY = 949,
         width = 475,
         height = 47,
-        visual = ImageVisual("buttons/exitButton.png")
-    ).apply{
+        visual = ImageVisual("buttons/blankButton.png"),
+        text = "BACK",
+        alignment = Alignment.CENTER,
+        font = Font(
+            size = 16,
+            color = Color(0x3A213E),
+            family = "Inter",
+            fontWeight = Font.FontWeight.EXTRA_BOLD
+        )    ).apply{
         onMouseClicked = {
-            //app.showMenuScene(newGameMenuScene)
+            //app.showMenuScene(app.newGameMenuScene)
         }
 
     }
@@ -104,9 +109,13 @@ class CreateHostLobbyScene(
         height = 47,
         text = "",
         prompt = "NAME",
-        font = inputFont,
-    ).apply {
-        isVisible = false
+        font = Font(
+            size = 16,
+            color = Color(0x3A213E),
+            family = "Inter",
+            fontWeight = Font.FontWeight.EXTRA_BOLD
+        )    ).apply {
+
         visual = ColorVisual.TRANSPARENT
 
         val maxNameLength = 8
@@ -128,12 +137,16 @@ class CreateHostLobbyScene(
         height = 47,
         text = "",
         prompt = "SESSION ID",
-        font = inputFont
+        font = Font(
+            size = 16,
+            color = Color(0x3A213E),
+            family = "Inter",
+            fontWeight = Font.FontWeight.EXTRA_BOLD
+        )
     ).apply {
         visual = ColorVisual.TRANSPARENT
 
-        val maxNameLength = 8
-
+        val maxNameLength = 15
 
         onTextChanged = {
             if(text.length > maxNameLength){
@@ -151,11 +164,15 @@ class CreateHostLobbyScene(
         height = 47,
         text = "",
         prompt = "GAME ID",
-        font = inputFont
-    ).apply {
+        font = Font(
+            size = 16,
+            color = Color(0x3A213E),
+            family = "Inter",
+            fontWeight = Font.FontWeight.EXTRA_BOLD
+        )    ).apply {
         visual = ColorVisual.TRANSPARENT
 
-        val maxNameLength = 8
+        val maxNameLength = 15
 
 
         onTextChanged = {
