@@ -23,7 +23,8 @@ class HostLobbyScene(
     private val root: RootService
 ) : MenuScene(background = ImageVisual("MenuBackground.png")), Refreshable {
 
-
+    private var randomPlayerOrder = false
+    private var advancedMode = false
     /**
      * Currently selected player types.
      */
@@ -71,10 +72,15 @@ class HostLobbyScene(
         visual = ColorVisual(
             color = Color(0xEB5C20)
         ).apply {
-            transparency = 0.5
+            transparency = 0.8
             style.borderRadius = BorderRadius.MEDIUM
         },
-    )
+    ).apply {
+        onMouseClicked = {
+            advancedMode = !advancedMode
+            updateAdvButton()
+        }
+    }
 
     private val randomOrder = Button(
         width = 115,
@@ -85,10 +91,15 @@ class HostLobbyScene(
         visual = ColorVisual(
             color = Color(0xEB5C20)
         ).apply {
-            transparency = 0.5
+            transparency = 0.8
             style.borderRadius = BorderRadius.MEDIUM
         },
-    )
+    ).apply {
+        onMouseClicked = {
+            randomPlayerOrder = !randomPlayerOrder
+            updateRndButton()
+        }
+    }
 
 
     private val paneWidth = 40 * 4 + 10 + 6 * 200
@@ -153,6 +164,25 @@ class HostLobbyScene(
         addPlayer()
         addPlayer()
         contentPane.addAll(playerSetupViews)
+
+        updateAdvButton()
+        updateRndButton()
+    }
+
+    private fun updateAdvButton() {
+        if (advancedMode){
+            advancedButton.opacity = 1.0
+        }else{
+            advancedButton.opacity = 0.5
+        }
+    }
+
+    private fun updateRndButton() {
+        if (randomPlayerOrder){
+            randomOrder.opacity = 1.0
+        }else{
+            randomOrder.opacity = 0.5
+        }
     }
 
     /**
