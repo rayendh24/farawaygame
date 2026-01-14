@@ -1,31 +1,18 @@
 package gui
 
-import gui.components.*
-import javafx.scene.text.Font.font
 import service.Refreshable
-import service.RootService
-import tools.aqua.bgw.components.StaticComponentView
-import tools.aqua.bgw.components.container.LinearLayout
-import tools.aqua.bgw.components.layoutviews.Pane
 import tools.aqua.bgw.components.uicomponents.Button
 import tools.aqua.bgw.components.uicomponents.Label
-import tools.aqua.bgw.core.BoardGameScene
 import tools.aqua.bgw.core.Color
 import tools.aqua.bgw.core.MenuScene
 import tools.aqua.bgw.style.BorderRadius
 import tools.aqua.bgw.util.Font
 import tools.aqua.bgw.visual.ColorVisual
 import tools.aqua.bgw.visual.ImageVisual
-import tools.aqua.bgw.core.*
-import tools.aqua.bgw.visual.*
-import tools.aqua.bgw.dialog.DialogType
-import kotlin.math.max
 
 
-class GameFinishedMenuScene (
-    private val app: FarawayApplication,
-    private val root: RootService
-) : MenuScene(background = ColorVisual(255,255,255)), Refreshable {
+class GameFinishedMenuScene(
+) : MenuScene(background = ColorVisual(255, 255, 255)), Refreshable {
 
 
     private val backgroundImage = Label(
@@ -76,6 +63,24 @@ class GameFinishedMenuScene (
         }
     )
 
+    private val winnerPlayerLeft = Label(
+        width = 300,
+        height = 150,
+        posX = 150,
+        posY = 630,
+        font = Font(size = 32, color = Color(0x664282), fontWeight = Font.FontWeight.BOLD),
+        text = "Player ... "
+    )
+
+    private val winnerPlayerRight = Label(
+        width = 300,
+        height = 150,
+        posX = 1920 - 450,
+        posY = 630,
+        font = Font(size = 32, color = Color(0x664282), fontWeight = Font.FontWeight.BOLD),
+        text = "Player ... "
+    )
+
     private val backToMenuButton = Button(
         width = 220,
         height = 80,
@@ -89,11 +94,25 @@ class GameFinishedMenuScene (
         },
     )
 
+
+    private val scoreSheetBackground = Label(
+        width = 632,
+        height = 992,
+        posX = 654,
+        posY = 49,
+        visual = ColorVisual(Color(0x664282))
+            .apply {
+                style.borderRadius = BorderRadius.LARGE
+                transparency = 0.9
+            },
+    )
+
+
     private val scoreSheet = Label(
-        width = 600,
-        height = 883.46,
-        posX = 1902 / 2 - 500 / 2 - 80,
-        posY = 1080 / 2 - 900 / 2,
+        width = 612,
+        height = 972,
+        posX = 664,
+        posY = 59,
         visual = ImageVisual("scoreSheet.png")
     )
 
@@ -101,11 +120,14 @@ class GameFinishedMenuScene (
     init {
         addComponents(
             backgroundImage,
+            scoreSheetBackground,
             backToMenuButton,
             winnerLabelLeft,
             winnerLabelRight,
             winnerTextLeft,
             winnerTextRight,
+            winnerPlayerRight,
+            winnerPlayerLeft,
             scoreSheet,
         )
     }
