@@ -58,7 +58,7 @@ class NewGameMenuScene(private val app: FarawayApplication, private val rootServ
     ).apply {
         onMouseClicked = {
             //app.createHostLobbyScene.generateNewCode()
-            //app.showMenuScene(createHostLobbyScene)
+            app.showMenuScene(app.createHostLobbyScene)
         }
     }
 
@@ -77,7 +77,7 @@ class NewGameMenuScene(private val app: FarawayApplication, private val rootServ
         )
     ).apply {
         onMouseClicked = {
-            //app.showMenuScene(joinOnlineLobbyScene)
+            //app.showMenuScene(app.joinOnlineLobbyScene)
         }
     }
 

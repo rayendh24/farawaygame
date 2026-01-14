@@ -97,7 +97,10 @@ class CreateHostLobbyScene(
             fontWeight = Font.FontWeight.EXTRA_BOLD
         )    ).apply{
         onMouseClicked = {
-            //app.showMenuScene(app.newGameMenuScene)
+            nameInput.text = ""
+            sessionIDInput.text = ""
+            gameIDInput.text = ""
+            app.showMenuScene(app.newGameMenuScene)
         }
 
     }
