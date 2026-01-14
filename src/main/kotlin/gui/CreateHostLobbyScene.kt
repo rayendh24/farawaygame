@@ -35,7 +35,7 @@ class CreateHostLobbyScene(
 
     private val nameFrame = Label(
         posX = 722,
-        posY = 700,
+        posY = 699,
         width = 475,
         height = 47,
         visual = ImageVisual("buttons/blankButton.png"),
@@ -84,7 +84,7 @@ class CreateHostLobbyScene(
 
     private val backButton = Button(
         posX = 722,
-        posY = 949,
+        posY = 950,
         width = 475,
         height = 47,
         visual = ImageVisual("buttons/blankButton.png"),
@@ -107,7 +107,7 @@ class CreateHostLobbyScene(
 
     private val nameInput: TextField = TextField(
         posX = 722,
-        posY = 700,
+        posY = 699,
         width = 400,
         height = 47,
         text = "",

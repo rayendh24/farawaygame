@@ -24,8 +24,8 @@ class NewGameMenuScene(private val app: FarawayApplication, private val rootServ
     val localButton = Button(
         width = 475,
         height = 47,
-        posX = 723,
-        posY = 697,
+        posX = 722,
+        posY = 699,
         visual = ImageVisual("buttons/blankButton.png"),
         text = "LOCAL",
         font = Font(
@@ -45,8 +45,8 @@ class NewGameMenuScene(private val app: FarawayApplication, private val rootServ
     val hostButton = Button(
         width = 475,
         height = 47,
-        posX = 723,
-        posY = 760,
+        posX = 722,
+        posY = 762,
         visual = ImageVisual("buttons/blankButton.png"),
         text = "HOST",
         font = Font(
@@ -65,8 +65,8 @@ class NewGameMenuScene(private val app: FarawayApplication, private val rootServ
     val joinButton = Button(
         width = 475,
         height = 47,
-        posX = 723,
-        posY = 823,
+        posX = 722,
+        posY = 825,
         visual = ImageVisual("buttons/blankButton.png"),
         text = "JOIN",
         font = Font(
@@ -84,8 +84,8 @@ class NewGameMenuScene(private val app: FarawayApplication, private val rootServ
     val loadButton = Button(
         width = 475,
         height = 47,
-        posX = 723,
-        posY = 886,
+        posX = 722,
+        posY = 887,
         visual = ImageVisual("buttons/blankButton.png"),
         text = "LOAD",
         font = Font(
@@ -103,8 +103,8 @@ class NewGameMenuScene(private val app: FarawayApplication, private val rootServ
     val exitButton = Button(
         width = 475,
         height = 47,
-        posX = 723,
-        posY = 949,
+        posX = 722,
+        posY = 950,
         visual = ImageVisual("buttons/blankButton.png"),
         text = "EXIT",
         font = Font(
