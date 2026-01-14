@@ -10,7 +10,7 @@ import tools.aqua.bgw.util.Font
 import tools.aqua.bgw.visual.ImageVisual
 
 
-class NewGameMenuScene(private val app: FarawayApplication, private val rootService: RootService) : MenuScene(1920, 1080, ), Refreshable {
+class NewGameMenuScene(private val app: FarawayApplication, private val rootService: RootService) : MenuScene(1920, 1080), Refreshable {
 
     private val sceneBackground = Label(
         width = 1920,
@@ -77,7 +77,7 @@ class NewGameMenuScene(private val app: FarawayApplication, private val rootServ
         )
     ).apply {
         onMouseClicked = {
-            //app.showMenuScene(app.joinOnlineLobbyScene)
+            app.showMenuScene(app.joinOnlineLobbyScene)
         }
     }
 
