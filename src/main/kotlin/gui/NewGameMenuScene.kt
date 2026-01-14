@@ -1,6 +1,5 @@
 package gui
 
-import entity.FarawayGame
 import service.Refreshable
 import service.RootService
 import tools.aqua.bgw.core.MenuScene
