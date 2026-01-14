@@ -20,10 +20,10 @@ class WaitingForHostScene(private val app: FarawayApplication, private val rootS
     )
 
     val waitingLabel = Label(
-        width = 633,
-        height = 58,
-        posX = 643,
-        posY = 705,
+        width = 475,
+        height = 47,
+        posX = 722,
+        posY = 699,
         visual = ImageVisual("buttons/blankButton.png"),
         text = "WAITING FOR HOST",
         font = Font(
