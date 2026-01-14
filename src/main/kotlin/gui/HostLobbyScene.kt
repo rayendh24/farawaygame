@@ -5,9 +5,11 @@ import gui.types.*
 import entity.*
 import service.Refreshable
 import service.RootService
+import tools.aqua.bgw.components.uicomponents.Label
 import tools.aqua.bgw.components.StaticComponentView
 import tools.aqua.bgw.components.layoutviews.Pane
 import tools.aqua.bgw.components.uicomponents.Button
+import tools.aqua.bgw.core.Alignment
 import tools.aqua.bgw.core.Color
 import tools.aqua.bgw.core.MenuScene
 import tools.aqua.bgw.style.BorderRadius
@@ -25,9 +27,12 @@ class HostLobbyScene(
 
     private var randomPlayerOrder = false
     private var advancedMode = false
+
     /**
      * Currently selected player types.
      */
+    val playerNames = mutableListOf<String>()
+
     val playerTypes = mutableListOf<PlayerType>()
 
     val botDifficulties = mutableListOf<Int>()
@@ -117,6 +122,23 @@ class HostLobbyScene(
         }
     )
 
+    private val lobbyCode = Label(
+        posX = 1920 / 2 - 150,
+        posY = 1040,
+        width = 300,
+        height = 30,
+        text = "Lobby Code: ERROR",
+        alignment = Alignment.CENTER,
+        visual = ColorVisual(
+            color = Color(0xEB5C20)
+        ).apply {
+            style.borderRadius = BorderRadius.MEDIUM
+        }
+    ).apply {
+        isVisible = false
+
+    }
+
     private val playerSetupViews = List(6) { index ->
         val spacing = 30
         val width = 200
@@ -159,6 +181,7 @@ class HostLobbyScene(
             randomOrder,
             startGameButton,
             advancedButton,
+            lobbyCode,
         )
 
         addPlayer()
@@ -170,17 +193,17 @@ class HostLobbyScene(
     }
 
     private fun updateAdvButton() {
-        if (advancedMode){
+        if (advancedMode) {
             advancedButton.opacity = 1.0
-        }else{
+        } else {
             advancedButton.opacity = 0.5
         }
     }
 
     private fun updateRndButton() {
-        if (randomPlayerOrder){
+        if (randomPlayerOrder) {
             randomOrder.opacity = 1.0
-        }else{
+        } else {
             randomOrder.opacity = 0.5
         }
     }
@@ -219,6 +242,40 @@ class HostLobbyScene(
         updatePlayerSetupViews()
     }
 
+    /**
+     * Enables or disabled network mode.
+     *
+     * Sets player count to 1 in network mode or to 2 in local mode.
+     *
+     * @param networkMode Whether this is a hosted online game or a fully local game.
+     *
+     * @see networkMode
+     */
+    fun setNetworkMode(lobbyMode: LobbyMode, desiredPlayerCount: Int, localPlayerIndex: Int?) {
+        // Don't reset players if we go from local to local.
+        if (this.lobbyMode == LobbyMode.LOCAL && lobbyMode == LobbyMode.LOCAL)
+            return
+
+        require((localPlayerIndex == null) == (lobbyMode == LobbyMode.LOCAL))
+        { "localPlayerIndex should be null only for local games." }
+
+        this.lobbyMode = lobbyMode
+        this.localPlayerIndex = localPlayerIndex
+
+        // Remove additional players.
+        repeat(playerCount) {
+            removePlayer()
+        }
+
+        // Add minimum players.
+        repeat(desiredPlayerCount) {
+            addPlayer()
+        }
+
+        startGameButton.isVisible = lobbyMode != LobbyMode.GUEST
+        lobbyCode.isVisible = lobbyMode == LobbyMode.HOST
+    }
+
 
     private fun updatePlayerSetupViews() {
         playerSetupViews.forEachIndexed { index, view ->
@@ -237,23 +294,27 @@ class HostLobbyScene(
             return
         }
 
-//        when (lobbyMode) {
-//            LobbyMode.LOCAL -> root.gameService.startGame(
-//                    playerTypes,
-//                  botDifficulties,
-//            )
-//
-//            LobbyMode.HOST -> root.networkService.startNewHostedGame(
-//                playerTypes,
-//                botDifficulties,
-//            )
-//
-//            LobbyMode.GUEST -> throw IllegalStateException("Cannot start a game in a joined lobby.")
-//        }
+        when (lobbyMode) {
+            LobbyMode.LOCAL -> root.gameService.startGame(
+                playerNames,
+                botDifficulties,
+                playerTypes,
+                advancedMode
+            )
+
+            LobbyMode.HOST -> root.gameService.startGame(
+                playerNames,
+                botDifficulties,
+                playerTypes,
+                advancedMode
+            )
+
+            LobbyMode.GUEST -> throw IllegalStateException("Cannot start a game in a joined lobby.")
+        }
+
     }
-
-
 }
+
 
 
 
