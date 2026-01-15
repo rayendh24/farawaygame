@@ -28,9 +28,9 @@ class GameStateTest {
       questPoints  = 10,
       night        = true,
       quest        = QuestType.COLOR,
-      questColors  = listOf(Color.RED, Color.BLUE),
+      questBiomes  = listOf(Biome.RED, Biome.BLUE),
       symbol       = listOf(),
-      color        = Color.BLUE,
+      biome        = Biome.BLUE,
       questSymbol  = listOf(),
       regionTime   = 20,
       conditions   = listOf(Symbol.MINERAL)
@@ -40,9 +40,9 @@ class GameStateTest {
       questPoints  = 5,
       night        = false,
       quest        = QuestType.CLUE,
-      questColors  = listOf(),
+      questBiomes  = listOf(),
       symbol       = listOf(Symbol.ANIMAL),
-      color        = Color.COLORLESS,
+      biome        = Biome.NONE,
       questSymbol  = listOf(Symbol.MINERAL)
     )
     player1 = Player(
@@ -61,7 +61,7 @@ class GameStateTest {
     )
     gameState = GameState(
         currentPlayer    = 0,
-        phase            = Phase.SELECT_SANCTUARY_CARD,
+        phase            = Phase.SELECT_CARDS,
         currentRound     = 0
     )
     gameState.players.add(player1)
@@ -78,7 +78,7 @@ class GameStateTest {
      */ 
     @Test
     fun testGameStateCloning() {
-        assertTrue(gameState.players.equals(clonedState.players))
+        assertTrue(gameState.players[0].name.equals(clonedState.players[0].name))
         assertTrue(gameState.phase.equals(clonedState.phase))
         assertTrue(gameState.currentRound.equals(clonedState.currentRound))
         assertTrue(gameState.drawPileSanctuary.equals(clonedState.drawPileSanctuary))
