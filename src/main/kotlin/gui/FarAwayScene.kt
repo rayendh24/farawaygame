@@ -1,5 +1,9 @@
 package gui
 
+import entity.Phase
+import entity.Player
+import entity.RegionCard
+import entity.SanctuaryCard
 import service.Refreshable
 import service.RootService
 import tools.aqua.bgw.components.uicomponents.Button
@@ -454,5 +458,70 @@ class FarAwayScene(rootService1: FarawayApplication, private val rootService: Ro
             playerInventoryOverlay.isVisible = false
             resetHighlight()
         }
+    }
+
+    private fun updateButtons(){
+        // todo unterscheide online / offline game
+        // todo falls online dann playCard button nur klickbar wenn dran
+    }
+
+    override fun refreshAfterStartGame() {
+        // todo stacks auffüllen
+        // todo falls advanced mode vorher 5 region Karten anzeigen in der Mitte pro Spieler
+        // todo region Karten an Spieler verteilen
+
+    }
+
+    override fun refreshAfterEndTurn(){
+        // todo region (story & hand) des nächsten spielers anzeigen
+        // todo sanctuary karten des nächsten spielers anzeigen (storycards nicht aktualisieren)
+        // todo den spieler kopf oben des neuen currentPlayers highlighten
+    }
+
+    override fun refreshAfterEndPhase(phase: Phase) {
+        // Fall 1: Wechsel SELECT_STARTING_HAND -> PLAY_HAND_CARD
+        // todo Handkarten des aktuellen Spielers anzeigen
+        // todo Kartenfeld in der Mitte clearen + selectable region cards
+
+        // Fall 2: Wechsel PLAY_HAND_CARD -> SELECT_CARDS
+        // todo karten des neuen aktuellen spielers anzeigen
+        // todo zuvor gespielte Handkarten aller spieler in die story legen
+
+        // Fall 3: Wechsel SELECT_HANDCARDS -> PLAY_HAND_CARDS
+        // todo karten des aktuellen spielers anzeigen
+    }
+
+    override fun refreshAfterEndGame(winner: Player?) {
+        // todo punkte berechnen
+        // todo result scene anzeigen
+    }
+
+    override fun refreshAfterPlayCard() {
+        // todo karten des nächsten spielers anzeigen (story cards nicht aktualisieren)
+    }
+
+    override fun refreshAfterSelectRegionCard(regionCard: RegionCard) {
+        // todo gewählte karte in der mitte ausgrauen
+        // todo  gewählte region card zu handkarten des spielers adden
+        // todo availableRegionCards aus mitte entfernen
+        // todo selectableSanctuaryCards des spielers in der mitte anzeigen
+    }
+
+    override fun refreshAfterSelectSanctuaryCard(sanctuaryCard: SanctuaryCard) {
+        // todo selectableSanctuary cards nicht mehr anzeigen
+        // todo gewählte sanctuary card zum spieler adden
+        // todo erneut availableRegionCards anzeigen
+    }
+
+    override fun refreshAfterUndo() {
+        // todo alles aktualisieren
+    }
+
+    override fun refreshAfterRedo() {
+        // todo alles aktualisieren
+    }
+
+    override fun refreshAfterLoadGame() {
+        // todo alles aktualisieren
     }
 }
