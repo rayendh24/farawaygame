@@ -438,7 +438,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
 
                     QuestType.COLORSET -> {
                         // iterate over all possible values in the Biome enum
-                        val sets = Biome.entries.minOf { biome ->
+                        val sets = Biome.entries.filter { it != Biome.NONE } .minOf { biome ->
                             biomeCount.getOrDefault(biome, 0)
                         }
                         points = card.questPoints * sets
@@ -494,7 +494,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
                                 totalBiomeCount.getOrDefault(s.biome, 0)
 
                     QuestType.COLORSET -> {
-                        val sets = Biome.entries.minOf { biome ->
+                        val sets = Biome.entries.filter { it != Biome.NONE } .minOf { biome ->
                             totalBiomeCount.getOrDefault(biome, 0)
                         }
                         totalScore += s.questPoints * sets
