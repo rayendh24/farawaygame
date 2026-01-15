@@ -10,19 +10,41 @@ import tools.aqua.bgw.util.Font
 import tools.aqua.bgw.visual.ColorVisual
 import tools.aqua.bgw.components.layoutviews.Pane
 import tools.aqua.bgw.components.StaticComponentView
-import tools.aqua.bgw.core.Alignment
-import tools.aqua.bgw.style.BorderRadius
+import tools.aqua.bgw.components.gamecomponentviews.CardView
+import tools.aqua.bgw.components.layoutviews.GridPane
+import tools.aqua.bgw.core.BoardGameApplication.Companion.loadFont
 import tools.aqua.bgw.visual.ImageVisual
 
 
-class FarAwayScene(private val rootService: RootService) : BoardGameScene(1920, 1080), Refreshable {
 
+class FarAwayScene(rootService1: FarawayApplication, private val rootService: RootService) : BoardGameScene(1920, 1080), Refreshable {
 
-    private val backgroundLabel = Label(
-        width = 1920,
-        height = 1080,
-        visual = ImageVisual("backgrounds/GameBackground.png"),
+    val openInventorySfx = listOf(
+        "sounds.UI/OpenPlayerInventory.mp3"
     )
+
+    val playCardSfx = listOf(
+        "sounds.UI/PlayCard.mp3"
+    )
+
+
+    private val backGround = Label(
+        posX = 0,
+        posY = 0,
+        width = 1920,
+        height = 1080
+    ).apply {
+        visual = ImageVisual("backgrounds/GameBackground.png")
+    }
+
+    private val titleBanner = Label(
+        posX = 1303,
+        posY = 24,
+        width = 527,
+        height = 116
+    ).apply {
+        visual = ImageVisual("backgrounds/titlebanner.png")
+    }
 
     /**
      * playerInventoryOverlay overlay and all its components that are hidden before bottom press.
@@ -32,14 +54,14 @@ class FarAwayScene(private val rootService: RootService) : BoardGameScene(1920, 
         posY = 165,
         width = 1920,
         height = 915,
-        visual = ColorVisual(Color(0, 0, 0, 180)) // semi-transparent background
+        visual = ColorVisual(Color(172, 172, 172, 220))
     ).apply {
         isVisible = false
     }
 
     private val playerStory = Label(
         posX = 69,
-        posY = 212,
+        posY = 52,
         width = 339,
         height = 60,
         text = "PLAYER STORY"
@@ -49,7 +71,7 @@ class FarAwayScene(private val rootService: RootService) : BoardGameScene(1920, 
 
     private val playerSanctuaries = Label(
         posX = 69,
-        posY = 494,
+        posY = 334,
         width = 339,
         height = 60,
         text = "PLAYER SANCTUARIES"
@@ -59,7 +81,7 @@ class FarAwayScene(private val rootService: RootService) : BoardGameScene(1920, 
 
     private val handCards = Label(
         posX = 69,
-        posY = 781,
+        posY = 621,
         width = 339,
         height = 60,
         text = "PLAYER HANDCARDS"
@@ -83,7 +105,7 @@ class FarAwayScene(private val rootService: RootService) : BoardGameScene(1920, 
         posY = 165,
         width = 1920,
         height = 915,
-        visual = ColorVisual(Color(0, 0, 0, 180)) // semi-transparent background
+        visual = ColorVisual(Color(172, 172, 172, 220))
     ).apply {
         isVisible = false
     }
@@ -99,8 +121,21 @@ class FarAwayScene(private val rootService: RootService) : BoardGameScene(1920, 
         visual = ColorVisual(235, 92, 32)
     }
 
+    /**
+     * The GridPane containing all sanctuary Cards.
+     */
+    private var sanctuaryGrid = GridPane<CardView>(
+        posX = 70,
+        posY = 274,
+        rows = 0,
+        columns = 0,
+        spacing = 20,
+        layoutFromCenter = true
+    )
+
     init {
         sanctuaryStackOverlay.add(sanctuaryStackEscape)
+        sanctuaryStackOverlay.add(sanctuaryGrid)
     }
 
 
@@ -113,7 +148,7 @@ class FarAwayScene(private val rootService: RootService) : BoardGameScene(1920, 
         posY = 165,
         width = 1920,
         height = 915,
-        visual = ColorVisual(Color(0, 0, 0, 180)) // semi-transparent background
+        visual = ColorVisual(Color(172, 172, 172, 220))
     ).apply {
         isVisible = false
     }
@@ -129,8 +164,21 @@ class FarAwayScene(private val rootService: RootService) : BoardGameScene(1920, 
         visual = ColorVisual(235, 92, 32)
     }
 
+    /**
+     * The GridPane containing all region Cards.
+     */
+    private var regionGrid = GridPane<CardView>(
+        posX = 70,
+        posY = 274,
+        rows = 0,
+        columns = 0,
+        spacing = 20,
+        layoutFromCenter = true
+    )
+
     init {
         drawStackOverlay.add(drawStackEscape)
+        sanctuaryStackOverlay.add(regionGrid)
     }
 
 
@@ -148,15 +196,12 @@ class FarAwayScene(private val rootService: RootService) : BoardGameScene(1920, 
         width = 472,
         height = 355,
     ).apply {
-        opacity = 0.5
-        visual = ColorVisual(r = 200, g = 200, b = 200).apply { style.borderRadius = BorderRadius.MEDIUM }
+        opacity = 0.35
+        visual = ColorVisual(r = 172, g = 172, b = 172)
     }
-
     private val playerSanctuaryAreaText = Label(
         posX = 37,
         posY = 401,
-        width = 200,
-        alignment = Alignment.TOP_LEFT,
         text = "PLAYER SANCTUARIES",
         font = Font(size = 16, color = Color(58, 33, 100))
     )
@@ -167,15 +212,12 @@ class FarAwayScene(private val rootService: RootService) : BoardGameScene(1920, 
         width = 911,
         height = 413,
     ).apply {
-        opacity = 0.5
-        visual = ColorVisual(r = 200, g = 200, b = 200).apply { style.borderRadius = BorderRadius.MEDIUM }
+        opacity = 0.35
+        visual = ColorVisual(r = 172, g = 172, b = 172)
     }
-
     private val selectableRegionCardsAreaText = Label(
         posX = 544,
         posY = 221,
-        width = 200,
-        alignment = Alignment.TOP_LEFT,
         text = "SELECTABLE REGION CARDS",
         font = Font(size = 16, color = Color(58, 33, 100))
     )
@@ -186,15 +228,12 @@ class FarAwayScene(private val rootService: RootService) : BoardGameScene(1920, 
         width = 830,
         height = 142,
     ).apply {
-        opacity = 0.5
-        visual = ColorVisual(r = 200, g = 200, b = 200).apply { style.borderRadius = BorderRadius.MEDIUM }
+        opacity = 0.35
+        visual = ColorVisual(r = 172, g = 172, b = 172)
     }
-
     private val playerStoryAreaText = Label(
         posX = 573,
         posY = 645,
-        width = 200,
-        alignment = Alignment.TOP_LEFT,
         text = "PLAYER STORY",
         font = Font(size = 16, color = Color(58, 33, 100))
     )
@@ -205,14 +244,12 @@ class FarAwayScene(private val rootService: RootService) : BoardGameScene(1920, 
         width = 832,
         height = 251,
     ).apply {
-        opacity = 0.5
-        visual = ColorVisual(r = 200, g = 200, b = 200).apply { style.borderRadius = BorderRadius.MEDIUM }
+        opacity = 0.35
+        visual = ColorVisual(r = 172, g = 172, b = 172)
     }
     private val handCardsAreaText = Label(
         posX = 573,
         posY = 801,
-        width = 200,
-        alignment = Alignment.TOP_LEFT,
         text = "PLAYER HANDCARDS",
         font = Font(size = 16, color = Color(58, 33, 100))
     )
@@ -223,14 +260,12 @@ class FarAwayScene(private val rootService: RootService) : BoardGameScene(1920, 
         width = 407,
         height = 278,
     ).apply {
-        opacity = 0.5
-        visual = ColorVisual(r = 200, g = 200, b = 200).apply { style.borderRadius = BorderRadius.MEDIUM }
+        opacity = 0.35
+        visual = ColorVisual(r = 172, g = 172, b = 172)
     }
     private val drawPilesAreaText = Label(
         posX = 1477,
         posY = 357,
-        width = 200,
-        alignment = Alignment.TOP_LEFT,
         text = "DRAW PILES",
         font = Font(size = 16, color = Color(58, 33, 100))
     )
@@ -293,7 +328,7 @@ class FarAwayScene(private val rootService: RootService) : BoardGameScene(1920, 
         width = 123,
         height = 102
     ).apply {
-        visual = ColorVisual(235, 92, 32)
+        visual = ImageVisual("avatar/avatar01_fill.png")
     }
 
     private val playerButton02 = Button(
@@ -302,7 +337,7 @@ class FarAwayScene(private val rootService: RootService) : BoardGameScene(1920, 
         width = 123,
         height = 102
     ).apply {
-        visual = ColorVisual(235, 92, 32)
+        visual = ImageVisual("avatar/avatar02_fill.png")
     }
 
     private val playerButton03 = Button(
@@ -311,7 +346,7 @@ class FarAwayScene(private val rootService: RootService) : BoardGameScene(1920, 
         width = 123,
         height = 102
     ).apply {
-        visual = ColorVisual(235, 92, 32)
+        visual = ImageVisual("avatar/avatar03_fill.png")
     }
 
     private val playerButton04 = Button(
@@ -320,7 +355,7 @@ class FarAwayScene(private val rootService: RootService) : BoardGameScene(1920, 
         width = 123,
         height = 102
     ).apply {
-        visual = ColorVisual(235, 92, 32)
+        visual = ImageVisual("avatar/avatar04_fill.png")
     }
 
     private val playerButton05 = Button(
@@ -329,7 +364,7 @@ class FarAwayScene(private val rootService: RootService) : BoardGameScene(1920, 
         width = 123,
         height = 102
     ).apply {
-        visual = ColorVisual(235, 92, 32)
+        visual = ImageVisual("avatar/avatar05_fill.png")
     }
 
     private val playerButton06 = Button(
@@ -338,8 +373,32 @@ class FarAwayScene(private val rootService: RootService) : BoardGameScene(1920, 
         width = 123,
         height = 102
     ).apply {
-        visual = ColorVisual(235, 92, 32)
+        visual = ImageVisual("avatar/avatar05_fill.png") //Update Resources with 6th Avatar
     }
+
+    /**
+     * Function to highlight the selected Player and blur all others
+     */
+    private fun highlightSelectedPlayer(activeButton: Button) {
+        playerButtons.forEach { it.opacity = 0.3 }
+
+        activeButton.opacity = 1.0
+
+    }
+
+    private fun resetHighlight() {
+        playerButtons.forEach { it.opacity = 1.0 }
+    }
+
+    private val playerButtons = listOf(
+        playerButton01,
+        playerButton02,
+        playerButton03,
+        playerButton04,
+        playerButton05,
+        playerButton06
+    )
+
 
 
 
@@ -347,7 +406,8 @@ class FarAwayScene(private val rootService: RootService) : BoardGameScene(1920, 
         opacity = 0.7
 
         addComponents(
-            backgroundLabel,
+            backGround,
+            titleBanner,
             playerSanctuaryArea,
             playerSanctuaryAreaText,
             selectableRegionCardsArea,
@@ -368,9 +428,31 @@ class FarAwayScene(private val rootService: RootService) : BoardGameScene(1920, 
             playerButton03,
             playerButton04,
             playerButton05,
-            playerButton06
+            playerButton06,
 
+
+
+            playerInventoryOverlay,
+            drawStackOverlay,
+            sanctuaryStackOverlay
 
         )
+
+        loadFont("font/Rag-Regular.otf")
+
+        /**
+         * Used for Opening and Closing playerInventory
+         */
+        playerButtons.forEach { button ->
+            button.onMouseClicked = {
+                playerInventoryOverlay.isVisible = true
+                highlightSelectedPlayer(button)
+            }
+        }
+
+        playerInventoryOverlay.onMouseClicked = {
+            playerInventoryOverlay.isVisible = false
+            resetHighlight()
+        }
     }
 }
