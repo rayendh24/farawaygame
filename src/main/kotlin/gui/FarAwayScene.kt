@@ -469,7 +469,6 @@ class FarAwayScene(rootService1: FarawayApplication, private val rootService: Ro
         // todo stacks auffüllen
         // todo falls advanced mode vorher 5 region Karten anzeigen in der Mitte pro Spieler
         // todo region Karten an Spieler verteilen
-
     }
 
     override fun refreshAfterEndTurn(){
@@ -497,6 +496,7 @@ class FarAwayScene(rootService1: FarawayApplication, private val rootService: Ro
     }
 
     override fun refreshAfterPlayCard() {
+        // todo die gespielte Karte (die letzte karte in der story list) trotzdem in der Hand anzeigen (wenn in der handcard nur 2 sind immer letzte story karte mit anzeigen - in der Funktion die karten von spielern anzeigt)
         // todo karten des nächsten spielers anzeigen (story cards nicht aktualisieren)
     }
 
