@@ -1,3 +1,4 @@
+import gui.FarawayApplication
 import gui.SopraApplication
 
 /**
@@ -6,6 +7,6 @@ import gui.SopraApplication
  * Once the application is closed, it prints a message indicating the end of the application.
  */
 fun main() {
-    SopraApplication().show()
+    FarawayApplication().show()
     println("Application ended. Goodbye")
 }
