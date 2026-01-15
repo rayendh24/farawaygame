@@ -17,6 +17,7 @@ import kotlinx.serialization.SerialName
 @Serializable
 @SerialName("RegionCard")
 class RegionCard(
+    override val id : Int = 0,
     override val clue: Boolean,
     override val questPoints: Int,
     override val night: Boolean,
