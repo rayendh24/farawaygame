@@ -16,6 +16,7 @@ import kotlinx.serialization.SerialName
 @Serializable
 @SerialName("SanctuaryCard")
 class SanctuaryCard(
+    override val id : Int = 68,
     override val clue: Boolean,
     override val questPoints: Int,
     override val night: Boolean,

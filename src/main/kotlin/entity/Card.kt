@@ -12,6 +12,7 @@ import kotlinx.serialization.Serializable
  */
 @Serializable
 abstract class Card() {
+    abstract val id : Int
     abstract val clue: Boolean
     abstract val questPoints: Int
     abstract val night: Boolean
