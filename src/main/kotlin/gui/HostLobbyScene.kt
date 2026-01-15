@@ -267,7 +267,7 @@ class HostLobbyScene(
         }else{
             playerNames.add(playerSetupViews[index].botName.text.trim())
         }
-        // todo botDifficulty einfügen
+
         botDifficulties.add(playerSetupViews[index].state)
 
         updatePlayerSetupViews()
@@ -336,6 +336,8 @@ class HostLobbyScene(
             //app.showDialog("Too few players", "Collapsi requires at least 2 players.", DialogType.ERROR)
             return
         }
+
+        if (randomPlayerOrder) randomizePlayerOrder()
 
         when (lobbyMode) {
             LobbyMode.LOCAL -> root.gameService.startGame(

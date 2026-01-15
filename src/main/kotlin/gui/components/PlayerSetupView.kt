@@ -168,7 +168,9 @@ class PlayerSetupView(
     }
 
     private fun updatePlayerCard() {
-        botName.isVisible = playerCard.isVisible && state != 0
+        botName.isVisible = this.isVisible && state != 0
+        nameField.isVisible = this.isVisible && state == 0
+
         if (state == 1) botName.text = "Bot #${playerId + 1} easy"
         if (state == 2) botName.text = "Bot #${playerId + 1} hard"
     }
