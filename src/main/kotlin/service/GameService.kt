@@ -452,7 +452,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
                         points = card.questPoints * sum
                     }
 
-                    QuestType.NONE -> {}
+                    QuestType.NONE -> {points = card.questPoints}
                 }
 
                 totalScore += points
@@ -508,7 +508,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
                         totalScore += s.questPoints * sum
                     }
 
-                    QuestType.NONE -> {}
+                    QuestType.NONE -> {totalScore += s.questPoints}
                 }
             }
 
