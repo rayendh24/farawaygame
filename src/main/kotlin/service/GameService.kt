@@ -340,6 +340,21 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
 
     }
 
+    /**
+     * Calculates and updates the final score for all players according to the Faraway scoring rules.
+     *
+     * This method iterates through each player's playedRegionCards and scores RegionCards and SanctuaryCards:
+     * 1. RegionCards: Iterates from the 8th card down to the 1st. For each card,
+     *    it creates a specific "visibility window" (current card + later cards + sanctuaries) to determine
+     *    if prerequisites are met and to calculate the points.
+     * 2. SanctuaryCards: Calculates points for all Sanctuary cards based on the resources
+     *    available from all played cards (all 8 Regions + all Sanctuaries).
+     *
+     * The final calculated value is stored in [Player.score].
+     *
+     * @throws IllegalStateException If the currentGame instance is not initialized or running.
+     * @throws IllegalArgumentException If a player does not hold exactly 8 Region cards.
+     */
     private fun calculatePoints() {
         val game = checkNotNull(rootService.currentGame) { "Game not initialized" }
         val state = checkNotNull(game.currentState) { "No game running" }
@@ -355,27 +370,34 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
 
             var totalScore = 0
 
-
+            // Iterates backwards from the last played card (Index 7) to the first (Index 0)
             for (i in 7 downTo 0) {
 
                 val card = regions[i]
 
-
+                // Only RegionCards played after the current one are used for calculating points
+                // The window contains these cards and all SanctuaryCards.
                 val window = mutableListOf<Card>()
                 for (j in i..7) window.add(regions[j])
                 window.addAll(sanctuaries)
 
+                // counting the number of night-cards and cards containing clues
                 val nightCount = window.count { it.night }
                 val clueCount = window.count { it.clue }
 
+                // maps for biomes and symbols
                 val biomeCount = mutableMapOf<Biome, Int>()
                 val symbolCount = mutableMapOf<Symbol, Int>()
 
+                // for every card in the window add the biomes and symbols to the mappings
                 for (c in window) {
+                    // from the currently viewed biome get the mapped value or default (0) and add (+1)
                     biomeCount[c.biome] =
                         biomeCount.getOrDefault(c.biome, 0) + 1
 
+                    // a card can have multiple symbols s, add all the symbols s to the mapping
                     for (s in c.symbol) {
+                        // from the currently viewed symbol get the mapped value or default (0) and add (+1)
                         symbolCount[s] =
                             symbolCount.getOrDefault(s, 0) + 1
                     }
@@ -383,14 +405,15 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
 
                 var points = 0
 
-
+                // mapping for checking the requirements
                 val requiredCounts = mutableMapOf<Symbol, Int>()
                 for (sym in card.conditions) {
+                    // from the currently viewed required symbol get the mapped value or default (0) and add (+1)
                     requiredCounts[sym] = requiredCounts.getOrDefault(sym, 0) + 1
                 }
 
-                // Added the case where there is no condition so it 
-                // accepts it automatically if [RegionCard.conditions] is empty
+                // Added the case where there is no condition so it accepts it automatically
+                // if [RegionCard.conditions] is empty
                 val conditionsFulfilled =
                 requiredCounts.isEmpty() ||
                 requiredCounts.all { (symbol, requiredAmount) ->
@@ -414,8 +437,9 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
                                 biomeCount.getOrDefault(card.biome, 0)
 
                     QuestType.COLORSET -> {
-                        val sets = card.questBiomes.minOf {
-                            biomeCount.getOrDefault(it, 0)
+                        // iterate over all possible values in the Biome enum
+                        val sets = Biome.entries.minOf { biome ->
+                            biomeCount.getOrDefault(biome, 0)
                         }
                         points = card.questPoints * sets
                     }
@@ -434,7 +458,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
                 totalScore += points
             }
 
-
+            // For calculating the points of SanctuaryCards:
             val allCards = mutableListOf<Card>()
             allCards.addAll(regions)
             allCards.addAll(sanctuaries)
@@ -470,8 +494,8 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
                                 totalBiomeCount.getOrDefault(s.biome, 0)
 
                     QuestType.COLORSET -> {
-                        val sets = s.questBiomes.minOf {
-                            totalBiomeCount.getOrDefault(it, 0)
+                        val sets = Biome.entries.minOf { biome ->
+                            totalBiomeCount.getOrDefault(biome, 0)
                         }
                         totalScore += s.questPoints * sets
                     }
