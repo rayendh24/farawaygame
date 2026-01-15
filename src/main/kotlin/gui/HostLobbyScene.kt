@@ -25,6 +25,14 @@ class HostLobbyScene(
     private val root: RootService
 ) : MenuScene(background = ImageVisual("MenuBackground.png")), Refreshable {
 
+    data class PlayerConfig(
+        val name: String,
+        val type: PlayerType,
+        val botDifficulty: Int
+    )
+
+    private val playerPackage = mutableListOf<PlayerConfig>()
+
     private var randomPlayerOrder = false
     private var advancedMode = false
 
@@ -36,6 +44,26 @@ class HostLobbyScene(
     val playerTypes = mutableListOf<PlayerType>()
 
     val botDifficulties = mutableListOf<Int>()
+
+    private fun randomizePlayerOrder() {
+        for (i in playerNames.indices) {
+            val name = playerNames[i]
+            val type = playerTypes[i]
+            val botDifficulty = botDifficulties[i]
+
+            val player = PlayerConfig(name, type, botDifficulty)
+
+            playerPackage.add(player)
+
+        }
+        playerPackage.shuffle()
+
+        for (i in playerPackage.indices) {
+            playerNames[i] = playerPackage[i].name
+            playerTypes[i] = playerPackage[i].type
+            botDifficulties[i] = botDifficulties[i]
+        }
+    }
 
     val playerCount get() = playerTypes.size
 
@@ -103,6 +131,15 @@ class HostLobbyScene(
         onMouseClicked = {
             randomPlayerOrder = !randomPlayerOrder
             updateRndButton()
+            println("davor")
+            println(playerNames)
+            println(playerTypes)
+            println(botDifficulties)
+            randomizePlayerOrder()
+            println("danach")
+            println(playerNames)
+            println(playerTypes)
+            println(botDifficulties)
         }
     }
 
@@ -225,7 +262,13 @@ class HostLobbyScene(
         }
 
         playerTypes.add(playerType)
-        botDifficulties.add(3)
+        if (playerSetupViews[index].state == 0) {
+            playerNames.add(playerSetupViews[index].nameField.text.trim())
+        }else{
+            playerNames.add(playerSetupViews[index].botName.text.trim())
+        }
+        // todo botDifficulty einfügen
+        botDifficulties.add(playerSetupViews[index].state)
 
         updatePlayerSetupViews()
     }
