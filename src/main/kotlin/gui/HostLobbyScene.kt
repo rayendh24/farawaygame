@@ -261,14 +261,22 @@ class HostLobbyScene(
             PlayerType.REMOTE
         }
 
+        val playerName = playerSetupViews[index].nameField.text.trim()
+
+        val botName = playerSetupViews[index].botName.text.trim()
+
+        val botDifficulty = playerSetupViews[index].state
+
         playerTypes.add(playerType)
         if (playerSetupViews[index].state == 0) {
-            playerNames.add(playerSetupViews[index].nameField.text.trim())
+            playerNames.add(playerName)
         }else{
-            playerNames.add(playerSetupViews[index].botName.text.trim())
+            playerNames.add(botName)
         }
 
-        botDifficulties.add(playerSetupViews[index].state)
+        botDifficulties.add(botDifficulty)
+
+
 
         updatePlayerSetupViews()
     }
