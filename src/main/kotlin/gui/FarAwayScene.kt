@@ -1,13 +1,7 @@
     package gui
 
-    import entity.Biome
-    import entity.Card
-    import entity.Phase
-    import entity.Player
-    import entity.RegionCard
-    import entity.SanctuaryCard
-    import service.Refreshable
-    import service.RootService
+    import entity.*
+    import service.*
     import tools.aqua.bgw.components.uicomponents.Button
     import tools.aqua.bgw.components.uicomponents.Label
     import tools.aqua.bgw.core.BoardGameScene
@@ -24,6 +18,9 @@
 
 
     class FarAwayScene(private val app: FarawayApplication, private val rootService: RootService) : BoardGameScene(1920, 1080), Refreshable {
+
+
+        private val imageLoader = CardImageLoader()
 
         val openInventorySfx = listOf(
             "sounds.UI/OpenPlayerInventory.mp3"
@@ -459,8 +456,6 @@
                 playerButton05,
                 playerButton06,
 
-
-
                 playerInventoryOverlay,
                 drawStackOverlay,
                 sanctuaryStackOverlay
@@ -468,17 +463,6 @@
 
 
             )
-
-
-            val testRegionCardArea = listOf(
-                RegionCard(clue = false, questPoints = 5, night = true, regionTime = 5, biome = Biome.BLUE, symbol = listOf()),
-                RegionCard(clue = false, questPoints = 5, night = true, regionTime = 5, biome = Biome.BLUE, symbol = listOf()),
-                RegionCard(clue = false, questPoints = 5, night = true, regionTime = 5, biome = Biome.BLUE, symbol = listOf()),
-                RegionCard(clue = false, questPoints = 5, night = true, regionTime = 5, biome = Biome.BLUE, symbol = listOf()),
-                RegionCard(clue = false, questPoints = 5, night = true, regionTime = 5, biome = Biome.BLUE, symbol = listOf())
-            )
-
-            showRegionArea(testRegionCardArea)
 
 
             loadFont("font/Rag-Regular.otf")
@@ -529,9 +513,11 @@
                 val posY = if(row == 0) startY.toDouble() else row2.toDouble()
 
 
+                val frontVisual = imageLoader.frontImage(card)
+
                 val cardView = FarawayCardView(
                     card = card,
-                    front = ColorVisual(255, 255, 0)
+                    front = frontVisual
                 ).apply {
 
                     width = cardWidth.toDouble()
@@ -559,7 +545,7 @@
                 startY = 41,
                 row2 = 224,
                 maxPerRow = 4
-            ){ clickedCard, clickedView ->
+            ){ clickedCard, _ ->
 
                 handleSelectedCards(clickedCard)
             }
@@ -595,7 +581,7 @@
                         }
                     }
 
-                    Phase.SELECT_STARTING_HAND -> {
+                    Phase.SELECT_STARTING_HAND-> {
                         val regionCards = selectedCards.filterIsInstance<RegionCard>()
 
                         if(regionCards.size == 3){
@@ -615,13 +601,10 @@
         }
 
         private fun handleSelectedCards(clickedCard: Card){
-//            val game = checkNotNull(rootService.currentGame)
-//            val state = checkNotNull(game.currentState)
-//            val phase = checkNotNull(state.phase)
+            val game = checkNotNull(rootService.currentGame)
+            val state = checkNotNull(game.currentState)
+            val phase = checkNotNull(state.phase)
 
-            val game = rootService.currentGame
-            val state = game?.currentState
-            val phase = state?.phase ?: Phase.SELECT_STARTING_HAND
 
             if(phase == Phase.SELECT_STARTING_HAND){
                 if(selectedCards.contains(clickedCard)){
@@ -703,12 +686,10 @@
 
         override fun refreshAfterSelectRegionCard(regionCard: RegionCard) {
             val game = checkNotNull(rootService.currentGame)
-            val state = checkNotNull(game.currentState)
-            val currentPlayer = state.players[state.currentPlayer]
 
             val cardView = selectableCardArea.components
                 .filterIsInstance<FarawayCardView>()
-                .find { it.card == regionCard}
+                .find { it.card.id == regionCard.id}
 
             cardView?.apply{
                 opacity = 0.3
@@ -716,14 +697,15 @@
                 isDisabled = true
             }
 
-            if(selectedCards.contains(regionCard)){
-                selectedCards.remove(regionCard)
+            val selectedInArea = selectedCards.find {it.id == regionCard.id }
+
+            if(selectedInArea != null){
+                selectedCards.remove(selectedInArea)
 
                 if(selectedCards.isEmpty()){
                     actionButton.isDisabled = true
                 }
             }
-
         }
 
         override fun refreshAfterSelectSanctuaryCard(sanctuaryCard: SanctuaryCard) {
