@@ -33,40 +33,40 @@ class FarawayApplication : BoardGameApplication("FarAway"), Refreshable {
      */
 
     val newGameMenuScene = NewGameMenuScene(this, rootService)
-//
+
     val createHostLobbyScene = CreateHostLobbyScene(this, rootService)
-//
+
     val joinOnlineLobbyScene = JoinOnlineLobbyScene(this, rootService)
-//
-    val hostLobbyScene = HostLobbyScene(this, rootService)
-//
+
+    val lobbyScene = LobbyScene(this, rootService)
+
     val waitingForHostScene = WaitingForHostScene(this, rootService)
-//
+
     val farAwayScene = FarAwayScene(this, rootService)
-//    val gameFinishedMenuScene = GameFinishedMenuScene(this, rootService)
-//
+
+//  val gameFinishedMenuScene = GameFinishedMenuScene(this, rootService)
+
     init {
         loadFont("font/Inter.ttf", "Inter", Font.FontWeight.EXTRA_BOLD)
 
         rootService.addRefreshables(
             this,
-//            newGameMenuScene,
+            newGameMenuScene,
             createHostLobbyScene,
             newGameMenuScene,
             joinOnlineLobbyScene,
-//            lobbyScene,
+            lobbyScene,
             waitingForHostScene,
             farAwayScene,
 //            gameFinishedMenuScene
             )
 
-        // showMenuScene(newGameMenuScene)
-        showMenuScene(hostLobbyScene)
+        showMenuScene(newGameMenuScene)
 
     }
 
     override fun refreshAfterStartGame() {
-        //showGameScene(farAwayScene)
+        showGameScene(farAwayScene)
     }
 
     override fun refreshAfterEndGame(winner: Player?){

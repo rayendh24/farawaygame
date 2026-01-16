@@ -37,7 +37,7 @@ class NewGameMenuScene(private val app: FarawayApplication, private val rootServ
     ).apply{
         onMouseClicked = {
             //app.lobbyScene.isOnlineMode = false
-            //app.showMenuScene(lobbyScene)
+            app.showMenuScene(app.lobbyScene)
 
         }
     }
