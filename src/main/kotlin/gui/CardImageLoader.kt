@@ -23,9 +23,9 @@ class CardImageLoader {
 
             if (card is RegionCard) {
 
-                ImageVisual(path = cardPath, width = 300, height = 300)
+                ImageVisual(path = fileName, width = 300, height = 300)
             } else {
-                ImageVisual(path = cardPath, width = 130, height = 200)
+                ImageVisual(path = fileName, width = 130, height = 200)
 
             }
         } catch (e: Exception) {
@@ -42,7 +42,7 @@ class CardImageLoader {
             val backPath = "${cardPath}/back.jpg"
 
             if(card is RegionCard){
-                ImageVisual(cardPath, width = 300, height = 300)
+                ImageVisual(backPath, width = 300, height = 300)
             }else{
                 ColorVisual.RED
             }
