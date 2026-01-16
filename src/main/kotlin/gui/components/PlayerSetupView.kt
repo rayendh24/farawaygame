@@ -1,7 +1,7 @@
 package gui.components
 
+import gui.FarawayApplication
 import gui.HostLobbyScene
-import gui.SopraApplication
 import tools.aqua.bgw.components.StaticComponentView
 import tools.aqua.bgw.components.layoutviews.Pane
 import tools.aqua.bgw.components.uicomponents.*
@@ -30,7 +30,7 @@ class PlayerSetupView(
     width: Number,
     height: Number,
     val playerId: Int,
-    app: SopraApplication
+    app: FarawayApplication,
 ) :
     Pane<StaticComponentView<*>>(
         posX = posX,

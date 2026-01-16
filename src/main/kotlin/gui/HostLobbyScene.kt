@@ -21,14 +21,14 @@ import tools.aqua.bgw.visual.ImageVisual
  * This scene has a default size of 1920x1080 pixels and a green background.
  */
 class HostLobbyScene(
-    private val app: SopraApplication,
+    private val app: FarawayApplication,
     private val root: RootService
 ) : MenuScene(background = ImageVisual("MenuBackground.png")), Refreshable {
 
     data class PlayerConfig(
         val name: String,
         val type: PlayerType,
-        val botDifficulty: Int
+        val botDifficulty: Int?
     )
 
     private var randomPlayerOrder = false
@@ -41,7 +41,7 @@ class HostLobbyScene(
 
     val playerTypes = mutableListOf<PlayerType>()
 
-    val botDifficulties = mutableListOf<Int>()
+    val botDifficulties = mutableListOf<Int?>()
 
     private fun randomizePlayerOrder() {
 
@@ -134,6 +134,7 @@ class HostLobbyScene(
     ).apply {
         onMouseClicked = {
             randomPlayerOrder = !randomPlayerOrder
+            updateRndButton()
         }
     }
 
@@ -214,6 +215,11 @@ class HostLobbyScene(
                     val v = playerSetupViews[id]
                     playerNames[id] = if (v.state == 0) v.nameField.text.trim() else v.botName.text.trim()
                     botDifficulties[id] = v.state
+                    if (botDifficulties[id] != 0){
+                        playerTypes[id] = PlayerType.BOT
+                    }else{
+                        playerTypes[id] = PlayerType.LOCAL
+                    }
                 }
             }
         }
@@ -270,7 +276,7 @@ class HostLobbyScene(
 
         val botName = playerSetupViews[index].botName.text.trim()
 
-        val botDifficulty = playerSetupViews[index].state
+            val botDifficulty = playerSetupViews[index].state
 
         playerTypes.add(playerType)
         if (playerSetupViews[index].state == 0) {
@@ -352,6 +358,10 @@ class HostLobbyScene(
         }
 
         if (randomPlayerOrder) randomizePlayerOrder()
+
+        println(playerNames)
+        println(playerTypes)
+        println(botDifficulties)
 
         when (lobbyMode) {
             LobbyMode.LOCAL -> root.gameService.startGame(
