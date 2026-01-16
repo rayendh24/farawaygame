@@ -1,7 +1,6 @@
 package gui.components
 
 import gui.FarawayApplication
-import gui.HostLobbyScene
 import tools.aqua.bgw.components.StaticComponentView
 import tools.aqua.bgw.components.layoutviews.Pane
 import tools.aqua.bgw.components.uicomponents.*
@@ -12,7 +11,7 @@ import tools.aqua.bgw.visual.ImageVisual
 import tools.aqua.bgw.visual.Visual
 
 /**
- * Custom component for the player view in the [gui.HostLobbyScene].
+ * Custom component for the player view in the [gui.lobbyScene].
  *
  * Contains the player pawn as well as buttons for player type and bot difficulty.
  *
