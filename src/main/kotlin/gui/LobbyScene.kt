@@ -20,7 +20,7 @@ import tools.aqua.bgw.visual.ImageVisual
  * Represents an example scene with a greeting label.
  * This scene has a default size of 1920x1080 pixels and a green background.
  */
-class HostLobbyScene(
+class LobbyScene(
     private val app: FarawayApplication,
     private val root: RootService
 ) : MenuScene(background = ImageVisual("MenuBackground.png")), Refreshable {
