@@ -1,6 +1,6 @@
 package gui.components
 
-import gui.SopraApplication
+import gui.FarawayApplication
 import tools.aqua.bgw.components.layoutviews.Pane
 import tools.aqua.bgw.components.uicomponents.Label
 import tools.aqua.bgw.visual.ImageVisual
@@ -28,7 +28,7 @@ class ExclusiveButtonGroup(
     spacing: Number,
     val imagePaths: List<String>,
     initialSelectedIndex: Int,
-    app: SopraApplication
+    app: FarawayApplication
 ) :
     Pane<Label>(
         posX = posX,
