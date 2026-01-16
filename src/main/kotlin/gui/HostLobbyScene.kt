@@ -31,8 +31,6 @@ class HostLobbyScene(
         val botDifficulty: Int
     )
 
-    private val playerPackage = mutableListOf<PlayerConfig>()
-
     private var randomPlayerOrder = false
     private var advancedMode = false
 
@@ -46,6 +44,9 @@ class HostLobbyScene(
     val botDifficulties = mutableListOf<Int>()
 
     private fun randomizePlayerOrder() {
+
+        val playerPackage = mutableListOf<PlayerConfig>()
+
         for (i in playerNames.indices) {
             val name = playerNames[i]
             val type = playerTypes[i]
@@ -58,10 +59,13 @@ class HostLobbyScene(
         }
         playerPackage.shuffle()
 
+        println(playerNames.size)
+
         for (i in playerPackage.indices) {
+            println(i)
             playerNames[i] = playerPackage[i].name
             playerTypes[i] = playerPackage[i].type
-            botDifficulties[i] = botDifficulties[i]
+            botDifficulties[i] = playerPackage[i].botDifficulty
         }
     }
 
@@ -130,16 +134,6 @@ class HostLobbyScene(
     ).apply {
         onMouseClicked = {
             randomPlayerOrder = !randomPlayerOrder
-            updateRndButton()
-            println("davor")
-            println(playerNames)
-            println(playerTypes)
-            println(botDifficulties)
-            randomizePlayerOrder()
-            println("danach")
-            println(playerNames)
-            println(playerTypes)
-            println(botDifficulties)
         }
     }
 
@@ -213,6 +207,17 @@ class HostLobbyScene(
      * Initializes the scene by setting the background color and adding the label.
      */
     init {
+
+        for (view in playerSetupViews) {
+            view.onChanged = { id ->
+                if (id < playerNames.size) {
+                    val v = playerSetupViews[id]
+                    playerNames[id] = if (v.state == 0) v.nameField.text.trim() else v.botName.text.trim()
+                    botDifficulties[id] = v.state
+                }
+            }
+        }
+
         addComponents(
             contentPane,
             randomOrder,
@@ -289,6 +294,7 @@ class HostLobbyScene(
     fun removePlayer() {
         playerTypes.removeLast()
         botDifficulties.removeLast()
+        playerNames.removeLast()
 
         updatePlayerSetupViews()
     }

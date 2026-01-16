@@ -1,5 +1,6 @@
 package gui.components
 
+import gui.HostLobbyScene
 import gui.SopraApplication
 import tools.aqua.bgw.components.StaticComponentView
 import tools.aqua.bgw.components.layoutviews.Pane
@@ -37,6 +38,8 @@ class PlayerSetupView(
         width = width,
         height = height
     ) {
+
+    var onChanged: ((Int) -> Unit)? = null
 
     val pawnSize = 120
 
@@ -90,7 +93,12 @@ class PlayerSetupView(
             style.borderRadius = BorderRadius.MEDIUM
         },
         text = "Player ${playerId + 1}"
-    )
+    ).apply {
+        onKeyPressed = {
+            onChanged?.invoke(playerId)
+        }
+
+    }
 
     val botName = Label(
         posX = this.width / 2 - nameFieldWidth / 2,
@@ -139,6 +147,8 @@ class PlayerSetupView(
         "buttons/bot_Hard.png"
     )
 
+
+
     val difficultyButton = Label(
         posX = 10,
         posY = cardHeight - botButtonSize,
@@ -147,11 +157,21 @@ class PlayerSetupView(
         visual = ImageVisual(visuals[state])
     ).apply {
         onMouseClicked = {
+            app.playSound(app.clickSfx)
+            state = (state + 1) % visuals.size
+            visual = ImageVisual(visuals[state])
+            updatePlayerCard()
+        }
+    }.apply {
+        onMouseClicked = {
             state = (state + 1) % visuals.size
             visual = ImageVisual(visuals[state])
             updatePlayerCard()
             app.playSound(app.clickSfx)
+
+            onChanged?.invoke(playerId)   // <<< Lobby informieren
         }
+
     }
 
 
@@ -173,6 +193,8 @@ class PlayerSetupView(
 
         if (state == 1) botName.text = "Bot #${playerId + 1} easy"
         if (state == 2) botName.text = "Bot #${playerId + 1} hard"
+
+
     }
 
     fun resetToDefault() {
