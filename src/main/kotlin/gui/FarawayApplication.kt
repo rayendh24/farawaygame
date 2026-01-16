@@ -42,8 +42,7 @@ class FarawayApplication : BoardGameApplication("FarAway"), Refreshable {
 //
     val waitingForHostScene = WaitingForHostScene(this, rootService)
 //
-//    val farAwayScene = FarAwayScene(this, rootService)
-//
+    val farAwayScene = FarAwayScene(this, rootService)
 //    val gameFinishedMenuScene = GameFinishedMenuScene(this, rootService)
 //
     init {
@@ -57,7 +56,7 @@ class FarawayApplication : BoardGameApplication("FarAway"), Refreshable {
             joinOnlineLobbyScene,
 //            lobbyScene,
             waitingForHostScene,
-//            farAwayScene,
+            farAwayScene,
 //            gameFinishedMenuScene
             )
 
