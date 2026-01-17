@@ -496,9 +496,7 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
             sanctuaryStackOverlay,
 
 
-
-
-        )
+            )
 
 
         loadFont("font/Rag-Regular.otf")
@@ -563,9 +561,10 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
                 this.posX = posX
                 this.posY = posY
 
-                onMouseClicked = {
-                    onCardClicked(card, this)
-                }
+
+            }
+            cardView.onMouseClicked = {
+                onCardClicked(card, cardView)
             }
             areaPane.add(cardView)
         }
@@ -584,9 +583,8 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
             startX = 37,
             startY = 41,
             maxPerRow = 4
-        ) { clickedCard, _ ->
-
-            handleSelectedCards(clickedCard)
+        ) { clickedCard, clickedView ->
+            handleSelectedCards(clickedCard, clickedView)
         }
     }
 
@@ -639,27 +637,56 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
         }
     }
 
-    private fun handleSelectedCards(clickedCard: Card) {
+    private fun isClickable(card: FarawayCardView): Boolean {
+        val game = checkNotNull(rootService.currentGame)
+        val state = checkNotNull(game.currentState)
+        val phase = checkNotNull(state.phase)
+
+        if (phase == Phase.SELECT_STARTING_HAND) {
+            return card.parent == selectableCardArea
+        }
+
+        if (phase == Phase.SELECT_CARDS) {
+            return card.parent == selectableCardArea
+        }
+        if (phase == Phase.PLAY_HAND_CARD) {
+            return card.parent == handCardsView
+        }
+        return false
+    }
+
+    private fun handleSelectedCards(clickedCard: Card, clickedView: FarawayCardView) {
         val game = checkNotNull(rootService.currentGame)
         val state = checkNotNull(game.currentState)
         val phase = checkNotNull(state.phase)
 
 
-        if (phase == Phase.SELECT_STARTING_HAND) {
-            if (selectedCards.contains(clickedCard)) {
-                selectedCards.remove(clickedCard)
-            } else {
-                if (selectedCards.size < 3) {
-                    selectedCards.add(clickedCard)
+        if (!isClickable(clickedView)) return
+
+        val isSelected = selectedCards.any { it.id == clickedCard.id }
+
+        when (phase) {
+            Phase.SELECT_STARTING_HAND -> {
+                if (isSelected) {
+                    selectedCards.remove(clickedCard)
+                } else {
+                    if (selectedCards.size < 3) {
+                        selectedCards.add(clickedCard)
+                    }
                 }
+                actionButton.isDisabled = (selectedCards.size != 3)
             }
 
-            actionButton.isDisabled = (selectedCards.size != 3)
-        } else {
+            else -> {
+                if (isSelected) {
+                    selectedCards.remove(clickedCard)
+                } else {
+                    selectedCards.clear()
+                    selectedCards.add(clickedCard)
 
-            selectedCards.clear()
-            selectedCards.add(clickedCard)
-            actionButton.isDisabled = false
+                }
+                actionButton.isDisabled = selectedCards.isEmpty()
+            }
         }
 
         updateSelection()
@@ -667,14 +694,22 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
     }
 
     private fun updateSelection() {
-        selectableCardArea.components.filterIsInstance<FarawayCardView>().forEach { view ->
-            if (selectedCards.contains(view.card)) {
-                view.opacity = 1.0
-                view.scale = 1.05
-            } else {
-                view.opacity = 1.0
-                view.scale = 1.0
-            }
+        val game = checkNotNull(rootService.currentGame)
+        val state = checkNotNull(game.currentState)
+        val phase = checkNotNull(state.phase)
+
+        val views = when (phase) {
+            Phase.SELECT_STARTING_HAND, Phase.SELECT_CARDS ->
+                selectableCardArea.components
+
+            Phase.PLAY_HAND_CARD ->
+                handCardsView.components
+        }.filterIsInstance<FarawayCardView>()
+
+        views.forEach { view ->
+            val selected = selectedCards.any { it.id == view.card.id }
+            view.opacity = 1.0
+            view.scale = if (selected) 1.05 else 1.0
         }
     }
 
@@ -705,8 +740,8 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
             startX = 37,
             startY = 41,
             maxPerRow = 4
-        ) { clickedCard, _ ->
-            handleSelectedCards(clickedCard)
+        ) { clickedCard, clickedView ->
+            handleSelectedCards(clickedCard, clickedView)
         }
     }
 
@@ -805,6 +840,8 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
 
         // Fall 3: Wechsel SELECT_HANDCARDS -> PLAY_HAND_CARDS
         // todo karten des aktuellen spielers anzeigen
+
+        updateButtons(phase)
     }
 
     override fun refreshAfterEndGame(winner: Player?) {
@@ -846,19 +883,7 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
         }
 
         if (phase == Phase.SELECT_STARTING_HAND) {
-            fillAreaWithCards(
-                selectableCardArea,
-                currentPlayer.hand,
-                cardWidth = 165,
-                cardHeight = 166,
-                gapX = 54,
-                gapY = 17,
-                startX = 37,
-                startY = 41,
-                maxPerRow = 4
-            ) { clickedCard, _ ->
-                handleSelectedCards(clickedCard)
-            }
+            showRegionArea(currentPlayer.hand)
         }
     }
 
