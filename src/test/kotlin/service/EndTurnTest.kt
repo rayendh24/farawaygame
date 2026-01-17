@@ -15,6 +15,9 @@ class EndTurnTest {
     private lateinit var player1: Player
     private lateinit var player2: Player
 
+    /**
+     * Sets up the data we need for the tests
+     */
     @BeforeTest
     fun setup() {
         game = FarawayGame()
@@ -64,13 +67,11 @@ class EndTurnTest {
 
         assertTrue(testRefreshable.refreshAfterEndTurnCalled, "Refreshable should be called")
 
-        // TODO: check the test, after refillSelectableSanctuaryCards is implemented
-        // Rule: it is not the last turn of PLAY_HAND_CARD, so selectableSanctuaryCards should not be refilled
-//        assertEquals(
-//            0,
-//            state.players[state.currentPlayer % state.players.size].selectableSanctuaryCards.size,
-//            "Should not refill sanctuary cards if it wasn't the last player in PLAY_HAND_CARD phase"
-//        )
+        assertEquals(
+          0,
+          state.players[state.currentPlayer % state.players.size].selectableSanctuaryCards.size,
+          "Should not refill sanctuary cards if it wasn't the last player in PLAY_HAND_CARD phase"
+        )
 
     }
 
@@ -90,14 +91,13 @@ class EndTurnTest {
 
         assertTrue(testRefreshable.refreshAfterEndTurnCalled, "Refreshable should be called")
 
-        // TODO: check the test, after refillSelectableSanctuaryCards is implemented
         //  it is the last turn of PLAY_HAND_CARD and should not be refilled
         // CORRECT THE real number of SanctuaryCards the first player next phase should see
-//        assertEquals(
-//            0,
-//            state.players[state.currentPlayer % state.players.size].selectableSanctuaryCards.size,
-//            "Should not refill sanctuary cards if it wasn't the last player in PLAY_HAND_CARD phase"
-//        )
+        assertEquals(
+            0,
+            state.players[state.currentPlayer % state.players.size].selectableSanctuaryCards.size,
+            "Should not refill sanctuary cards if it wasn't the last player in PLAY_HAND_CARD phase"
+        )
 
 
         // Phase should change to SELECT_CARDS
