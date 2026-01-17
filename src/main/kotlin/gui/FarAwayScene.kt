@@ -853,7 +853,7 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
     }
 
 
-    override fun refreshAfterEndPhase(phase: Phase) {
+    override fun refreshAfterEndPhase02(phase: Phase) {
         val game = checkNotNull(rootService.currentGame)
         val state = checkNotNull(game.currentState)
 
