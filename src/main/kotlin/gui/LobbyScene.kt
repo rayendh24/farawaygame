@@ -347,7 +347,7 @@ class LobbyScene(
             val isLastVisible = (index == playerCount - 1)
 
             view.addButton.isVisible = isLastVisible && playerCount < playerSetupViews.size
-            view.removeButton.isVisible = isLastVisible && playerCount > 2
+            view.removeButton.isVisible = isLastVisible && playerCount > 1
         }
     }
 
