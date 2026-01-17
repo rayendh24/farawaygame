@@ -460,10 +460,7 @@
                 drawStackOverlay,
                 sanctuaryStackOverlay
 
-
-
             )
-
 
             loadFont("font/Rag-Regular.otf")
 
@@ -491,26 +488,27 @@
 
 
         private fun <T : Card> fillAreaWithCards(
+            areaPane: Pane<CardView>,
             cards : List<T>,
             cardWidth: Number,
             cardHeight: Number,
-            gap: Number,
+            gapX: Number,
+            gapY: Number,
             startX: Number,
             startY: Number,
-            row2: Number,
             maxPerRow: Int,
             onCardClicked: (T, FarawayCardView) -> Unit){
 
-            selectableCardArea.clear()
+            areaPane.clear()
 
             cards.forEachIndexed { index, card ->
 
                 val col = index % maxPerRow
                 val row = index / maxPerRow
 
-                val posX = startX.toDouble() + col * (cardWidth.toDouble() + gap.toDouble())
+                val posX = startX.toDouble() + col * (cardWidth.toDouble() + gapX.toDouble())
 
-                val posY = if(row == 0) startY.toDouble() else row2.toDouble()
+                val posY = startY.toDouble() + row * (cardHeight.toDouble() + gapY.toDouble())
 
 
                 val frontVisual = imageLoader.frontImage(card)
@@ -529,7 +527,7 @@
                         onCardClicked(card, this)
                     }
                 }
-                selectableCardArea.add(cardView)
+                areaPane.add(cardView)
             }
         }
 
@@ -537,13 +535,14 @@
             selectableAreaText.text = "SELECT REGION CARD"
 
             fillAreaWithCards(
+                areaPane = selectableCardArea,
                 cards = cards,
                 cardWidth = 165,
                 cardHeight = 166,
-                gap = 54,
+                gapX = 54,
+                gapY = 17,
                 startX = 37,
                 startY = 41,
-                row2 = 224,
                 maxPerRow = 4
             ){ clickedCard, _ ->
 
