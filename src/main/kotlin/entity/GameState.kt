@@ -11,19 +11,14 @@ import kotlinx.serialization.Serializable
  */
 @Serializable
 data class GameState(
-  var currentPlayer : Int,
-  var currentRound  : Int,
-  var phase : Phase
-)
-{
-  val players : MutableList<Player> = mutableListOf()
-
-  val drawPileSanctuary : MutableList<SanctuaryCard> = mutableListOf()
-
-  val drawPileRegion : MutableList<RegionCard> = mutableListOf()
-
-  val availableRegionCards : MutableList<RegionCard> = mutableListOf()
-
+    var currentPlayer: Int,
+    var currentRound: Int,
+    var phase: Phase,
+    val players: MutableList<Player> = mutableListOf(),
+    val drawPileSanctuary: MutableList<SanctuaryCard> = mutableListOf(),
+    val drawPileRegion: MutableList<RegionCard> = mutableListOf(),
+    val availableRegionCards: MutableList<RegionCard> = mutableListOf()
+) {
 
   /**
    * Clones the current game state and returns a new [GameState] object
