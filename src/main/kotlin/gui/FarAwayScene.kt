@@ -979,6 +979,7 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
 
         if (phase == Phase.SELECT_STARTING_HAND) {
             showRegionArea(currentPlayer.hand)
+
         }
     }
 
