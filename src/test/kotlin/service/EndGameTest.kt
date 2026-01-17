@@ -8,7 +8,9 @@ import kotlin.test.assertEquals
 
 import entity.*
 
-
+/**
+ * This class contains the tests for the [GameService.endGame] function
+ */
 class EndGameTest {
     private lateinit var player1: Player
     private lateinit var player2: Player
@@ -25,91 +27,74 @@ class EndGameTest {
     private lateinit var testRegionCard7: RegionCard
     private lateinit var testRegionCard8: RegionCard
 
+    /**
+     * Sets up the data we need for the tests
+     */
     @BeforeTest
     fun setup() {
         rootService = RootService()
         game = FarawayGame()
-        gameState = GameState(
-            currentPlayer = 0,
-            currentRound = 10,
-            phase = Phase.SELECT_CARDS
-        )
+        gameState = GameState(currentPlayer = 0,currentRound = 10,
+        phase = Phase.SELECT_CARDS)
 
         testRegionCard1 = RegionCard(
-            clue = false,
-            night = true,
-            questPoints = 1,
-            regionTime = 5,
+            clue = false, night = true,
+            questPoints = 1, regionTime = 5,
             symbol = listOf(Symbol.ANIMAL, Symbol.PLANT),
             questSymbol = listOf(Symbol.ANIMAL),
             quest = QuestType.SYMBOL
         )
 
         testRegionCard2 = RegionCard(
-            clue = true,
-            night = true,
-            questPoints = 2,
-            regionTime = 20,
+            clue = true, night = true,
+            questPoints = 2, regionTime = 20,
             symbol = listOf(Symbol.MINERAL),
             biome = Biome.GREEN,
             quest = QuestType.NIGHT,
             conditions = listOf(Symbol.MINERAL)
         )
         testRegionCard3 = RegionCard(
-            clue = true,
-            night = true,
-            questPoints = 2,
-            regionTime = 19,
+            clue = true, night = true,
+            questPoints = 2, regionTime = 19,
             symbol = listOf(Symbol.MINERAL),
             biome = Biome.GREEN,
             quest = QuestType.NIGHT,
             conditions = listOf(Symbol.MINERAL)
         )
         testRegionCard4 = RegionCard(
-            clue = true,
-            night = false,
-            questPoints = 0,
-            regionTime = 19,
+            clue = true, night = false,
+            questPoints = 0,regionTime = 19,
+            biome = Biome.BLUE, quest = QuestType.NONE,
             symbol = listOf(Symbol.MINERAL),
-            biome = Biome.BLUE,
-            quest = QuestType.NONE,
             conditions = listOf(Symbol.MINERAL)
         )
         testRegionCard5 = RegionCard(
-            clue = true,
-            night = false,
-            questPoints = 0,
-            regionTime = 19,
+            clue = true, night = false,
+            questPoints = 0, regionTime = 19,
             symbol = listOf(Symbol.MINERAL),
             biome = Biome.YELLOW,
             quest = QuestType.NONE,
             conditions = listOf(Symbol.MINERAL)
         )
         testRegionCard6 = RegionCard(
-            clue = true,
-            night = false,
-            questPoints = 0,
-            regionTime = 19,
+            clue = true, night = false,
+            questPoints = 0, regionTime = 19,
             symbol = listOf(Symbol.MINERAL),
             biome = Biome.RED,
             quest = QuestType.NONE,
             conditions = listOf(Symbol.MINERAL)
         )
         testRegionCard7 = RegionCard(
-            clue = true,
-            night = false,
-            questPoints = 0,
-            regionTime = 19,
+            clue = true, night = false,
+            questPoints = 0, regionTime = 19,
             symbol = listOf(Symbol.MINERAL),
             biome = Biome.RED,
             quest = QuestType.NONE,
             conditions = listOf(Symbol.MINERAL)
         )
         testRegionCard8 = RegionCard(
-            clue = true,
-            night = false,
-            questPoints = 10,
-            regionTime = 19,
+            clue = true, night = false,
+            questPoints = 10, regionTime = 19,
             symbol = listOf(Symbol.MINERAL),
             biome = Biome.RED,
             quest = QuestType.COLORSET,
@@ -129,6 +114,10 @@ class EndGameTest {
         testRefreshable.reset()
     }
 
+    /**
+     * Tests if [GameService.endGame] calls the 
+     * [Refreshable.refreshAfterEndGame]
+     */
     @Test
     fun endGameCallsRefreshable() {
         repeat(8) {
@@ -140,6 +129,10 @@ class EndGameTest {
         assertTrue(testRefreshable.refreshAfterEndGameCalled)
     }
 
+    /**
+     * Tests if [GameService.endGame] sets [RootService.currentGame]
+     * to null at the end 
+     */
     @Test
     fun endGameResetsCurrentGame() {
         repeat(8) {
@@ -150,6 +143,10 @@ class EndGameTest {
         assertEquals(null, rootService.currentGame)
     }
 
+    /**
+     * Tests if [GameService.calculatePoints] calculates
+     * the points correctly with given hand
+     */
     @Test
     fun endGameCalculatesPointsCorrectlyCorrectly() {
         val game = checkNotNull(rootService.currentGame)
@@ -167,6 +164,10 @@ class EndGameTest {
 
     }
 
+    /**
+     * Tests if [GameService.calculatePoints] calculates
+     * [QuestType.COLORSET] properly
+     */
     @Test
     fun endGameCalculatesPointsColorset() {
         val game = checkNotNull(rootService.currentGame)
@@ -191,6 +192,11 @@ class EndGameTest {
     }
 
 
+    /**
+     * Tests if both players have equals points,
+     * the winner is decided by who has the [RegionCard]
+     * with the lowest [RegionCard.regionTime]
+     */
     @Test
     fun endGameChoosesWinnerWithLowerRegionTime() {
         val game = checkNotNull(rootService.currentGame)
