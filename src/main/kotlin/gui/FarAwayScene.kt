@@ -928,18 +928,6 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
         showPlayerSanctuaryArea(currentPlayer.playedSanctuaryCards)
 
         updateButtons()
-
-        selectableCardArea.components.forEach {
-            it.opacity = 1.0
-            it.scale = 1.0
-            it.isDisabled = false
-        }
-
-        handCardsView.components.forEach {
-            it.opacity = 1.0
-            it.scale = 1.0
-            it.isDisabled = false
-        }
     }
 
     override fun refreshAfterEndPhase(phase: Phase) {
