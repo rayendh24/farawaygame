@@ -90,7 +90,7 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
         val clonedState = currentState.clone()
         game.undoStack.add(clonedState)
 
-        onAllRefreshables { refreshAfterPlayCard() }
+        onAllRefreshables { refreshAfterPlayCard(regionCard) }
         rootService.gameService.endTurn()
     }
 
