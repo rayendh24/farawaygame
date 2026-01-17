@@ -30,61 +30,61 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
         "sounds.UI/OpenPlayerInventory.mp3"
     )
 
-        val playCardSfx = listOf(
-            "sounds.UI/PlayCard.mp3"
-        )
+    val playCardSfx = listOf(
+        "sounds.UI/PlayCard.mp3"
+    )
 
 
-        private val backGround = Label(
-            posX = 0,
-            posY = 0,
-            width = 1920,
-            height = 1080
-        ).apply {
-            visual = ImageVisual("backgrounds/GameBackground.png")
-        }
+    private val backGround = Label(
+        posX = 0,
+        posY = 0,
+        width = 1920,
+        height = 1080
+    ).apply {
+        visual = ImageVisual("backgrounds/GameBackground.png")
+    }
 
-        private val titleBanner = Label(
-            posX = 1303,
-            posY = 24,
-            width = 527,
-            height = 116
-        ).apply {
-            visual = ImageVisual("backgrounds/titlebanner.png")
-        }
+    private val titleBanner = Label(
+        posX = 1303,
+        posY = 24,
+        width = 527,
+        height = 116
+    ).apply {
+        visual = ImageVisual("backgrounds/titlebanner.png")
+    }
 
-        /**
-         * playerInventoryOverlay overlay and all its components that are hidden before bottom press.
-         */
-        private val playerInventoryOverlay = Pane<StaticComponentView<*>>(
-            posX = 0,
-            posY = 165,
-            width = 1920,
-            height = 915,
-            visual = ColorVisual(Color(172, 172, 172, 220))
-        ).apply {
-            isVisible = false
-        }
+    /**
+     * playerInventoryOverlay overlay and all its components that are hidden before bottom press.
+     */
+    private val playerInventoryOverlay = Pane<StaticComponentView<*>>(
+        posX = 0,
+        posY = 165,
+        width = 1920,
+        height = 915,
+        visual = ColorVisual(Color(172, 172, 172, 220))
+    ).apply {
+        isVisible = false
+    }
 
-        private val playerStory = Label(
-            posX = 69,
-            posY = 52,
-            width = 339,
-            height = 60,
-            text = "PLAYER STORY"
-        ).apply {
-            visual = ColorVisual(235, 92, 32)
-        }
+    private val playerStory = Label(
+        posX = 69,
+        posY = 52,
+        width = 339,
+        height = 60,
+        text = "PLAYER STORY"
+    ).apply {
+        visual = ColorVisual(235, 92, 32)
+    }
 
-        private val playerSanctuaries = Label(
-            posX = 69,
-            posY = 334,
-            width = 339,
-            height = 60,
-            text = "PLAYER SANCTUARIES"
-        ).apply {
-            visual = ColorVisual(235, 92, 32)
-        }
+    private val playerSanctuaries = Label(
+        posX = 69,
+        posY = 334,
+        width = 339,
+        height = 60,
+        text = "PLAYER SANCTUARIES"
+    ).apply {
+        visual = ColorVisual(235, 92, 32)
+    }
 
     private val handCardsText = Label(
         posX = 69,
@@ -96,6 +96,7 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
         visual = ColorVisual(235, 92, 32)
     }
 
+
     init {
         playerInventoryOverlay.add(handCardsText)
         playerInventoryOverlay.add(playerStory)
@@ -103,90 +104,90 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
     }
 
 
-        /**
-         * sanctuaryStackOverlay overlay and all its components that are hidden before bottom press.
-         * @property sanctuaryStackEscape is used to leave the Overlay
-         */
-        private val sanctuaryStackOverlay = Pane<StaticComponentView<*>>(
-            posX = 0,
-            posY = 165,
-            width = 1920,
-            height = 915,
-            visual = ColorVisual(Color(172, 172, 172, 220))
-        ).apply {
-            isVisible = false
-        }
+    /**
+     * sanctuaryStackOverlay overlay and all its components that are hidden before bottom press.
+     * @property sanctuaryStackEscape is used to leave the Overlay
+     */
+    private val sanctuaryStackOverlay = Pane<StaticComponentView<*>>(
+        posX = 0,
+        posY = 165,
+        width = 1920,
+        height = 915,
+        visual = ColorVisual(Color(172, 172, 172, 220))
+    ).apply {
+        isVisible = false
+    }
 
-        private val sanctuaryStackEscape = Button(
-            posX = 69,
-            posY = 212,
-            width = 339,
-            height = 60,
-            text = "SANCTUARIES",
-            font = Font(size = 16, color = Color(58, 33, 62))
-        ).apply {
-            visual = ColorVisual(235, 92, 32)
-        }
+    private val sanctuaryStackEscape = Button(
+        posX = 69,
+        posY = 212,
+        width = 339,
+        height = 60,
+        text = "SANCTUARIES",
+        font = Font(size = 16, color = Color(58, 33, 62))
+    ).apply {
+        visual = ColorVisual(235, 92, 32)
+    }
 
-        /**
-         * The GridPane containing all sanctuary Cards.
-         */
-        private var sanctuaryGrid = GridPane<CardView>(
-            posX = 70,
-            posY = 274,
-            rows = 0,
-            columns = 0,
-            spacing = 20,
-            layoutFromCenter = true
-        )
+    /**
+     * The GridPane containing all sanctuary Cards.
+     */
+    private var sanctuaryGrid = GridPane<CardView>(
+        posX = 70,
+        posY = 274,
+        rows = 0,
+        columns = 0,
+        spacing = 20,
+        layoutFromCenter = true
+    )
 
-        init {
-            sanctuaryStackOverlay.add(sanctuaryStackEscape)
-            sanctuaryStackOverlay.add(sanctuaryGrid)
-        }
+    init {
+        sanctuaryStackOverlay.add(sanctuaryStackEscape)
+        sanctuaryStackOverlay.add(sanctuaryGrid)
+    }
 
 
-        /**
-         * drawStackOverlay overlay and all its components that are hidden before bottom press.
-         * @property drawStackEscape is used to leave the Overlay
-         */
-        private val drawStackOverlay = Pane<StaticComponentView<*>>(
-            posX = 0,
-            posY = 165,
-            width = 1920,
-            height = 915,
-            visual = ColorVisual(Color(172, 172, 172, 220))
-        ).apply {
-            isVisible = false
-        }
+    /**
+     * drawStackOverlay overlay and all its components that are hidden before bottom press.
+     * @property drawStackEscape is used to leave the Overlay
+     */
+    private val drawStackOverlay = Pane<StaticComponentView<*>>(
+        posX = 0,
+        posY = 165,
+        width = 1920,
+        height = 915,
+        visual = ColorVisual(Color(172, 172, 172, 220))
+    ).apply {
+        isVisible = false
+    }
 
-        private val drawStackEscape = Button(
-            posX = 69,
-            posY = 212,
-            width = 339,
-            height = 60,
-            text = "DRAWSTACK",
-            font = Font(size = 16, color = Color(58, 33, 62))
-        ).apply {
-            visual = ColorVisual(235, 92, 32)
-        }
+    private val drawStackEscape = Button(
+        posX = 69,
+        posY = 212,
+        width = 339,
+        height = 60,
+        text = "DRAWSTACK",
+        font = Font(size = 16, color = Color(58, 33, 62))
+    ).apply {
+        visual = ColorVisual(235, 92, 32)
+    }
 
-        /**
-         * The GridPane containing all region Cards.
-         */
-        private var regionGrid = GridPane<CardView>(
-            posX = 70,
-            posY = 274,
-            rows = 0,
-            columns = 0,
-            spacing = 20,
-            layoutFromCenter = true
-        )
+    /**
+     * The GridPane containing all region Cards.
+     */
+    private var regionGrid = GridPane<CardView>(
+        posX = 70,
+        posY = 274,
+        rows = 0,
+        columns = 0,
+        spacing = 20,
+        layoutFromCenter = true
+    )
 
-        init {
-            drawStackOverlay.add(drawStackEscape)
-            sanctuaryStackOverlay.add(regionGrid)
-        }
+    init {
+        drawStackOverlay.add(drawStackEscape)
+        sanctuaryStackOverlay.add(regionGrid)
+    }
 
 
     private val playerSanctuaryArea = Label(
@@ -271,154 +272,141 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
         text = "PLAYER HANDCARDS",
         font = Font(size = 16, color = Color(58, 33, 100))
     )
-    private val handCardsView = LinearLayout<FarawayCardView>(
-        posX = 576,
-        posY = 826,
-        width = 706,
-        height = 206,
-        spacing = 71,
-        orientation = Orientation.HORIZONTAL,
-        visual = ColorVisual(
-            color = Color(0x9B9B9B)
-        ).apply {
-            transparency = 0.5
-        },
 
+
+    private val drawPilesArea = Label(
+        posX = 1462,
+        posY = 345,
+        width = 407,
+        height = 278,
+    ).apply {
+        opacity = 0.35
+        visual = ColorVisual(r = 172, g = 172, b = 172)
+    }
+    private val drawPilesAreaText = Label(
+        posX = 1477,
+        posY = 357,
+        text = "DRAW PILES",
+        font = Font(size = 16, color = Color(58, 33, 100))
+    )
+
+
+    private val actionButton = Button(
+        posX = 1627,
+        posY = 1002,
+        width = 186,
+        height = 65,
+        text = "",
+        font = Font(
+            size = 16,
+            color = Color(0x3A213E),
+            family = "Inter",
+            fontWeight = Font.FontWeight.EXTRA_BOLD
         )
+    ).apply {
 
-        private val drawPilesArea = Label(
-            posX = 1462,
-            posY = 345,
-            width = 407,
-            height = 278,
-        ).apply {
-            opacity = 0.35
-            visual = ColorVisual(r = 172, g = 172, b = 172)
+        visual = ImageVisual("buttons/blankButton02.png")
+        isDisabled = true
+
+        onMouseClicked = {
+            handleActionButton()
         }
-        private val drawPilesAreaText = Label(
-            posX = 1477,
-            posY = 357,
-            text = "DRAW PILES",
-            font = Font(size = 16, color = Color(58, 33, 100))
-        )
+    }
 
 
-        private val actionButton = Button(
-            posX = 1627,
-            posY = 1002,
-            width = 186,
-            height = 65,
-            text = "",
-            font = Font(
-                size = 16,
-                color = Color(0x3A213E),
-                family = "Inter",
-                fontWeight = Font.FontWeight.EXTRA_BOLD
-            )
-        ).apply {
+    private val saveGameButton = Button(
+        posX = 37,
+        posY = 780,
+        width = 240,
+        height = 62,
+        text = "SAVE GAME",
+        font = Font(size = 16, color = Color(58, 33, 62))
+    ).apply {
+        visual = ColorVisual(235, 92, 32)
+    }
 
-            visual = ImageVisual("buttons/blankButton02.png")
-            isDisabled = true
+    private val undoButton = Button(
+        posX = 37,
+        posY = 857,
+        width = 240,
+        height = 62,
+        text = "UNDO",
+        font = Font(size = 16, color = Color(58, 33, 62))
+    ).apply {
+        visual = ColorVisual(235, 92, 32)
+    }
 
-            onMouseClicked = {
-                handleActionButton()
-            }
-        }
+    private val redoButton = Button(
+        posX = 37,
+        posY = 935,
+        width = 240,
+        height = 62,
+        text = "REDO",
+        font = Font(size = 16, color = Color(58, 33, 62))
+    ).apply {
+        visual = ColorVisual(235, 92, 32)
+    }
 
+    private val titleFarAway = Label(
+        posX = 1303,
+        posY = 24,
+        width = 527,
+        height = 116
+    )
 
-        private val saveGameButton = Button(
-            posX = 37,
-            posY = 780,
-            width = 240,
-            height = 62,
-            text = "SAVE GAME",
-            font = Font(size = 16, color = Color(58, 33, 62))
-        ).apply {
-            visual = ColorVisual(235, 92, 32)
-        }
+    private val playerButton01 = Button(
+        posX = 37,
+        posY = 32,
+        width = 123,
+        height = 102
+    ).apply {
+        visual = ImageVisual("avatar/avatar01_fill.png")
+    }
 
-        private val undoButton = Button(
-            posX = 37,
-            posY = 857,
-            width = 240,
-            height = 62,
-            text = "UNDO",
-            font = Font(size = 16, color = Color(58, 33, 62))
-        ).apply {
-            visual = ColorVisual(235, 92, 32)
-        }
+    private val playerButton02 = Button(
+        posX = 198,
+        posY = 32,
+        width = 123,
+        height = 102
+    ).apply {
+        visual = ImageVisual("avatar/avatar02_fill.png")
+    }
 
-        private val redoButton = Button(
-            posX = 37,
-            posY = 935,
-            width = 240,
-            height = 62,
-            text = "REDO",
-            font = Font(size = 16, color = Color(58, 33, 62))
-        ).apply {
-            visual = ColorVisual(235, 92, 32)
-        }
+    private val playerButton03 = Button(
+        posX = 366,
+        posY = 32,
+        width = 123,
+        height = 102
+    ).apply {
+        visual = ImageVisual("avatar/avatar03_fill.png")
+    }
 
-        private val titleFarAway = Label(
-            posX = 1303,
-            posY = 24,
-            width = 527,
-            height = 116
-        )
+    private val playerButton04 = Button(
+        posX = 534,
+        posY = 32,
+        width = 123,
+        height = 102
+    ).apply {
+        visual = ImageVisual("avatar/avatar04_fill.png")
+    }
 
-        private val playerButton01 = Button(
-            posX = 37,
-            posY = 32,
-            width = 123,
-            height = 102
-        ).apply {
-            visual = ImageVisual("avatar/avatar01_fill.png")
-        }
+    private val playerButton05 = Button(
+        posX = 702,
+        posY = 32,
+        width = 123,
+        height = 102
+    ).apply {
+        visual = ImageVisual("avatar/avatar05_fill.png")
+    }
 
-        private val playerButton02 = Button(
-            posX = 198,
-            posY = 32,
-            width = 123,
-            height = 102
-        ).apply {
-            visual = ImageVisual("avatar/avatar02_fill.png")
-        }
-
-        private val playerButton03 = Button(
-            posX = 366,
-            posY = 32,
-            width = 123,
-            height = 102
-        ).apply {
-            visual = ImageVisual("avatar/avatar03_fill.png")
-        }
-
-        private val playerButton04 = Button(
-            posX = 534,
-            posY = 32,
-            width = 123,
-            height = 102
-        ).apply {
-            visual = ImageVisual("avatar/avatar04_fill.png")
-        }
-
-        private val playerButton05 = Button(
-            posX = 702,
-            posY = 32,
-            width = 123,
-            height = 102
-        ).apply {
-            visual = ImageVisual("avatar/avatar05_fill.png")
-        }
-
-        private val playerButton06 = Button(
-            posX = 870,
-            posY = 32,
-            width = 123,
-            height = 102
-        ).apply {
-            visual = ImageVisual("avatar/avatar05_fill.png") //Update Resources with 6th Avatar
-        }
+    private val playerButton06 = Button(
+        posX = 870,
+        posY = 32,
+        width = 123,
+        height = 102
+    ).apply {
+        visual = ImageVisual("avatar/avatar05_fill.png") //Update Resources with 6th Avatar
+    }
 
     private val sanctuaryStack = LabeledStackView(
         posX = 1496,
@@ -440,110 +428,127 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
     private fun highlightSelectedPlayer(activeButton: Button) {
         playerButtons.forEach { it.opacity = 0.3 }
 
-            activeButton.opacity = 1.0
+        activeButton.opacity = 1.0
 
-        }
+    }
 
-        private fun resetHighlight() {
-            playerButtons.forEach { it.opacity = 1.0 }
-        }
+    private fun resetHighlight() {
+        playerButtons.forEach { it.opacity = 1.0 }
+    }
 
-        private val playerButtons = listOf(
+    private val playerButtons = listOf(
+        playerButton01,
+        playerButton02,
+        playerButton03,
+        playerButton04,
+        playerButton05,
+        playerButton06
+    )
+
+    private val handCardsView = Pane<CardView>(
+        posX = 576,
+        posY = 826,
+        width = 760,
+        height = 208,
+        visual = ColorVisual(
+            color = Color(0x9B9B9B)
+        ).apply {
+            transparency = 0.5
+        },
+    )
+
+
+    init {
+        opacity = 0.7
+
+        addComponents(
+            backGround,
+            titleBanner,
+            playerSanctuaryArea,
+            playerSanctuaryAreaText,
+            selectableCardAreaBackground,
+            selectableCardArea,
+            selectableAreaText,
+            playerStoryArea,
+            playerStoryAreaText,
+            handCardsArea,
+            handCardsAreaText,
+            drawPilesArea,
+            drawPilesAreaText,
+            actionButton,
+            saveGameButton,
+            undoButton,
+            redoButton,
+            titleFarAway,
             playerButton01,
             playerButton02,
             playerButton03,
             playerButton04,
             playerButton05,
-            playerButton06
+            playerButton06,
+            handCardsView,
+
+            sanctuaryStack,
+            regionStack,
+
+            playerInventoryOverlay,
+            drawStackOverlay,
+            sanctuaryStackOverlay,
+
+
+
+
         )
 
 
+        loadFont("font/Rag-Regular.otf")
 
-        init {
-            opacity = 0.7
-
-            addComponents(
-                backGround,
-                titleBanner,
-                playerSanctuaryArea,
-                playerSanctuaryAreaText,
-                selectableCardAreaBackground,
-                selectableCardArea,
-                selectableAreaText,
-                playerStoryArea,
-                playerStoryAreaText,
-                handCardsArea,
-                handCardsAreaText,
-                drawPilesArea,
-                drawPilesAreaText,
-                actionButton,
-                saveGameButton,
-                undoButton,
-                redoButton,
-                titleFarAway,
-                playerButton01,
-                playerButton02,
-                playerButton03,
-                playerButton04,
-                playerButton05,
-                playerButton06,
-
-                playerInventoryOverlay,
-                drawStackOverlay,
-                sanctuaryStackOverlay
-
-
-
-            )
-
-
-            loadFont("font/Rag-Regular.otf")
-
-            /**
-             * Used for Opening and Closing playerInventory
-             */
-            playerButtons.forEach { button ->
-                button.onMouseClicked = {
-                    playerInventoryOverlay.isVisible = true
-                    highlightSelectedPlayer(button)
-                }
-            }
-
-            playerInventoryOverlay.onMouseClicked = {
-                playerInventoryOverlay.isVisible = false
-                resetHighlight()
+        /**
+         * Used for Opening and Closing playerInventory
+         */
+        playerButtons.forEach { button ->
+            button.onMouseClicked = {
+                playerInventoryOverlay.isVisible = true
+                highlightSelectedPlayer(button)
             }
         }
 
+        playerInventoryOverlay.onMouseClicked = {
+            playerInventoryOverlay.isVisible = false
+            resetHighlight()
+        }
+    }
 
-        class FarawayCardView(
-            val card: Card,
-            front: Visual
-        ) : CardView(front = front)
+
+    class FarawayCardView(
+        val card: Card,
+        front: Visual
+    ) : CardView(front = front)
 
 
-        private fun <T : Card> fillAreaWithCards(
-            areaPane: Pane<CardView>,
-            cards : List<T>,
-            cardWidth: Number,
-            cardHeight: Number,
-            gapX: Number,
-            gapY: Number,
-            startX: Number,
-            startY: Number,
-            maxPerRow: Int,
-            onCardClicked: (T, FarawayCardView) -> Unit){
+    private fun <T : Card> fillAreaWithCards(
+        areaPane: Pane<CardView>,
+        cards: List<T>,
+        cardWidth: Number,
+        cardHeight: Number,
+        gapX: Number,
+        gapY: Number,
+        startX: Number,
+        startY: Number,
+        maxPerRow: Int,
+        onCardClicked: (T, FarawayCardView) -> Unit
+    ) {
 
-            areaPane.clear()
+        areaPane.clear()
 
-            cards.forEachIndexed { index, card ->
+        cards.forEachIndexed { index, card ->
 
-                val col = index % maxPerRow
-                val row = index / maxPerRow
+            val col = index % maxPerRow
+            val row = index / maxPerRow
 
-                val posX = startX.toDouble() + col * (cardWidth.toDouble() + gapX.toDouble())
+            val posX = startX.toDouble() + col * (cardWidth.toDouble() + gapX.toDouble())
 
-                val posY = startY.toDouble() + row * (cardHeight.toDouble() + gapY.toDouble())
+            val posY = startY.toDouble() + row * (cardHeight.toDouble() + gapY.toDouble())
 
 
             val frontVisual = imageLoader.frontImage(card)
@@ -558,28 +563,28 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
                 this.posX = posX
                 this.posY = posY
 
-                    onMouseClicked = {
-                        onCardClicked(card, this)
-                    }
+                onMouseClicked = {
+                    onCardClicked(card, this)
                 }
-                areaPane.add(cardView)
             }
+            areaPane.add(cardView)
         }
+    }
 
     private fun showRegionArea(cards: List<RegionCard>) {
         selectableAreaText.text = "SELECT REGION CARD"
 
-            fillAreaWithCards(
-                areaPane = selectableCardArea,
-                cards = cards,
-                cardWidth = 165,
-                cardHeight = 166,
-                gapX = 54,
-                gapY = 17,
-                startX = 37,
-                startY = 41,
-                maxPerRow = 4
-            ){ clickedCard, _ ->
+        fillAreaWithCards(
+            areaPane = selectableCardArea,
+            cards = cards,
+            cardWidth = 165,
+            cardHeight = 166,
+            gapX = 54,
+            gapY = 17,
+            startX = 37,
+            startY = 41,
+            maxPerRow = 4
+        ) { clickedCard, _ ->
 
             handleSelectedCards(clickedCard)
         }
@@ -683,6 +688,28 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
         }
     }
 
+    private fun updateHandcards() {
+        val game = checkNotNull(rootService.currentGame)
+        val state = checkNotNull(game.currentState)
+        val phase = checkNotNull(state.phase)
+
+        val currentPlayer = state.players[state.currentPlayer]
+
+        fillAreaWithCards(
+            handCardsView,
+            currentPlayer.hand,
+            cardWidth = 165,
+            cardHeight = 166,
+            gapX = 54,
+            gapY = 17,
+            startX = 37,
+            startY = 41,
+            maxPerRow = 4
+        ) { clickedCard, _ ->
+            handleSelectedCards(clickedCard)
+        }
+    }
+
     private fun initializeSanctuaryStackView(
         cardList: MutableList<SanctuaryCard>,
         stackView: LabeledStackView,
@@ -728,30 +755,6 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
         }
     }
 
-    private fun updateHandcards(onCardClicked: (RegionCard, FarawayCardView) -> Unit) {
-        val game = checkNotNull(rootService.currentGame)
-        val state = checkNotNull(game.currentState)
-        val currentPlayer = state.players[state.currentPlayer]
-
-        handCardsView.clear()
-
-        currentPlayer.hand.forEach { card ->
-            val cardView = FarawayCardView(
-                card = card,
-                front = imageLoader.frontImage(card)
-            ).apply {
-                width = 206.0
-                height = 206.0
-
-                onMouseClicked = {
-                    onCardClicked(card, this)
-                }
-            }
-
-            handCardsView.add(cardView)
-        }
-    }
-
 
     override fun refreshAfterStartGame() {
         val game = checkNotNull(rootService.currentGame)
@@ -769,11 +772,9 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
         if (app.advancedMode) {
             // falls advanced mode vorher 5 region Karten anzeigen in der Mitte pro Spieler
             showRegionArea(currentPlayer.hand)
-        }else{
+        } else {
             showRegionArea(state.availableRegionCards)
-            updateHandcards(){ clickedCard, _ ->
-                handleSelectedCards(clickedCard)
-            }
+            updateHandcards()
         }
     }
 
@@ -788,13 +789,15 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
         val state = checkNotNull(game.currentState)
         val phase = checkNotNull(state.phase)
         val currentPlayer = state.players[state.currentPlayer]
+
         // Fall 1: Wechsel SELECT_STARTING_HAND -> PLAY_HAND_CARD
-        // todo Handkarten des aktuellen Spielers anzeigen
-        updateHandcards(){ clickedCard, _ ->
-            handleSelectedCards(clickedCard)
+        if (phase == Phase.PLAY_HAND_CARD) {
+            // todo Handkarten des aktuellen Spielers anzeigen
+            updateHandcards()
+            // todo Kartenfeld in der Mitte clearen + selectable region cards
+            showRegionArea(state.availableRegionCards)
         }
-        // todo Kartenfeld in der Mitte clearen + selectable region cards
-        showRegionArea(state.availableRegionCards)
+
 
         // Fall 2: Wechsel PLAY_HAND_CARD -> SELECT_CARDS
         // todo karten des neuen aktuellen spielers anzeigen
@@ -831,12 +834,12 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
                 isDisabled = true
             }
 
-            val selectedInArea = selectedCards.find {it.id == regionCard.id }
+            val selectedInArea = selectedCards.find { it.id == regionCard.id }
 
-            if(selectedInArea != null){
+            if (selectedInArea != null) {
                 selectedCards.remove(selectedInArea)
 
-                if(selectedCards.isEmpty()){
+                if (selectedCards.isEmpty()) {
                     actionButton.isDisabled = true
                 }
             }
@@ -844,13 +847,14 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
 
         if (phase == Phase.SELECT_STARTING_HAND) {
             fillAreaWithCards(
+                selectableCardArea,
                 currentPlayer.hand,
                 cardWidth = 165,
                 cardHeight = 166,
-                gap = 54,
+                gapX = 54,
+                gapY = 17,
                 startX = 37,
                 startY = 41,
-                row2 = 224,
                 maxPerRow = 4
             ) { clickedCard, _ ->
                 handleSelectedCards(clickedCard)
