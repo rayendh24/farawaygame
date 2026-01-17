@@ -18,6 +18,7 @@ import tools.aqua.bgw.core.BoardGameApplication.Companion.loadFont
 import tools.aqua.bgw.style.BorderRadius
 import tools.aqua.bgw.visual.ImageVisual
 import tools.aqua.bgw.visual.Visual
+import java.sql.Ref
 
 
 class FarAwayScene(private val app: FarawayApplication, private val rootService: RootService) :
@@ -257,6 +258,19 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
         font = Font(size = 16, color = Color(58, 33, 100))
     )
 
+    private val storyView = Pane<CardView>(
+        posX = 544,
+        posY = 641,
+        width = 830,
+        height = 140,
+        visual = ColorVisual(
+            color = Color(0x9B9B9B)
+        ).apply {
+            transparency = 0.5
+        },
+    )
+
+
     private val handCardsArea = Label(
         posX = 544,
         posY = 795,
@@ -487,6 +501,7 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
             playerButton05,
             playerButton06,
             handCardsView,
+            storyView,
 
             sanctuaryStack,
             regionStack,
@@ -598,7 +613,6 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
             when (phase) {
 
                 Phase.SELECT_CARDS -> {
-
                     val selectedCard = selectedCards.first()
 
                     if (selectedCard is RegionCard) {
@@ -714,8 +728,13 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
     }
 
 
-    private fun updateButtons(phase: Phase) {
+    private fun updateButtons() {
+        val game = checkNotNull(rootService.currentGame)
+        val state = checkNotNull(game.currentState)
+        val phase = checkNotNull(state.phase)
+
         // todo unterscheide online / offline game
+
         actionButton.text = when (phase) {
             Phase.PLAY_HAND_CARD -> "PLAY CARD"
             Phase.SELECT_STARTING_HAND -> "TAKE CARDS"
@@ -740,6 +759,28 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
             startX = 37,
             startY = 41,
             maxPerRow = 4
+        ) { clickedCard, clickedView ->
+            handleSelectedCards(clickedCard, clickedView)
+        }
+    }
+
+    private fun updateStory() {
+        val game = checkNotNull(rootService.currentGame)
+        val state = checkNotNull(game.currentState)
+        val phase = checkNotNull(state.phase)
+
+        val currentPlayer = state.players[state.currentPlayer]
+
+        fillAreaWithCards(
+            storyView,
+            currentPlayer.playedRegionCards,
+            cardWidth = 105,
+            cardHeight = 105,
+            gapX = 54,
+            gapY = 17,
+            startX = 31,
+            startY = 31,
+            maxPerRow = 8
         ) { clickedCard, clickedView ->
             handleSelectedCards(clickedCard, clickedView)
         }
@@ -803,7 +844,6 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
         initializeSanctuaryStackView(state.drawPileSanctuary, sanctuaryStack, sanctuaryWidth, sanctuaryHeight)
         initializeRegionStackView(state.drawPileRegion, regionStack, regionSize)
 
-
         if (app.advancedMode) {
             // falls advanced mode vorher 5 region Karten anzeigen in der Mitte pro Spieler
             showRegionArea(currentPlayer.hand)
@@ -811,6 +851,7 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
             showRegionArea(state.availableRegionCards)
             updateHandcards()
         }
+        updateButtons()
     }
 
     override fun refreshAfterEndTurn() {
@@ -841,7 +882,7 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
         // Fall 3: Wechsel SELECT_HANDCARDS -> PLAY_HAND_CARDS
         // todo karten des aktuellen spielers anzeigen
 
-        updateButtons(phase)
+        updateButtons()
     }
 
     override fun refreshAfterEndGame(winner: Player?) {
@@ -849,7 +890,9 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
         // todo result scene anzeigen
     }
 
-    override fun refreshAfterPlayCard() {
+    override fun refreshAfterPlayCard(card: RegionCard) {
+        updateStory()
+        updateHandcards()
         // todo die gespielte Karte (die letzte karte in der story list) trotzdem in der Hand anzeigen (wenn in der handcard nur 2 sind immer letzte story karte mit anzeigen - in der Funktion die karten von spielern anzeigt)
         // todo karten des nächsten spielers anzeigen (story cards nicht aktualisieren)
     }

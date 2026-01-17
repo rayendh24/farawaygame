@@ -41,7 +41,7 @@ interface Refreshable {
     /**
      * Refreshes the GUI and its components relating to playing the card that the player chose and shows the change in the GUI.
      */
-    fun refreshAfterPlayCard() {}
+    fun refreshAfterPlayCard(card: RegionCard) {}
 
     /**
      * Updates the view after a player has taken a card from the field.
