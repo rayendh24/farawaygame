@@ -41,15 +41,22 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
         val game = checkNotNull(rootService.currentGame) { "Game is not initialized yet!" }
         val currentState = checkNotNull(game.currentState) { "There is no game running!" }
         val player = currentState.players[currentState.currentPlayer % currentState.players.size]
+
         require(currentState.phase == Phase.SELECT_STARTING_HAND)
         require(handCards.size == 3) { "Amount of selected hand cards must be 3." }
         require(player.hand.containsAll(handCards)) { "Selected card(s) are not in player's hand." }
+
         val unselectedCards = player.hand.filter { it !in handCards }
+
         player.hand.removeAll(unselectedCards)
         currentState.drawPileRegion.addAll(unselectedCards)
+
         val clonedState = currentState.clone()
+
         game.undoStack.add(clonedState)
+
         rootService.gameService.endTurn()
+        onAllRefreshables { refreshAfterSelectRegionCard(handCards.first()) }
     }
 
     /**

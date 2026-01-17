@@ -730,10 +730,12 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
         }
     }
 
-    private fun updateHandcards() {
+    private fun updateHandcards(onCardClicked: (RegionCard, FarawayCardView) -> Unit) {
         val game = checkNotNull(rootService.currentGame)
         val state = checkNotNull(game.currentState)
         val currentPlayer = state.players[state.currentPlayer]
+
+        handCardsView.clear()
 
         currentPlayer.hand.forEach { card ->
             val cardView = FarawayCardView(
@@ -742,6 +744,10 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
             ).apply {
                 width = 206.0
                 height = 206.0
+
+                onMouseClicked = {
+                    onCardClicked(card, this)
+                }
             }
 
             handCardsView.add(cardView)
@@ -764,26 +770,13 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
 
         if (app.advancedMode) {
             // falls advanced mode vorher 5 region Karten anzeigen in der Mitte pro Spieler
-            fillAreaWithCards(
-                currentPlayer.hand,
-                cardWidth = 165,
-                cardHeight = 166,
-                gap = 54,
-                startX = 37,
-                startY = 41,
-                row2 = 224,
-                maxPerRow = 4
-            ) { clickedCard, _ ->
-
+            showRegionArea(currentPlayer.hand)
+        }else{
+            showRegionArea(state.availableRegionCards)
+            updateHandcards(){ clickedCard, _ ->
                 handleSelectedCards(clickedCard)
             }
-        }else{
-            updateHandcards()
-            // region Karten des aktuellen spielers anzeigen
         }
-
-
-
     }
 
     override fun refreshAfterEndTurn() {
@@ -793,9 +786,17 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
     }
 
     override fun refreshAfterEndPhase(phase: Phase) {
+        val game = checkNotNull(rootService.currentGame)
+        val state = checkNotNull(game.currentState)
+        val phase = checkNotNull(state.phase)
+        val currentPlayer = state.players[state.currentPlayer]
         // Fall 1: Wechsel SELECT_STARTING_HAND -> PLAY_HAND_CARD
         // todo Handkarten des aktuellen Spielers anzeigen
+        updateHandcards(){ clickedCard, _ ->
+            handleSelectedCards(clickedCard)
+        }
         // todo Kartenfeld in der Mitte clearen + selectable region cards
+        showRegionArea(state.availableRegionCards)
 
         // Fall 2: Wechsel PLAY_HAND_CARD -> SELECT_CARDS
         // todo karten des neuen aktuellen spielers anzeigen
@@ -817,24 +818,44 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
 
     override fun refreshAfterSelectRegionCard(regionCard: RegionCard) {
         val game = checkNotNull(rootService.currentGame)
+        val state = checkNotNull(game.currentState)
+        val phase = checkNotNull(state.phase)
+        val currentPlayer = state.players[state.currentPlayer]
 
-        val cardView = selectableCardArea.components
-            .filterIsInstance<FarawayCardView>()
-            .find { it.card.id == regionCard.id }
+        if (phase == Phase.SELECT_CARDS) {
+            val cardView = selectableCardArea.components
+                .filterIsInstance<FarawayCardView>()
+                .find { it.card.id == regionCard.id }
 
-        cardView?.apply {
-            opacity = 0.3
-            scale = 1.0
-            isDisabled = true
+            cardView?.apply {
+                opacity = 0.3
+                scale = 1.0
+                isDisabled = true
+            }
+
+            val selectedInArea = selectedCards.find { it.id == regionCard.id }
+
+            if (selectedInArea != null) {
+                selectedCards.remove(selectedInArea)
+
+                if (selectedCards.isEmpty()) {
+                    actionButton.isDisabled = true
+                }
+            }
         }
 
-        val selectedInArea = selectedCards.find { it.id == regionCard.id }
-
-        if (selectedInArea != null) {
-            selectedCards.remove(selectedInArea)
-
-            if (selectedCards.isEmpty()) {
-                actionButton.isDisabled = true
+        if (phase == Phase.SELECT_STARTING_HAND) {
+            fillAreaWithCards(
+                currentPlayer.hand,
+                cardWidth = 165,
+                cardHeight = 166,
+                gap = 54,
+                startX = 37,
+                startY = 41,
+                row2 = 224,
+                maxPerRow = 4
+            ) { clickedCard, _ ->
+                handleSelectedCards(clickedCard)
             }
         }
     }
