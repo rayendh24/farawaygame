@@ -457,6 +457,14 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
         },
     )
 
+    private val storyCardsView = Pane<CardView>(
+        posX = 576,
+        posY = 670,
+        width = 760,
+        height = 120,
+        visual = ColorVisual(Color.TRANSPARENT)
+    )
+
 
     init {
         opacity = 0.7
@@ -487,6 +495,7 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
             playerButton05,
             playerButton06,
             handCardsView,
+            storyCardsView,
 
             sanctuaryStack,
             regionStack,
@@ -790,6 +799,30 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
         }
     }
 
+    private fun updateStory() {
+        val game = checkNotNull(rootService.currentGame)
+        val state = checkNotNull(game.currentState)
+
+        storyCardsView.clear()
+
+        state.players.forEachIndexed { playerIndex, player ->
+            player.playedRegionCards.forEachIndexed { cardIndex, card ->
+
+                val frontVisual = imageLoader.frontImage(card)
+
+                val cardView = FarawayCardView(card, frontVisual).apply {
+                    width = 90.0
+                    height = 138.0
+                    posX = 20.0 + cardIndex * 100
+                    posY = playerIndex * 150.0
+                    isDisabled = true
+                }
+
+                storyCardsView.add(cardView)
+            }
+        }
+    }
+
 
     override fun refreshAfterStartGame() {
         val game = checkNotNull(rootService.currentGame)
@@ -819,30 +852,53 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
         // todo den spieler kopf oben des neuen currentPlayers highlighten
     }
 
+
     override fun refreshAfterEndPhase(phase: Phase) {
         val game = checkNotNull(rootService.currentGame)
         val state = checkNotNull(game.currentState)
-        val phase = checkNotNull(state.phase)
-        val currentPlayer = state.players[state.currentPlayer]
 
-        // Fall 1: Wechsel SELECT_STARTING_HAND -> PLAY_HAND_CARD
-        if (phase == Phase.PLAY_HAND_CARD) {
-            // todo Handkarten des aktuellen Spielers anzeigen
-            updateHandcards()
-            // todo Kartenfeld in der Mitte clearen + selectable region cards
-            showRegionArea(state.availableRegionCards)
+        when (phase) {
+
+            // Happens during SELECT_STARTING_HAND -> PLAY_HAND_CARD phase change
+            Phase.PLAY_HAND_CARD -> {
+                val currentPlayer = state.players[state.currentPlayer]
+
+                // Make sure middle is cleared
+                selectableCardArea.clear()
+                selectedCards.clear()
+
+                // Update current players hand
+                updateHandcards()
+
+                updateButtons(Phase.PLAY_HAND_CARD)
+                actionButton.isDisabled = true
+            }
+
+
+            // Happens during PLAY_HAND_CARD -> SELECT_CARDS phase change
+            Phase.SELECT_CARDS -> {
+
+                // Make sure no selections exist
+                selectedCards.clear()
+
+                updateStory()
+
+                // Display all RegionCards in the middle
+                showRegionArea(state.availableRegionCards)
+
+                updateButtons(Phase.SELECT_CARDS)
+                actionButton.isDisabled = true
+            }
+
+            else -> {
+                // no UI change needed currently
+            }
         }
-
-
-        // Fall 2: Wechsel PLAY_HAND_CARD -> SELECT_CARDS
-        // todo karten des neuen aktuellen spielers anzeigen
-        // todo zuvor gespielte Handkarten aller spieler in die story legen
-
-        // Fall 3: Wechsel SELECT_HANDCARDS -> PLAY_HAND_CARDS
-        // todo karten des aktuellen spielers anzeigen
-
-        updateButtons(phase)
     }
+
+
+
+
 
     override fun refreshAfterEndGame(winner: Player?) {
         // todo punkte berechnen
