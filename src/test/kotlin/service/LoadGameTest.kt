@@ -54,18 +54,16 @@ class LoadGameTest  {
   @Test
   fun testLoadGameSuccessfully() {
     val player1 = Player(score = 10, name = "Alice", type = PlayerType.LOCAL)
-    player1.apply {
-      hand.add(
-        RegionCard(
-          regionTime = 45,
-          night = false,
-          questPoints = 10,
-          clue = false,
-          biome = Biome.RED,
-          conditions = listOf(Symbol.ANIMAL,Symbol.MINERAL)
-        )
+    player1.hand.add(
+      RegionCard(
+        regionTime = 45,
+        night = false,
+        questPoints = 10,
+        clue = false,
+        biome = Biome.RED,
+        conditions = listOf(Symbol.ANIMAL,Symbol.MINERAL)
       )
-    }
+    )
     val player2 = Player(score = 15, name = "Bob", type = PlayerType.LOCAL)
     val gameState = GameState(currentPlayer = 1, currentRound = 3, phase = Phase.SELECT_CARDS)
     gameState.players.addAll(listOf(player1, player2))

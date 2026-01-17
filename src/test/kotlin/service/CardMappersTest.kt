@@ -239,6 +239,9 @@ class CardMappersTest {
   companion object {
     private lateinit var cards : List<CardDTO> 
 
+    /**
+     * This function loads the cards from a JSON file before our tests
+     */ 
     @JvmStatic
     @BeforeAll
     fun loadCards() {
