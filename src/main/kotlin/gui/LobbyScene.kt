@@ -43,32 +43,6 @@ class LobbyScene(
 
     val botDifficulties = mutableListOf<Int?>()
 
-    private fun randomizePlayerOrder() {
-
-        val playerPackage = mutableListOf<PlayerConfig>()
-
-        for (i in playerNames.indices) {
-            val name = playerNames[i]
-            val type = playerTypes[i]
-            val botDifficulty = botDifficulties[i]
-
-            val player = PlayerConfig(name, type, botDifficulty)
-
-            playerPackage.add(player)
-
-        }
-        playerPackage.shuffle()
-
-        println(playerNames.size)
-
-        for (i in playerPackage.indices) {
-            println(i)
-            playerNames[i] = playerPackage[i].name
-            playerTypes[i] = playerPackage[i].type
-            botDifficulties[i] = playerPackage[i].botDifficulty
-        }
-    }
-
     val playerCount get() = playerTypes.size
 
     /** Whether this is a hosted game with online players or a fully local game. */
@@ -95,7 +69,6 @@ class LobbyScene(
     ).apply {
         onMouseClicked = {
             tryStartGame()
-
             app.playSound(app.clickSfx)
         }
     }
@@ -305,6 +278,32 @@ class LobbyScene(
         updatePlayerSetupViews()
     }
 
+    private fun randomizePlayerOrder() {
+
+        val playerPackage = mutableListOf<PlayerConfig>()
+
+        for (i in playerNames.indices) {
+            val name = playerNames[i]
+            val type = playerTypes[i]
+            val botDifficulty = botDifficulties[i]
+
+            val player = PlayerConfig(name, type, botDifficulty)
+
+            playerPackage.add(player)
+
+        }
+        playerPackage.shuffle()
+
+        println(playerNames.size)
+
+        for (i in playerPackage.indices) {
+            println(i)
+            playerNames[i] = playerPackage[i].name
+            playerTypes[i] = playerPackage[i].type
+            botDifficulties[i] = playerPackage[i].botDifficulty
+        }
+    }
+
     /**
      * Enables or disabled network mode.
      *
@@ -353,15 +352,11 @@ class LobbyScene(
 
     private fun tryStartGame() {
         if (playerCount < 2) {
-            //app.showDialog("Too few players", "Collapsi requires at least 2 players.", DialogType.ERROR)
+            //app.showDialog("Too few players", "Faraway requires at least 2 players.", DialogType.ERROR)
             return
         }
 
         if (randomPlayerOrder) randomizePlayerOrder()
-
-        println(playerNames)
-        println(playerTypes)
-        println(botDifficulties)
 
         when (lobbyMode) {
             LobbyMode.LOCAL -> root.gameService.startGame(

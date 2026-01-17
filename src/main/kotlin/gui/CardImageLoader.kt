@@ -25,8 +25,7 @@ class CardImageLoader {
 
                 ImageVisual(path = fileName, width = 300, height = 300)
             } else {
-                ImageVisual(path = fileName, width = 130, height = 200)
-
+                ImageVisual(path = fileName)
             }
         } catch (e: Exception) {
             when (card) {

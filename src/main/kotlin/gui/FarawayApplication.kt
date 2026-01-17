@@ -61,11 +61,12 @@ class FarawayApplication : BoardGameApplication("FarAway"), Refreshable {
 //            gameFinishedMenuScene
             )
 
-        showMenuScene(newGameMenuScene)
+        showMenuScene(lobbyScene)
 
     }
 
     override fun refreshAfterStartGame() {
+        hideMenuScene(800)
         showGameScene(farAwayScene)
     }
 
