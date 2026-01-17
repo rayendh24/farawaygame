@@ -802,7 +802,8 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
         val state = checkNotNull(game.currentState)
         val phase = checkNotNull(state.phase)
 
-        val currentPlayer = state.players[state.currentPlayer]
+        val currentPlayer =
+            state.players[state.currentPlayer % state.players.size]
 
         fillAreaWithCards(
             handCardsView,
@@ -824,7 +825,8 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
         val state = checkNotNull(game.currentState)
         val phase = checkNotNull(state.phase)
 
-        val currentPlayer = state.players[state.currentPlayer]
+        val currentPlayer =
+            state.players[state.currentPlayer % state.players.size]
 
         fillAreaWithCards(
             storyView,
@@ -890,7 +892,8 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
     override fun refreshAfterStartGame() {
         val game = checkNotNull(rootService.currentGame)
         val state = checkNotNull(game.currentState)
-        val currentPlayer = state.players[state.currentPlayer]
+        val currentPlayer =
+            state.players[state.currentPlayer % state.players.size]
 
         val regionSize = 206.0
         val sanctuaryWidth = 90.0
@@ -910,9 +913,33 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
     }
 
     override fun refreshAfterEndTurn() {
-        // todo region (story & hand) des nächsten spielers anzeigen
-        // todo sanctuary karten des nächsten spielers anzeigen (storycards nicht aktualisieren)
-        // todo den spieler kopf oben des neuen currentPlayers highlighten
+        val game = checkNotNull(rootService.currentGame)
+        val state = checkNotNull(game.currentState)
+        val currentPlayer =
+            state.players[state.currentPlayer % state.players.size]
+
+        selectedCards.clear()
+        actionButton.isDisabled = true
+
+        updateHandcards()
+
+        updateStory()
+
+        showPlayerSanctuaryArea(currentPlayer.playedSanctuaryCards)
+
+        updateButtons()
+
+        selectableCardArea.components.forEach {
+            it.opacity = 1.0
+            it.scale = 1.0
+            it.isDisabled = false
+        }
+
+        handCardsView.components.forEach {
+            it.opacity = 1.0
+            it.scale = 1.0
+            it.isDisabled = false
+        }
     }
 
     override fun refreshAfterEndPhase(phase: Phase) {
@@ -923,7 +950,8 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
 
             // Happens during SELECT_STARTING_HAND -> PLAY_HAND_CARD phase change
             Phase.PLAY_HAND_CARD -> {
-                val currentPlayer = state.players[state.currentPlayer]
+                val currentPlayer =
+                    state.players[state.currentPlayer % state.players.size]
 
                 // Make sure middle is cleared
                 selectableCardArea.clear()
@@ -970,18 +998,13 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
         // todo result scene anzeigen
     }
 
-    override fun refreshAfterPlayCard(card: RegionCard) {
-        updateStory()
-        updateHandcards()
-        // todo die gespielte Karte (die letzte karte in der story list) trotzdem in der Hand anzeigen (wenn in der handcard nur 2 sind immer letzte story karte mit anzeigen - in der Funktion die karten von spielern anzeigt)
-        // todo karten des nächsten spielers anzeigen (story cards nicht aktualisieren)
-    }
 
     override fun refreshAfterSelectRegionCard(regionCard: RegionCard) {
         val game = checkNotNull(rootService.currentGame)
         val state = checkNotNull(game.currentState)
         val phase = checkNotNull(state.phase)
-        val currentPlayer = state.players[state.currentPlayer]
+        val currentPlayer =
+            state.players[state.currentPlayer % state.players.size]
 
         if (phase == Phase.SELECT_CARDS) {
             val cardView = selectableCardArea.components
@@ -1014,7 +1037,8 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
     override fun refreshAfterSelectSanctuaryCard(sanctuaryCard: SanctuaryCard) {
         val game = checkNotNull(rootService.currentGame)
         val state = checkNotNull(game.currentState)
-        val currentPlayer = state.players[state.currentPlayer]
+        val currentPlayer =
+            state.players[state.currentPlayer % state.players.size]
 
         selectedCards.clear()
         actionButton.isDisabled = true
