@@ -32,7 +32,8 @@ class LobbyScene(
     )
 
     private var randomPlayerOrder = false
-    private var advancedMode = false
+
+    
 
     /**
      * Currently selected player types.
@@ -87,7 +88,7 @@ class LobbyScene(
         },
     ).apply {
         onMouseClicked = {
-            advancedMode = !advancedMode
+            app.advancedMode = !app.advancedMode
             updateAdvButton()
         }
     }
@@ -214,7 +215,7 @@ class LobbyScene(
     }
 
     private fun updateAdvButton() {
-        if (advancedMode) {
+        if (app.advancedMode) {
             advancedButton.opacity = 1.0
         } else {
             advancedButton.opacity = 0.5
@@ -363,14 +364,14 @@ class LobbyScene(
                 playerNames,
                 botDifficulties,
                 playerTypes,
-                advancedMode
+                app.advancedMode
             )
 
             LobbyMode.HOST -> root.gameService.startGame(
                 playerNames,
                 botDifficulties,
                 playerTypes,
-                advancedMode
+                app.advancedMode
             )
 
             LobbyMode.GUEST -> throw IllegalStateException("Cannot start a game in a joined lobby.")

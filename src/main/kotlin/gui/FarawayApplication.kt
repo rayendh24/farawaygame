@@ -21,6 +21,8 @@ import java.io.BufferedInputStream
 class FarawayApplication : BoardGameApplication("FarAway"), Refreshable {
 
 
+    var advancedMode: Boolean = false
+
     val clickSfx = "audio/Click1.wav"
     /**
      * The root service instance. This is used to call service methods and access the entity layer.

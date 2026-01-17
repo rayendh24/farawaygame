@@ -752,6 +752,8 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
     override fun refreshAfterStartGame() {
         val game = checkNotNull(rootService.currentGame)
         val state = checkNotNull(game.currentState)
+        val currentPlayer = state.players[state.currentPlayer]
+
         val regionSize = 206.0
         val sanctuaryWidth = 90.0
         val sanctuaryHeight = 138.0
@@ -759,10 +761,29 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
         initializeSanctuaryStackView(state.drawPileSanctuary, sanctuaryStack, sanctuaryWidth, sanctuaryHeight)
         initializeRegionStackView(state.drawPileRegion, regionStack, regionSize)
 
-        // todo falls advanced mode vorher 5 region Karten anzeigen in der Mitte pro Spieler
 
-        updateHandcards()
-        // todo region Karten des aktuellen spielers anzeigen
+        if (app.advancedMode) {
+            // falls advanced mode vorher 5 region Karten anzeigen in der Mitte pro Spieler
+            fillAreaWithCards(
+                currentPlayer.hand,
+                cardWidth = 165,
+                cardHeight = 166,
+                gap = 54,
+                startX = 37,
+                startY = 41,
+                row2 = 224,
+                maxPerRow = 4
+            ) { clickedCard, _ ->
+
+                handleSelectedCards(clickedCard)
+            }
+        }else{
+            updateHandcards()
+            // region Karten des aktuellen spielers anzeigen
+        }
+
+
+
     }
 
     override fun refreshAfterEndTurn() {
