@@ -10,16 +10,12 @@ import tools.aqua.bgw.util.Font
 import tools.aqua.bgw.visual.ColorVisual
 import tools.aqua.bgw.components.layoutviews.Pane
 import tools.aqua.bgw.components.StaticComponentView
-import tools.aqua.bgw.components.container.LinearLayout
 import tools.aqua.bgw.components.gamecomponentviews.CardView
 import tools.aqua.bgw.components.layoutviews.GridPane
 import tools.aqua.bgw.core.Alignment
-import tools.aqua.bgw.components.uicomponents.Orientation
 import tools.aqua.bgw.core.BoardGameApplication.Companion.loadFont
-import tools.aqua.bgw.style.BorderRadius
 import tools.aqua.bgw.visual.ImageVisual
 import tools.aqua.bgw.visual.Visual
-import javax.swing.GroupLayout
 
 
 class FarAwayScene(private val app: FarawayApplication, private val rootService: RootService) :
@@ -634,9 +630,11 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
                         playerHandCardsText.isVisible = true
                         highlightSelectedPlayer(button)
 
+                        val visibleCardsInView = getVisiblePlayedCard(selectedPlayer, state)
+
                         fillAreaWithCards(
                             overlayStoryView,
-                            selectedPlayer.playedRegionCards,
+                            visibleCardsInView,
                             186,
                             186,
                             27,
@@ -665,8 +663,9 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
                         val advanceModeCards = if(state.phase == Phase.SELECT_STARTING_HAND){
                             emptyList()
                         }else{
-                            selectedPlayer.hand
+                            getVisibleHandCards(selectedPlayer, state)
                         }
+
 
                         fillAreaWithCards(
                             overlayPlayerHandView,
@@ -748,6 +747,27 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
         }
     }
 
+    private fun getVisiblePlayedCard(player: Player, state: GameState): List<RegionCard>{
+        val playedCard = player.playedRegionCards
+
+        if(state.phase == Phase.PLAY_HAND_CARD && playedCard.size == state.currentRound){
+            return playedCard.dropLast(1)
+        }
+
+        return playedCard
+    }
+
+    private fun getVisibleHandCards(player: Player, state: GameState): List<RegionCard>{
+        val currentHand = player.hand.toMutableList()
+
+        if(state.phase == Phase.PLAY_HAND_CARD && player.playedRegionCards.size == state.currentRound){
+            val hiddenCard = player.playedRegionCards.last()
+            currentHand.add(hiddenCard)
+        }
+
+        return currentHand
+    }
+
     private fun showRegionArea(cards: List<RegionCard>) {
         selectableAreaText.text = "SELECT REGION CARD"
 
@@ -785,6 +805,31 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
                 handleSelectedCards(clickedCard, cardView)
             }
         }
+
+    private fun updateMiddleSection(){
+        val game = checkNotNull(rootService.currentGame)
+        val state = checkNotNull(game.currentState)
+
+        val currentPlayer = state.players[state.currentPlayer % state.players.size]
+
+        if(currentPlayer.selectableSanctuaryCards.isNotEmpty()){
+            showSanctuaryArea(currentPlayer.selectableSanctuaryCards)
+            return
+        }
+
+        when(state.phase){
+            Phase.SELECT_CARDS -> {
+                showRegionArea(state.availableRegionCards)
+            }
+            Phase.SELECT_STARTING_HAND -> {
+                showRegionArea(currentPlayer.hand)
+            }
+            Phase.PLAY_HAND_CARD -> {
+                selectableCardArea.clear()
+                selectableAreaText.text = "PLAY HAND CARD"
+            }
+        }
+    }
 
         private fun showPlayerSanctuaryArea(cards: List<SanctuaryCard>){
             fillAreaWithCards(
@@ -1109,13 +1154,12 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
         initializeSanctuaryStackView(state.drawPileSanctuary, sanctuaryStack, sanctuaryWidth, sanctuaryHeight)
         initializeRegionStackView(state.drawPileRegion, regionStack, regionSize)
 
-        if (app.advancedMode) {
-            // falls advanced mode vorher 5 region Karten anzeigen in der Mitte pro Spieler
-            showRegionArea(currentPlayer.hand)
-        } else {
-            showRegionArea(state.availableRegionCards)
+        updateMiddleSection()
+
+        if(!app.advancedMode){
             updateHandcards()
         }
+
         updateButtons()
     }
 
@@ -1135,6 +1179,10 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
         showPlayerSanctuaryArea(currentPlayer.playedSanctuaryCards)
 
         updateButtons()
+
+        updateMiddleSection()
+
+        updatePlayerHighlight()
     }
 
     override fun refreshAfterEndPhase(phase: Phase) {
@@ -1149,13 +1197,19 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
                     state.players[state.currentPlayer % state.players.size]
 
                 // Make sure middle is cleared
-                selectableCardArea.clear()
+                updateMiddleSection()
+
                 selectedCards.clear()
+
+                updatePlayerHead()
 
                 // Update current players hand
                 updateHandcards()
 
                 updateButtons()
+
+                updatePlayerHighlight()
+
                 actionButton.isDisabled = true
             }
 
@@ -1168,8 +1222,7 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
 
                 updateStory()
 
-                // Display all RegionCards in the middle
-                showRegionArea(state.availableRegionCards)
+                updateMiddleSection()
 
                 updateButtons()
                 actionButton.isDisabled = true
@@ -1241,7 +1294,7 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
 
         showPlayerSanctuaryArea(currentPlayer.playedSanctuaryCards)
 
-        showRegionArea(state.availableRegionCards)
+        updateMiddleSection()
 
         // todo selectableSanctuary cards nicht mehr anzeigen
         // todo gewählte sanctuary card zum spieler adden
