@@ -1172,7 +1172,11 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
         selectedCards.clear()
         actionButton.isDisabled = true
 
-        updateHandcards()
+        if(state.phase != Phase.SELECT_STARTING_HAND){
+            updateHandcards()
+        }else{
+            handCardsView.clear()
+        }
 
         updateStory()
 
