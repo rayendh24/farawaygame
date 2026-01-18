@@ -12,10 +12,11 @@ import tools.aqua.bgw.components.layoutviews.Pane
 import tools.aqua.bgw.components.StaticComponentView
 import tools.aqua.bgw.components.gamecomponentviews.CardView
 import tools.aqua.bgw.components.layoutviews.GridPane
+import tools.aqua.bgw.core.Alignment
 import tools.aqua.bgw.core.BoardGameApplication.Companion.loadFont
 import tools.aqua.bgw.visual.ImageVisual
 import tools.aqua.bgw.visual.Visual
-import java.sql.Ref
+import javax.swing.GroupLayout
 
 
 class FarAwayScene(private val app: FarawayApplication, private val rootService: RootService) :
@@ -45,6 +46,16 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
         visual = ImageVisual("backgrounds/GameBackground.png")
     }
 
+    private val inventoryBackground = Label(
+        posX = 0,
+        posY = 165,
+        width = 1920,
+        height = 915,
+        visual = ImageVisual("backgrounds/area.png")
+    ).apply {
+        opacity = 0.85
+    }
+
     private val titleBanner = Label(
         posX = 1303,
         posY = 24,
@@ -59,49 +70,99 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
      */
     private val playerInventoryOverlay = Pane<StaticComponentView<*>>(
         posX = 0,
-        posY = 165,
+        posY = 0,
         width = 1920,
         height = 915,
-        visual = ColorVisual(Color(172, 172, 172, 220))
+        visual = ColorVisual.TRANSPARENT
     ).apply {
         isVisible = false
     }
 
-    private val playerStory = Label(
-        posX = 69,
-        posY = 52,
+    private val overlayStoryView = Pane<CardView>(
+        posX = 70,
+        posY = 285,
+        width = 1470,
+        height = 190,
+        visual = ColorVisual.TRANSPARENT
+    )
+
+    private val overlaySanctuaryView = Pane<CardView>(
+        posX = 70,
+        posY = 562,
+        width = 1170,
+        height = 200,
+        visual = ColorVisual.TRANSPARENT
+    )
+
+    private val overlayPlayerHandView = Pane<CardView>(
+        posX = 70,
+        posY = 845,
+        width = 620,
+        height = 190,
+        visual = ColorVisual.TRANSPARENT
+    )
+
+    private val playerStoryText = Label(
+        posX = 70,
+        posY = 210,
         width = 339,
         height = 60,
-        text = "PLAYER STORY"
+        text = "PLAYER STORY",
+        font = Font(
+            size = 16,
+            color = Color(0x3A213E),
+            family = "Inter",
+            fontWeight = Font.FontWeight.EXTRA_BOLD
+        )
     ).apply {
-        visual = ColorVisual(235, 92, 32)
+        visual = ImageVisual("buttons/blankButton02.png")
+        isVisible = false
     }
 
-    private val playerSanctuaries = Label(
-        posX = 69,
-        posY = 334,
+    private val playerSanctuariesText = Label(
+        posX = 70,
+        posY = 486,
         width = 339,
         height = 60,
-        text = "PLAYER SANCTUARIES"
+        text = "PLAYER SANCTUARIES",
+        font = Font(
+            size = 16,
+            color = Color(0x3A213E),
+            family = "Inter",
+            fontWeight = Font.FontWeight.EXTRA_BOLD
+        )
     ).apply {
-        visual = ColorVisual(235, 92, 32)
-    }
+        visual = ImageVisual("buttons/blankButton02.png")
+        isVisible = false    }
 
-    private val handCardsText = Label(
-        posX = 69,
-        posY = 621,
+    private val playerHandCardsText = Label(
+        posX = 70,
+        posY = 770,
         width = 339,
         height = 60,
-        text = "PLAYER HANDCARDS"
+        text = "PLAYER HANDCARDS",
+        font = Font(
+            size = 16,
+            color = Color(0x3A213E),
+            family = "Inter",
+            fontWeight = Font.FontWeight.EXTRA_BOLD
+        )
     ).apply {
-        visual = ColorVisual(235, 92, 32)
-    }
+        visual = ImageVisual("buttons/blankButton02.png")
+        isVisible = false    }
 
 
     init {
-        playerInventoryOverlay.add(handCardsText)
-        playerInventoryOverlay.add(playerStory)
-        playerInventoryOverlay.add(playerSanctuaries)
+
+        playerInventoryOverlay.add(inventoryBackground)
+        playerInventoryOverlay.add(playerHandCardsText)
+        playerInventoryOverlay.add(playerStoryText)
+        playerInventoryOverlay.add(playerSanctuariesText)
+
+        playerInventoryOverlay.add(overlayStoryView)
+        playerInventoryOverlay.add(overlaySanctuaryView)
+        playerInventoryOverlay.add(overlayPlayerHandView)
+
     }
 
 
@@ -388,7 +449,7 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
             width = 123,
             height = 102
         ).apply {
-            visual = ImageVisual("avatar/avatar01_fill.png")
+            isVisible = false
         }
 
         private val playerButton02 = Button(
@@ -397,7 +458,7 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
             width = 123,
             height = 102
         ).apply {
-            visual = ImageVisual("avatar/avatar02_fill.png")
+            isVisible = false
         }
 
         private val playerButton03 = Button(
@@ -406,7 +467,7 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
             width = 123,
             height = 102
         ).apply {
-            visual = ImageVisual("avatar/avatar03_fill.png")
+            isVisible = false
         }
 
         private val playerButton04 = Button(
@@ -415,7 +476,7 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
             width = 123,
             height = 102
         ).apply {
-            visual = ImageVisual("avatar/avatar04_fill.png")
+            isVisible = false
         }
 
         private val playerButton05 = Button(
@@ -424,7 +485,7 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
             width = 123,
             height = 102
         ).apply {
-            visual = ImageVisual("avatar/avatar05_fill.png")
+            isVisible = false
         }
 
         private val playerButton06 = Button(
@@ -433,8 +494,24 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
             width = 123,
             height = 102
         ).apply {
-            visual = ImageVisual("avatar/avatar05_fill.png") //Update Resources with 6th Avatar
+            isVisible = false
         }
+
+    private val playerNameText = List(6){
+        Label(
+            width = 107,
+            height = 27,
+            font = Font(
+                size = 14,
+                color = Color(0xEB5C20),
+                family = "Inter",
+                fontWeight = Font.FontWeight.EXTRA_BOLD
+            )
+        ).apply {
+            alignment = Alignment.CENTER
+            isVisible = false
+        }
+    }
 
     private val sanctuaryStack = LabeledStackView(
         posX = 1496,
@@ -509,12 +586,7 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
                 undoButton,
                 redoButton,
                 titleFarAway,
-                playerButton01,
-                playerButton02,
-                playerButton03,
-                playerButton04,
-                playerButton05,
-                playerButton06,
+
 
                 handCardsView,
                 storyView,
@@ -522,6 +594,16 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
                 regionStack,
 
                 playerInventoryOverlay,
+
+                *playerNameText.toTypedArray(),
+
+                playerButton01,
+                playerButton02,
+                playerButton03,
+                playerButton04,
+                playerButton05,
+                playerButton06,
+
                 drawStackOverlay,
                 sanctuaryStackOverlay
 
@@ -532,16 +614,81 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
             /**
              * Used for Opening and Closing playerInventory
              */
-            playerButtons.forEach { button ->
+
+            playerButtons.forEachIndexed { index, button ->
                 button.onMouseClicked = {
-                    playerInventoryOverlay.isVisible = true
-                    highlightSelectedPlayer(button)
+                    val game = checkNotNull(rootService.currentGame)
+                    val state = checkNotNull(game.currentState)
+                    val currentPlayerIndex = state.currentPlayer % state.players.size
+
+                    if(index < state.players.size && index != currentPlayerIndex){
+
+                        val selectedPlayer = state.players[index]
+
+                        playerInventoryOverlay.isVisible = true
+                        playerStoryText.isVisible = true
+                        playerSanctuariesText.isVisible = true
+                        playerHandCardsText.isVisible = true
+                        highlightSelectedPlayer(button)
+
+                        fillAreaWithCards(
+                            overlayStoryView,
+                            selectedPlayer.playedRegionCards,
+                            186,
+                            186,
+                            27,
+                            0,
+                            0,
+                            0,
+                            8
+                        ){
+                            _, _ ->
+                        }
+
+                        fillAreaWithCards(
+                            overlaySanctuaryView,
+                            selectedPlayer.playedSanctuaryCards,
+                            125,
+                            192,
+                            27,
+                            0,
+                            0,
+                            0,
+                            8
+                        ){
+                            _, _ ->
+                        }
+
+                        val advanceModeCards = if(state.phase == Phase.SELECT_STARTING_HAND){
+                            emptyList()
+                        }else{
+                            selectedPlayer.hand
+                        }
+
+                        fillAreaWithCards(
+                            overlayPlayerHandView,
+                            advanceModeCards,
+                            186,
+                            186,
+                            27,
+                            0,
+                            0,
+                            0,
+                            3
+                        ){
+                            _, _ ->
+                        }
+                    }
                 }
             }
 
             playerInventoryOverlay.onMouseClicked = {
                 playerInventoryOverlay.isVisible = false
-                resetHighlight()
+                playerStoryText.isVisible = false
+                playerSanctuariesText.isVisible = false
+                playerHandCardsText.isVisible = false
+
+                updatePlayerHighlight()
             }
         }
 
@@ -838,6 +985,64 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
         }
     }
 
+
+    private fun updatePlayerHead(){
+        val game = checkNotNull(rootService.currentGame)
+        val state = checkNotNull(game.currentState)
+        val players = state.players
+
+        playerButtons.forEach { it.isVisible = false }
+        playerNameText.forEach { it.isVisible = false }
+
+        val startX = 37.0
+        val gapX = 171.0
+
+        players.forEachIndexed { index, player ->
+            if(index < playerButtons.size){
+                val button = playerButtons[index]
+                val label = playerNameText[index]
+
+                button.posX = startX + (index * gapX)
+
+                val avatarPath = "avatar/${player.avatarIndex}.png"
+
+                try{
+                    button.visual = ImageVisual(avatarPath)
+                }catch (e: Exception){
+                    button.visual = ColorVisual.RED
+                }
+
+                label.posX = button.posX + 10
+                label.posY = button.posY + 105
+                label.text = player.name
+
+                button.isVisible = true
+                label.isVisible = true
+
+            }
+        }
+        updatePlayerHighlight()
+    }
+
+    private fun updatePlayerHighlight(){
+        val game = checkNotNull(rootService.currentGame)
+        val state = checkNotNull(game.currentState)
+
+        val currentIndex = state.currentPlayer % state.players.size
+
+        playerButtons.forEachIndexed { index, button ->
+            if(button.isVisible){
+                if(index == currentIndex){
+                    button.opacity = 1.0
+                    button.scale = 1.1
+                }else{
+                    button.opacity = 0.5
+                    button.scale = 1.0
+                }
+            }
+        }
+    }
+
     private fun initializeSanctuaryStackView(
         cardList: MutableList<SanctuaryCard>,
         stackView: LabeledStackView,
@@ -888,6 +1093,8 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
         val game = checkNotNull(rootService.currentGame)
         val state = checkNotNull(game.currentState)
         val currentPlayer = state.players[state.currentPlayer]
+
+        updatePlayerHead()
 
         val regionSize = 206.0
         val sanctuaryWidth = 90.0
