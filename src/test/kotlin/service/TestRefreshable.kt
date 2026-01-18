@@ -82,7 +82,7 @@ class TestRefreshable(val rootService : RootService) : Refreshable {
   /**
    * just sets the refresh value to true for testing
   */ 
-  override fun refreshAfterPlayCard() {
+  override fun refreshAfterPlayCard(card: RegionCard) {
     refreshAfterPlayCardCalled = true
   }
   /**
