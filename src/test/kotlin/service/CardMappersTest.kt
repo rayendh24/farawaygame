@@ -124,7 +124,8 @@ class CardMappersTest {
     }
 
     /**
-     * 
+     * Test to see if a quest with high [RegionCard.questPoints] 
+     * is converted correctly
      */
     @Test
     fun `test card 67 - high value quest`() {
@@ -205,6 +206,10 @@ class CardMappersTest {
       }
     }
 
+    /**
+     * Tests if every [QuestType] is present in our card deck
+     * and no card is left
+     */
     @Test
     fun `test quest types distribution`() {
       val entityCards = cards.map { it.toEntity() }
@@ -234,6 +239,9 @@ class CardMappersTest {
   companion object {
     private lateinit var cards : List<CardDTO> 
 
+    /**
+     * This function loads the cards from a JSON file before our tests
+     */ 
     @JvmStatic
     @BeforeAll
     fun loadCards() {

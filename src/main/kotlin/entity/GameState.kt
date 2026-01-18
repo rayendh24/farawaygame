@@ -7,7 +7,8 @@ import kotlinx.serialization.Serializable
  * @property players is the list of players
  * @property drawPileSanctuary stores all [SanctuaryCard]s we will draw in the game
  * @property drawPileRegion stores all [RegionCard]s we will draw in the game
- * @property availableRegionCards contains the [RegionCard]s players choose from the center of the board after placing their [RegionCard]s to the journey path
+ * @property availableRegionCards contains the [RegionCard]s players choose from the 
+ * center of the board after placing their [RegionCard]s to the journey path
  */
 @Serializable
 data class GameState(
