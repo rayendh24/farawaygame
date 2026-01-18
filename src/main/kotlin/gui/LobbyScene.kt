@@ -369,10 +369,12 @@ class LobbyScene(
 
         if (randomPlayerOrder) randomizePlayerOrder()
 
+        val nullableBotDifficulties = botDifficulties.map { if(it == 0) null else it }
+
         when (lobbyMode) {
             LobbyMode.LOCAL -> root.gameService.startGame(
                 playerNames,
-                botDifficulties,
+                nullableBotDifficulties,
                 playerTypes,
                 avatarIndizes,
                 app.advancedMode
@@ -380,7 +382,7 @@ class LobbyScene(
 
             LobbyMode.HOST -> root.gameService.startGame(
                 playerNames,
-                botDifficulties,
+                nullableBotDifficulties,
                 playerTypes,
                 avatarIndizes,
                 app.advancedMode
