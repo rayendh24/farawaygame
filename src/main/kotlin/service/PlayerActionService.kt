@@ -87,6 +87,7 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
         require(regionCard in currentPlayer.hand) { "Played region card was not in player's hand!" }
         currentPlayer.hand.remove(regionCard)
         currentPlayer.playedRegionCards.add(regionCard)
+        currentPlayer.playedRegionNr = regionCard.regionTime
         println("${currentPlayer.name} played a region card.")
         val clonedState = currentState.clone()
         game.undoStack.add(clonedState)
