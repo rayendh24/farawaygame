@@ -23,9 +23,9 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
      * - `refreshAfterStartGame` is called so the GUI knows the game has started.
      *
      * @param players A list of all the players. Can not be empty and has to be in order of the first turns (or random).
-     * @param botDifficulties A list of all the difficulties for each bot. Can not be empty. Is 0 if it is a human player.
-     * @param playerTypes A list of the type of player, whether it's a local or remote player (by network connection) or a bot. Can not be empty.
-     * @param advancedHandCards Decides the game mode that is played in. True if it is in advanced mode with 5 cards, false if not.
+     * @param botDifficulties A list of all the difficulties for each bot. Is null if it is a human player.
+     * @param playerTypes A list of the type of player (LOCAL,REMOTE,BOT). Can not be empty.
+     * @param advancedHandCards Decides the game mode that is played in. True if it is in advanced mode, false if not.
      *
      * @returns This method has no return value
      *
@@ -112,13 +112,6 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         // - If normal: you can begin with PLAY_HAND_CARD immediately
         newState.phase = if (advancedHandCards) Phase.SELECT_STARTING_HAND else Phase.PLAY_HAND_CARD
 
-        // These assignments should be done at the end as well, since variable at left-hand-side saves the old version of the data
-        // e.g
-        // var x = 5
-        // var y = x
-        // x = 7 
-        // println(x)     // 7
-        // println(y)     // 5
         newGame.currentState = newState
         rootService.currentGame = newGame
 

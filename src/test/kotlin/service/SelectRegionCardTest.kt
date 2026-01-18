@@ -73,10 +73,10 @@ class SelectRegionCardTest {
     }
 
     /**
-     *  Test to check that selectRegionCard functions as expected when called.
+     *  Test to check that [PlayerActionService.selectRegionCard] functions as expected when called.
      */
     @Test
-    fun selectRegionCardTest() {
+    fun testSelectRegionCardWorksProperly() {
         assertFalse(testRefreshable.refreshAfterSelectRegionCardCalled)
         val currentState = checkNotNull(game.currentState)
         rootService.playerActionService.selectRegionCard(testRegionCard1)
@@ -93,7 +93,7 @@ class SelectRegionCardTest {
     }
 
     /**
-     * Test to check that selectRegionCard throws error when selecting a region
+     * Test to check that [PLayerActionService.selectRegionCard] throws error when selecting a region
      * card is not found in the game field
      */
     @Test
