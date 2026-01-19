@@ -39,10 +39,9 @@ interface Refreshable {
     fun refreshAfterEndGame(winner: Player?) {}
 
     /**
-     * Refreshes the GUI and its components relating to playing the card 
-     * that the player chose and shows the change in the GUI.
+     * Refreshes the GUI and its components relating to playing the card that the player chose and shows the change in the GUI.
      */
-    fun refreshAfterPlayCard(regionCard: RegionCard) {}
+    fun refreshAfterPlayCard() {}
 
     /**
      * Updates the view after a player has taken a card from the field.
@@ -79,7 +78,7 @@ interface Refreshable {
     /**
      * Resets the view after adding, deleting or editing a player.
      */
-    fun refreshAfterPlayerAdjustment() {}
+    fun refreshAfterPlayerJoinedOrLeft() {}
 
     /**
      * Resets the view after Connecting to a network game
