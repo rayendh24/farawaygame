@@ -78,7 +78,7 @@ interface Refreshable {
     /**
      * Resets the view after adding, deleting or editing a player.
      */
-    fun refreshAfterPlayerJoinedOrLeft() {}
+    fun refreshAfterPlayerAdjustment() {}
 
     /**
      * Resets the view after Connecting to a network game
