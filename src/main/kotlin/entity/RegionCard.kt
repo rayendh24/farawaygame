@@ -10,13 +10,14 @@ import kotlinx.serialization.SerialName
  * @property quest represents the [QuestType] of the card
  * @property questBiomes is the list of colors the quest requires
  * @property biome is the color of the card
- * @property questSymbol is the list of [Symbol](s) the quest requires
+ * @property questSymbol is the list of [Symbol]s the quest requires
  * @property regionTime 
  * @property conditions is the list of [Symbol]s for conditions
  */
 @Serializable
 @SerialName("RegionCard")
 class RegionCard(
+    override val id : Int = 0,
     override val clue: Boolean,
     override val questPoints: Int,
     override val night: Boolean,

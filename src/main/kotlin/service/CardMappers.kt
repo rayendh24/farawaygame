@@ -29,6 +29,7 @@ fun CardDTO.toEntity(): Card {
     // Return either SanctuaryCard or RegionCard
     return if (this.sanctuary) {
         SanctuaryCard(
+            id = this.id,
             clue = this.clue,
             questPoints = mappedQuestPoints,
             night = this.time.night,
@@ -40,6 +41,7 @@ fun CardDTO.toEntity(): Card {
         )
     } else {
         RegionCard(
+            id = this.id,
             clue = this.clue,
             questPoints = mappedQuestPoints,
             night = this.time.night,
