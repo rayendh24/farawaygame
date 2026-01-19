@@ -8,42 +8,45 @@ import entity.*
  * This class contains the test functions for [GameService.endPhase]
  */
 class EndPhaseTest {
-    private lateinit var game: FarawayGame
-    private lateinit var rootService: RootService
-    private lateinit var testRefreshable: TestRefreshable
-    private lateinit var state: GameState
-    private lateinit var player1: Player
-    private lateinit var player2: Player
+  private lateinit var game: FarawayGame
+  private lateinit var rootService: RootService
+  private lateinit var testRefreshable: TestRefreshable
+  private lateinit var state: GameState
+  private lateinit var player1: Player
+  private lateinit var player2: Player
 
+  /**
+   * Sets up the data we need for the tests
+   */
     @BeforeTest
     fun setup() {
-        game = FarawayGame()
+      game = FarawayGame()
 
-        state = GameState(
-            currentPlayer = 0,
-            currentRound = 1,
-            phase = Phase.PLAY_HAND_CARD
-        )
+      state = GameState(
+        currentPlayer = 0,
+        currentRound = 1,
+        phase = Phase.PLAY_HAND_CARD
+      )
 
-        player1 = Player(
-            name = "Player1",
-            type = PlayerType.LOCAL,
-        )
+      player1 = Player(
+        name = "Player1",
+        type = PlayerType.LOCAL,
+      )
 
-        player2 = Player(
-            name = "Player2",
-            type = PlayerType.LOCAL,
-        )
+      player2 = Player(
+        name = "Player2",
+        type = PlayerType.LOCAL,
+      )
 
-        state.players.add(player1)
-        state.players.add(player2)
+      state.players.add(player1)
+      state.players.add(player2)
 
-        game.currentState = state
+      game.currentState = state
 
-        rootService = RootService()
-        testRefreshable = TestRefreshable(rootService)
-        rootService.addRefreshable(testRefreshable)
-        rootService.currentGame = game
+      rootService = RootService()
+      testRefreshable = TestRefreshable(rootService)
+      rootService.addRefreshable(testRefreshable)
+      rootService.currentGame = game
     }
 
     /**
@@ -56,26 +59,26 @@ class EndPhaseTest {
      */
     @Test
     fun testPlayHandCardToSelectCards() {
-        state.phase = Phase.PLAY_HAND_CARD
-        state.currentPlayer = 0 // Required precondition
+      state.phase = Phase.PLAY_HAND_CARD
+      state.currentPlayer = 0 // Required precondition
 
-        player1.playedRegionNr = 20
-        player2.playedRegionNr = 5
+      player1.playedRegionNr = 20
+      player2.playedRegionNr = 5
 
-        // Check initial order
-        assertEquals(player1, state.players[0])
+      // Check initial order
+      assertEquals(player1, state.players[0])
 
-        rootService.gameService.endPhase()
+      rootService.gameService.endPhase()
 
-        assertEquals(Phase.SELECT_CARDS, state.phase, "Phase should change to SELECT_CARDS")
-        assertEquals(0, state.currentPlayer, "Current player should be reset to 0")
+      assertEquals(Phase.SELECT_CARDS, state.phase, "Phase should change to SELECT_CARDS")
+      assertEquals(0, state.currentPlayer, "Current player should be reset to 0")
 
-        // Check Sorting (Ascending order of playedRegionNr)
-        assertEquals(player2, state.players[0],
-            "Player 2 should be first (lower region nr)")
-        assertEquals(player1, state.players[1], "Player 1 should be second")
+      // Check Sorting (Ascending order of playedRegionNr)
+      assertEquals(player2, state.players[0],
+      "Player 2 should be first (lower region nr)")
+      assertEquals(player1, state.players[1], "Player 1 should be second")
 
-        assertTrue(testRefreshable.refreshAfterEndPhaseCalled, "UI Refresh should be triggered")
+      assertTrue(testRefreshable.refreshAfterEndPhaseCalled, "UI Refresh should be triggered")
     }
 
     /**
@@ -89,60 +92,60 @@ class EndPhaseTest {
      */
     @Test
     fun testSelectCardsToPlayHandCard() {
-        // Setup state
-        state.phase = Phase.SELECT_CARDS
-        state.currentRound = 1
-        state.currentPlayer = 0 // Required precondition
+      // Setup state
+      state.phase = Phase.SELECT_CARDS
+      state.currentRound = 1
+      state.currentPlayer = 0 // Required precondition
 
-        // Setup cards
-        state.availableRegionCards.clear() // Should be cleared and refilled
+      // Setup cards
+      state.availableRegionCards.clear() // Should be cleared and refilled
 
-        // Add cards to draw pile
-        val card1 = RegionCard(
-            clue = true,
-            night = false,
-            questPoints = 5,
-            regionTime = 1
-        )
-        val card2 = RegionCard(
-            clue = true,
-            night = false,
-            questPoints = 6,
-            regionTime = 2
-        )
-        val card3 = RegionCard(
-            clue = true,
-            night = false,
-            questPoints = 7,
-            regionTime = 3
-        )
-        val card4 = RegionCard(
-            clue = true,
-            night = false,
-            questPoints = 8,
-            regionTime = 4
-        )
+      // Add cards to draw pile
+      val card1 = RegionCard(
+        clue = true,
+        night = false,
+        questPoints = 5,
+        regionTime = 1
+      )
+      val card2 = RegionCard(
+        clue = true,
+        night = false,
+        questPoints = 6,
+        regionTime = 2
+      )
+      val card3 = RegionCard(
+        clue = true,
+        night = false,
+        questPoints = 7,
+        regionTime = 3
+      )
+      val card4 = RegionCard(
+        clue = true,
+        night = false,
+        questPoints = 8,
+        regionTime = 4
+      )
 
-        state.drawPileRegion.addAll(listOf(card1, card2, card3, card4))
-        val initialDrawPileSize = state.drawPileRegion.size
+      state.drawPileRegion.addAll(listOf(card1, card2, card3, card4))
+      val initialDrawPileSize = state.drawPileRegion.size
 
-        rootService.gameService.endPhase()
+      rootService.gameService.endPhase()
 
-        assertEquals(Phase.PLAY_HAND_CARD, state.phase,
-            "Phase should change to PLAY_HAND_CARD")
-        assertEquals(2, state.currentRound, "Round should increment")
-        assertEquals(0, state.currentPlayer, "Current player should be reset to 0")
+      assertEquals(Phase.PLAY_HAND_CARD, state.phase,
+      "Phase should change to PLAY_HAND_CARD")
+      assertEquals(2, state.currentRound, "Round should increment")
+      assertEquals(0, state.currentPlayer, "Current player should be reset to 0")
 
-        // Check Card Refill
-        val expectedRefillSize = state.players.size + 1 // 2 players + 1 = 3
-        assertEquals(expectedRefillSize, state.availableRegionCards.size,
-            "Available region cards should be refilled")
+      // Check Card Refill
+      val expectedRefillSize = state.players.size + 1 // 2 players + 1 = 3
+      assertEquals(expectedRefillSize, state.availableRegionCards.size,
+      "Available region cards should be refilled")
 
-        // Check Draw Pile reduced
-        assertEquals(initialDrawPileSize - expectedRefillSize, state.drawPileRegion.size,
-            "Draw pile should decrease")
+      // Check Draw Pile reduced
+      assertEquals(initialDrawPileSize - expectedRefillSize, state.drawPileRegion.size,
+      "Draw pile should decrease")
 
-        assertTrue(testRefreshable.refreshAfterEndPhaseCalled)
+      assertTrue(testRefreshable.refreshAfterEndPhaseCalled)
     }
 
     /**
@@ -154,49 +157,48 @@ class EndPhaseTest {
      */
     @Test
     fun testStartToPlayHandCard() {
-        state.phase = Phase.SELECT_STARTING_HAND
-        state.currentPlayer = 0
+      state.phase = Phase.SELECT_STARTING_HAND
+      state.currentPlayer = 0
 
-        rootService.gameService.endPhase()
+      rootService.gameService.endPhase()
 
-        assertEquals(Phase.PLAY_HAND_CARD, state.phase,
-            "Phase should change to PLAY_HAND_CARD")
-        assertEquals(0, state.currentPlayer, "Current player should be reset to 0")
-        assertTrue(testRefreshable.refreshAfterEndPhaseCalled)
+      assertEquals(Phase.PLAY_HAND_CARD, state.phase,
+      "Phase should change to PLAY_HAND_CARD")
+      assertEquals(0, state.currentPlayer, "Current player should be reset to 0")
+      assertTrue(testRefreshable.refreshAfterEndPhaseCalled)
     }
 
     /**
-     * TODO: activate, when endGame() is implemented
      * Tests the call of endGame(), when all players have 8 played regionCards.
      */
-//    @Test
-//    fun testCallOfEndGame() {
-//        state.phase = Phase.SELECT_CARDS
-//        state.currentPlayer = 0
-//
-//        val card1 = RegionCard(
-//            clue = true,
-//            night = false,
-//            questPoints = 5,
-//            regionTime = 1
-//        )
-//        repeat(8){
-//            player1.playedRegionCards.add(card1)
-//            player2.playedRegionCards.add(card1)
-//        }
-//        rootService.gameService.endPhase()
-//        assertTrue(testRefreshable.refreshAfterEndGameCalled)
-//    }
+    @Test
+    fun testCallOfEndGame() {
+      state.phase = Phase.SELECT_CARDS
+      state.currentPlayer = 0
+
+      val card1 = RegionCard(
+        clue = true,
+        night = false,
+        questPoints = 5,
+        regionTime = 1
+      )
+      repeat(8){
+        player1.playedRegionCards.add(card1)
+        player2.playedRegionCards.add(card1)
+      }
+      rootService.gameService.endPhase()
+      assertTrue(testRefreshable.refreshAfterEndGameCalled)
+    }
 
     /**
      * Tests that endPhase throws an exception if not all players have acted.
      */
     @Test
     fun testThrowsExceptionIfPreconditionFailed() {
-        state.currentPlayer = 1
+      state.currentPlayer = 1
 
-        assertThrows<IllegalArgumentException>("Should throw if currentPlayerIndex % size != 0") {
-            rootService.gameService.endPhase()
-        }
+      assertThrows<IllegalArgumentException>("Should throw if currentPlayerIndex % size != 0") {
+        rootService.gameService.endPhase()
+      }
     }
-}
+  }

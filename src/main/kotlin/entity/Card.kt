@@ -11,7 +11,7 @@ import kotlinx.serialization.Serializable
  * @property questSymbol the list of symbol(s) associated with this card for the quest
  */
 @Serializable
-abstract class Card() {
+abstract class Card {
     abstract val id : Int
     abstract val clue: Boolean
     abstract val questPoints: Int

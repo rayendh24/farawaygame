@@ -1,7 +1,7 @@
 import gui.FarawayApplication
 
 /**
- * Main entry point that starts the [SopraApplication]
+ * Main entry point that starts the [FarawayApplication]
  *
  * Once the application is closed, it prints a message indicating the end of the application.
  */

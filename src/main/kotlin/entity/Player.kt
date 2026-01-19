@@ -9,14 +9,16 @@ import kotlinx.serialization.Serializable
  * @property hand The cards on player's hand
  * @property playerRegionCards the [RegionCard]s player put on their journey path at the start of every turn
  * @property selectableSanctuaryCards the [SanctuaryCard]s player choose after gaining during the their turn
- * @property playedSanctuaryCards the [SanctuaryCard]s player selects during the game and stays on the left side of journey path
+ * @property playedSanctuaryCards the [SanctuaryCard]s player selects during the game 
+ * and stays on the left side of journey path
  */
 @Serializable
 class Player(
   var score : Int = 0,
   val name : String,
   val botDifficulty : Int? = null,
-  val type : PlayerType
+  val type : PlayerType,
+  var avatarIndex: Int = 1
 ) { 
 
   var playedRegionNr : Int = 0

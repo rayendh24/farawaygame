@@ -1,0 +1,60 @@
+package gui
+
+import service.Refreshable
+import service.RootService
+import tools.aqua.bgw.core.MenuScene
+import tools.aqua.bgw.components.uicomponents.Label
+import tools.aqua.bgw.core.Color
+import tools.aqua.bgw.util.Font
+import tools.aqua.bgw.visual.ImageVisual
+
+
+class WaitingForHostScene(private val app: FarawayApplication, private val rootService: RootService) : MenuScene(1920, 1080), Refreshable {
+
+    private val mainBackground = Label(
+        posX = 0,
+        posY = 0,
+        width = 1920,
+        height = 1080,
+        visual = ImageVisual("backgrounds/main_background.png")
+    )
+
+    val waitingLabel = Label(
+        width = 475,
+        height = 47,
+        posX = 722,
+        posY = 699,
+        visual = ImageVisual("buttons/blankButton.png"),
+        text = "WAITING FOR HOST",
+        font = Font(
+            size = 16,
+            color = Color(0x3A213E),
+            family = "Inter",
+            fontWeight = Font.FontWeight.EXTRA_BOLD
+        )
+    )
+
+    val eclipseLabel = Label(
+        width = 200,
+        height = 200,
+        posX = 860,
+        posY = 773,
+        visual = ImageVisual("loading/eclipse.svg")
+    )
+
+
+    init {
+        rootService.addRefreshable(this)
+
+        addComponents(
+            mainBackground,
+            waitingLabel,
+            eclipseLabel
+        )
+    }
+
+    override fun refreshAfterStartGame() {
+        //app.showGameScene(app.farAwayScene)
+    }
+
+}
