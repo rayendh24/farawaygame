@@ -106,50 +106,41 @@ class EndGameTest {
             conditions = listOf(Symbol.MINERAL)
         )
         testRegionCard9 = RegionCard(
-            clue = false,
-            night = true,
-            questPoints = 3,
-            regionTime = 28,
+            clue = false, night = true,
+            questPoints = 3, regionTime = 28,
             symbol = listOf(Symbol.MINERAL),
             biome = Biome.RED,
             quest = QuestType.SYMBOL,
             questSymbol = listOf(Symbol.MINERAL)
         )
         testRegionCard10 = RegionCard(
-            clue = true,
-            night = false,
-            questPoints = 5,
-            regionTime = 47,
+            clue = true, night = false,
+            questPoints = 5, regionTime = 47,
             biome = Biome.BLUE,
             quest = QuestType.SYMBOL,
             questSymbol = listOf(Symbol.PLANT),
             conditions = listOf(Symbol.MINERAL, Symbol.MINERAL, Symbol.PLANT)
         )
         testRegionCard11 = RegionCard(
-            clue = false,
-            night = true,
-            questPoints = 3,
-            regionTime = 27,
+            clue = false, night = true,
+            questPoints = 3, regionTime = 27,
             biome = Biome.GREEN,
             quest = QuestType.COLOR,
             questBiomes = listOf(Biome.GREEN, Biome.BLUE)
         )
 
         testSanctuaryCard1 = SanctuaryCard(
-            clue = true,
-            night = false,
+            clue = true, night = false,
             questPoints = 1,
             quest = QuestType.CLUE
         )
         testSanctuaryCard2 = SanctuaryCard(
-            clue = false,
-            night = false,
+            clue = false, night = false,
             questPoints = 0,
             symbol = listOf(Symbol.MINERAL)
         )
         testSanctuaryCard3 = SanctuaryCard(
-            clue = false,
-            night = true,
+            clue = false, night = true,
             questPoints = 2,
             biome = Biome.BLUE,
             quest = QuestType.NIGHT
@@ -269,6 +260,10 @@ class EndGameTest {
         assertEquals(testPlayer1, testRefreshable.winner)
     }
 
+    /**
+     * Tests if [GameService.calculatePoints] calculates
+     * [QuestType.SYMBOL] and [QuestType.CLUE] properly
+     */
     @Test
     fun endGameCalculatesPointsSymbolAndClue() {
         val game = checkNotNull(rootService.currentGame)
@@ -295,6 +290,10 @@ class EndGameTest {
         assertEquals(testPlayer1, testRefreshable.winner)
     }
 
+    /**
+     * Tests if [GameService.calculatePoints] calculates
+     * [QuestType.COLOR] and [QuestType.NIGHT] properly
+     */
     @Test
     fun endGameCalculatesPointsColorAndNight() {
         val game = checkNotNull(rootService.currentGame)
