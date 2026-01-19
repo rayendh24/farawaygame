@@ -1293,6 +1293,18 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
             handCardsView.clear()
         }
 
+        if(game.isOnlineGame){
+            saveGameButton.isVisible = false
+            //loadGameButton.isVisible = false
+            undoButton.isVisible = false
+            redoButton.isVisible = false
+        }else{
+            saveGameButton.isVisible = true
+            //loadGameButton.isVisible = true
+            undoButton.isVisible = true
+            redoButton.isVisible = true
+        }
+
         updateButtons()
     }
 
