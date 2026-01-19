@@ -266,8 +266,8 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         val game = checkNotNull(rootService.currentGame) { "Game is not initialized yet!" }
         val state = checkNotNull(game.currentState) { "There is no game running!" }
 
-        val resource = checkNotNull(javaClass.getResource("/faraway_cards.json")){
-            "Could not find faraway_cards.json in resources"
+        val resource = checkNotNull(javaClass.getResource("/faraway_cards_v2.json")){
+            "Could not find faraway_cards_v2.json in resources"
         }
         val jsonContent = resource.readText()
 
@@ -286,8 +286,8 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         val game = checkNotNull(rootService.currentGame) { "Game is not initialized yet!" }
         val state = checkNotNull(game.currentState) { "There is no game running!" }
 
-        val resource = checkNotNull(javaClass.getResource("/faraway_cards.json")){
-            "Could not find faraway_cards.json in resources"
+        val resource = checkNotNull(javaClass.getResource("/faraway_cards_v2.json")){
+            "Could not find faraway_cards_v2.json in resources"
         }
         val jsonContent = resource.readText()
 

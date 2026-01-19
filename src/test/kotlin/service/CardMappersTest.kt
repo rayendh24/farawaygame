@@ -245,7 +245,7 @@ class CardMappersTest {
     @JvmStatic
     @BeforeAll
     fun loadCards() {
-      val jsonString = File("src/main/resources/faraway_cards.json").readText()
+      val jsonString = File("src/main/resources/faraway_cards_v2.json").readText()
       cards = Json.decodeFromString(jsonString)
     }
   }
