@@ -1,5 +1,5 @@
 package service
-
+import service.network.*
 import entity.*
 
 /**
@@ -78,5 +78,10 @@ interface Refreshable {
     /**
      * Resets the view after adding, deleting or editing a player.
      */
-    fun refreshAfterPlayerAdjustment() {}
+    fun refreshAfterPlayerJoinedOrLeft() {}
+
+    /**
+     * Resets the view after Connecting to a network game
+     */
+    fun refreshAfterConnectionStateChange(newState: ConnectionState) {}
 }
