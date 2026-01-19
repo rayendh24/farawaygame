@@ -18,7 +18,7 @@ class GameFinishedMenuScene(
     private val backgroundImage = Label(
         width = 1920,
         height = 1080,
-        visual = ImageVisual("MenuBackground.png").apply { transparency = 0.5 },
+        visual = ImageVisual("backgrounds/main_Background.png").apply { transparency = 0.5 },
     )
 
 

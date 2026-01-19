@@ -46,7 +46,7 @@ class FarawayApplication : BoardGameApplication("FarAway"), Refreshable {
 
     val farAwayScene = FarAwayScene(this, rootService)
 
-//  val gameFinishedMenuScene = GameFinishedMenuScene(this, rootService)
+    val gameFinishedMenuScene = GameFinishedMenuScene()
 
     init {
         loadFont("font/Inter.ttf", "Inter", Font.FontWeight.EXTRA_BOLD)
@@ -63,7 +63,7 @@ class FarawayApplication : BoardGameApplication("FarAway"), Refreshable {
 //            gameFinishedMenuScene
             )
 
-        showMenuScene(lobbyScene)
+        showMenuScene(gameFinishedMenuScene)
 
     }
 
@@ -73,7 +73,7 @@ class FarawayApplication : BoardGameApplication("FarAway"), Refreshable {
     }
 
     override fun refreshAfterEndGame(winner: Player?){
-        //showMenuScene(gameFinishedMenuScene)
+        showMenuScene(gameFinishedMenuScene)
     }
 
     /**
