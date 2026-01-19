@@ -408,9 +408,17 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
             width = 240,
             height = 62,
             text = "SAVE GAME",
-            font = Font(size = 16, color = Color(58, 33, 62))
-        ).apply {
-            visual = ColorVisual(235, 92, 32)
+            font = Font(
+                size = 16,
+                color = Color(0x3A213E),
+                family = "Inter",
+                fontWeight = Font.FontWeight.EXTRA_BOLD
+            )        ).apply {
+            visual = ImageVisual("buttons/blankButton02.png")
+            isVisible = true
+            onMouseClicked = {
+                rootService.playerActionService.saveGame()
+            }
         }
 
         private val undoButton = Button(
@@ -419,9 +427,17 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
             width = 240,
             height = 62,
             text = "UNDO",
-            font = Font(size = 16, color = Color(58, 33, 62))
-        ).apply {
-            visual = ColorVisual(235, 92, 32)
+            font = Font(
+                size = 16,
+                color = Color(0x3A213E),
+                family = "Inter",
+                fontWeight = Font.FontWeight.EXTRA_BOLD
+            )        ).apply {
+            visual = ImageVisual("buttons/blankButton02.png")
+            isVisible = true
+            onMouseClicked = {
+                rootService.playerActionService.undo()
+            }
         }
 
         private val redoButton = Button(
@@ -430,9 +446,17 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
             width = 240,
             height = 62,
             text = "REDO",
-            font = Font(size = 16, color = Color(58, 33, 62))
-        ).apply {
-            visual = ColorVisual(235, 92, 32)
+            font = Font(
+                size = 16,
+                color = Color(0x3A213E),
+                family = "Inter",
+                fontWeight = Font.FontWeight.EXTRA_BOLD
+            )        ).apply {
+            visual = ImageVisual("buttons/blankButton02.png")
+            isVisible = true
+            onMouseClicked = {
+                rootService.playerActionService.redo()
+            }
         }
 
         private val titleFarAway = Label(
@@ -536,9 +560,6 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
 
     }
 
-    private fun resetHighlight() {
-        playerButtons.forEach { it.opacity = 1.0 }
-    }
 
     private val playerButtons = listOf(
         playerButton01,
@@ -843,7 +864,7 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
                 startY = 48,
                 maxPerRow = 4
             ){
-                clickedCard, cardView ->
+                _, cardView ->
 
                 cardView.isDisabled = true
                 cardView.opacity = 1.0
@@ -987,6 +1008,7 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
             Phase.SELECT_STARTING_HAND -> "TAKE CARDS"
             else -> "SELECT"
         }
+
     }
 
     private fun updateHandcards() {
@@ -1015,7 +1037,6 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
     private fun updateStory() {
         val game = checkNotNull(rootService.currentGame)
         val state = checkNotNull(game.currentState)
-        val phase = checkNotNull(state.phase)
 
         val currentPlayer =
             state.players[state.currentPlayer % state.players.size]
@@ -1142,8 +1163,6 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
     override fun refreshAfterStartGame() {
         val game = checkNotNull(rootService.currentGame)
         val state = checkNotNull(game.currentState)
-        val currentPlayer =
-            state.players[state.currentPlayer % state.players.size]
 
         updatePlayerHead()
 
@@ -1158,6 +1177,18 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
 
         if(!app.advancedMode){
             updateHandcards()
+        }
+
+        if(game.isOnlineGame){
+            saveGameButton.isVisible = false
+            //loadGameButton.isVisible = false
+            undoButton.isVisible = false
+            redoButton.isVisible = false
+        }else{
+            saveGameButton.isVisible = true
+            //loadGameButton.isVisible = true
+            undoButton.isVisible = true
+            redoButton.isVisible = true
         }
 
         updateButtons()
@@ -1191,14 +1222,12 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
 
     override fun refreshAfterEndPhase(phase: Phase) {
         val game = checkNotNull(rootService.currentGame)
-        val state = checkNotNull(game.currentState)
 
         when (phase) {
 
             // Happens during SELECT_STARTING_HAND -> PLAY_HAND_CARD phase change
             Phase.PLAY_HAND_CARD -> {
-                val currentPlayer =
-                    state.players[state.currentPlayer % state.players.size]
+
 
                 // Make sure middle is cleared
                 updateMiddleSection()
@@ -1239,6 +1268,44 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
                 // no UI change needed currently
             }
         }
+    }
+
+    private fun loadCompleteUI(){
+        val game = checkNotNull(rootService.currentGame)
+        val state = checkNotNull(game.currentState)
+        val currentPlayer = state.players[state.currentPlayer % state.players.size]
+
+        selectedCards.clear()
+        actionButton.isDisabled = true
+
+        initializeSanctuaryStackView(state.drawPileSanctuary, sanctuaryStack, 90.0, 138.0)
+        initializeRegionStackView(state.drawPileRegion, regionStack, 206.0 )
+
+        updateMiddleSection()
+        updatePlayerHead()
+
+        updateStory()
+        showPlayerSanctuaryArea(currentPlayer.playedSanctuaryCards)
+
+        if(state.phase != Phase.SELECT_STARTING_HAND){
+            updateHandcards()
+        }else{
+            handCardsView.clear()
+        }
+
+        if(game.isOnlineGame){
+            saveGameButton.isVisible = false
+            //loadGameButton.isVisible = false
+            undoButton.isVisible = false
+            redoButton.isVisible = false
+        }else{
+            saveGameButton.isVisible = true
+            //loadGameButton.isVisible = true
+            undoButton.isVisible = true
+            redoButton.isVisible = true
+        }
+
+        updateButtons()
     }
 
 
@@ -1306,14 +1373,14 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
     }
 
     override fun refreshAfterUndo() {
-        // todo alles aktualisieren
+        loadCompleteUI()
     }
 
     override fun refreshAfterRedo() {
-        // todo alles aktualisieren
+        loadCompleteUI()
     }
 
     override fun refreshAfterLoadGame() {
-        // todo alles aktualisieren
+        loadCompleteUI()
     }
 }
