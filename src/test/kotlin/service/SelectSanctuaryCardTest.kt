@@ -151,6 +151,28 @@ class SelectSanctuaryCardTest {
     }
 
     /**
+     * Tests if the remaining [SanctuaryCard]s are sent back to 
+     * [GameState.drawPileSanctuary] if player's hand is not empty
+     */
+    @Test
+    fun selectSanctuaryCardSendsSancturiesToPile() {
+        val game = checkNotNull(rootService.currentGame)
+        val state = checkNotNull(game.currentState)
+        val player1 = state.players[0]
+
+        player1.playedRegionCards.add(testRegionCard1)
+        player1.playedRegionCards.add(testRegionCard2)
+        player1.selectableSanctuaryCards.add(testSanctuaryCard2)
+
+        rootService.playerActionService.selectSanctuaryCard(testSanctuaryCard1)
+
+        assertTrue(testSanctuaryCard1 in player1.playedSanctuaryCards)
+        assertEquals(1, state.drawPileSanctuary.size, "Sanctuary Card should've been sent to the draw pile")
+        assertEquals(testSanctuaryCard2, state.drawPileSanctuary[0])
+        assertEquals(0, player1.selectableSanctuaryCards.size)
+    }
+
+    /**
     * Tests if the function calls [Refreshable.refreshAftersSelectSanctuaryCard]
     */
     @Test
