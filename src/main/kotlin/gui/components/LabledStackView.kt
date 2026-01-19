@@ -25,7 +25,7 @@ class LabeledStackView(posX: Number, posY: Number, width: Number, height: Number
     init {
 
         visual = CompoundVisual(
-            ColorVisual(Color(255, 255, 255)).apply { style.borderRadius = BorderRadius.MEDIUM },
+            ColorVisual(Color(255, 255, 255)).apply { style.borderRadius = BorderRadius.LARGE },
             TextVisual(label)
         ).apply {
             if (rotate) rotation = 180.0

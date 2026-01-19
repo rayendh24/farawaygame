@@ -1,6 +1,7 @@
 package gui
 
 import entity.*
+import tools.aqua.bgw.style.BorderRadius
 import tools.aqua.bgw.visual.ColorVisual
 import tools.aqua.bgw.visual.ImageVisual
 import tools.aqua.bgw.visual.Visual
@@ -23,9 +24,13 @@ class CardImageLoader {
 
             if (card is RegionCard) {
 
-                ImageVisual(path = fileName)
+                ImageVisual(path = fileName).apply {
+                    style.borderRadius = BorderRadius.LARGE
+                }
             } else {
-                ImageVisual(path = fileName)
+                ImageVisual(path = fileName).apply {
+                    style.borderRadius = BorderRadius.LARGE
+                }
 
             }
         } catch (e: Exception) {
