@@ -15,7 +15,7 @@ class BotService(private val rootService: RootService) {
      * A map linking difficulty levels to specific bot strategies.
      * Key: Difficulty level (Int). Value: The BotStrategy instance.
      */
-    private val strategies = mapOf(
+    private val strategies: Map<Int, BotStrategy> = mapOf(
         1 to RandomBot()
         // we can add more Bot hier as different difficulties later
     )
@@ -65,7 +65,7 @@ class BotService(private val rootService: RootService) {
                 is PlayRegionCard -> service.playRegionCard(action.card)
                 is SelectSanctuaryCard -> service.selectSanctuaryCard(action.card)
                 is SelectRegionCard -> service.selectRegionCard(action.card)
-                is Pass -> { /* Do nothing */ }
+                is Pass -> rootService.gameService.endTurn()
             }
         } catch (e: Exception) {
             println("Bot Execution Error: ${e.message}")
