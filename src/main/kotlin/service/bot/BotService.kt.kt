@@ -40,12 +40,12 @@ class BotService(private val rootService: RootService) {
         val botBrain = strategies[difficulty] ?: RandomBot()
 
         // 3. Make decision
-        val action = botBrain.decide(state, playerIndex)
+        val actions = botBrain.decide(state, playerIndex)
 
         // 4. Execute
-        if (action is Pass) return false
+        if (actions.isEmpty()) return false
 
-        execute(action)
+        actions.forEach { execute(it) }
         return true
     }
 

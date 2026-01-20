@@ -15,5 +15,5 @@ interface BotStrategy {
      * @param playerIndex The index of the bot in the player list, so the bot knows who it is.
      * @return A [BotAction] object representing the decision the bot has made.
      */
-    fun decide(state: GameState, playerIndex: Int): BotAction
+    fun decide(state: GameState, playerIndex: Int): List<BotAction>
 }

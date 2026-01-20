@@ -15,26 +15,27 @@ class RandomBot : BotStrategy {
      * @param playerIndex The index of this bot in the players list.
      * @return A valid [BotAction] (or [Pass] if no action is possible).
      */
-    override fun decide(state: GameState, playerIndex: Int): BotAction {
+    override fun decide(state: GameState, playerIndex: Int): List<BotAction> {
         val player = state.players[playerIndex % state.players.size]
-
-        return when (state.phase) {
+        val actions = mutableListOf<BotAction>()
+        when (state.phase) {
 
             Phase.SELECT_STARTING_HAND -> {
                 val selected = player.hand.take(3)
-                SelectStartingHand(selected)
+                actions += SelectStartingHand(selected)
             }
 
             Phase.PLAY_HAND_CARD -> {
-                PlayRegionCard(player.hand.random())
+                actions += PlayRegionCard(player.hand.random())
             }
 
             Phase.SELECT_CARDS -> {
                 if (player.selectableSanctuaryCards.isNotEmpty()) {
-                    SelectSanctuaryCard(player.selectableSanctuaryCards.random())
+                    actions += SelectSanctuaryCard(player.selectableSanctuaryCards.random())
                 }
-                SelectRegionCard(state.availableRegionCards.random())
+                actions += SelectRegionCard(state.availableRegionCards.random())
             }
         }
+        return actions
     }
 }
