@@ -184,7 +184,7 @@ class NetworkService(private val rootService: RootService): AbstractRefreshingSe
     }
 
     internal fun playerJoinedOrLeft(){
-        onAllRefreshables { `refreshAfterPlayerAdjustment(){}`() }
+        onAllRefreshables { refreshAfterPlayerAdjustment() }
     }
 
 }
