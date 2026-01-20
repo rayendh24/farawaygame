@@ -1,6 +1,7 @@
 package service
 
 import entity.FarawayGame
+import service.network.NetworkService
 
 
 /**
@@ -15,6 +16,10 @@ class RootService {
     /** Service layer class providing the logic for the possible actions a player can
      * perform in Faraway: */
     val playerActionService = PlayerActionService(this)
+
+    /** Service layer class providing the network for the possible actions a player can
+     * perform in Faraway: */
+    val networkService = NetworkService(this)
 
     /**
      * The currently active game. It can be `null` if it has not yet started.

@@ -95,7 +95,7 @@ class NetworkClient(clientName: String, server: String, secret: String,
     /**
      *
      */
-    // @GameActionReceiver braucht man das und sender?
+    @GameActionReceiver //todo surpress
     fun onInitReceived(message: InitMessage, sender: String){
         networkService.startJoinedGame(message)
     }

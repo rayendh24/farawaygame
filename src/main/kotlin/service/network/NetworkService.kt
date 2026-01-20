@@ -64,7 +64,7 @@ class NetworkService(private val rootService: RootService): AbstractRefreshingSe
         check(connectionState == ConnectionState.DISCONNECTED)
         {"Can't host a game when already connected to an other game"}
 
-        val clientName = "Client"
+        val clientName = "Client" //todo eingabe name
         val newClient = NetworkClient(clientName, server, secret, this)
 
         return if(newClient.connect()){
@@ -108,17 +108,25 @@ class NetworkService(private val rootService: RootService): AbstractRefreshingSe
         if(advancedHandCards){
             rootService.gameService.startGame(players, botDifficulties, playerTypes, true)
             val game = checkNotNull(rootService.currentGame)
+            val state = checkNotNull(game.currentState)
 
-            // val message = InitMessage() //todo fix the message
-            //client.sendGameActionMessage(message)
+            val message = InitMessage(state.players.map {player -> player.name to player.hand.map {it.id}},
+                state.drawPileRegion.map {it.id},
+                state.drawPileSanctuary.map {it.id},
+                true)
+            client.sendGameActionMessage(message)
             setConnectionState(ConnectionState.SELECT_ADVANCED_MODE_CARDS)
 
         } else {
             rootService.gameService.startGame(players, botDifficulties, playerTypes, false)
             val game = checkNotNull(rootService.currentGame)
+            val state = checkNotNull(game.currentState)
 
-            // val message = InitMessage() //todo fix the message
-            //client.sendGameActionMessage(message)
+            val message = InitMessage(state.players.map {player -> player.name to player.hand.map {it.id}},
+                state.drawPileRegion.map {it.id},
+                state.drawPileSanctuary.map {it.id},
+                false)
+            client.sendGameActionMessage(message)
 
             //todo if statement: my turn, others turn
         }
@@ -136,12 +144,20 @@ class NetworkService(private val rootService: RootService): AbstractRefreshingSe
         //todo receive message an reconstruct game
     }
 
-    //gebraucht? nirgendswo in der state machine zu sehen
+
     /**
      *
      */
-    fun sendSelectedStartingHand(){
-        //
+    fun sendSelectedStartingHand(handCards: List<RegionCard>){
+        require(connectionState == ConnectionState.SELECT_ADVANCED_MODE_CARDS){
+            "Cant send if it is not your turn."
+        }
+
+        val client = checkNotNull(currentClient) {"Client was null"}
+
+        val message = SelectedStartingHandMessage(handCards.map {it.id})
+
+        client.sendGameActionMessage(message)
     }
 
     /**
@@ -154,21 +170,50 @@ class NetworkService(private val rootService: RootService): AbstractRefreshingSe
     /**
      *
      */
-    fun sendSelectedRegionCard(){
-        //
+    fun sendSelectedRegionCard(regionCard: RegionCard){
+        require(connectionState == ConnectionState.PLAYING_SELECT_REGION_CARD){
+            "Cant send if it is not your turn."
+        }
+
+        val game = checkNotNull(rootService.currentGame)
+        val client = checkNotNull(currentClient) {"Client was null"}
+
+        val message = SelectedRegionCardMessage(regionCard.id)
+
+        client.sendGameActionMessage(message)
+
+        setConnectionState(ConnectionState.PLAYING_WAITING_FOR_OPPONENT)
     }
 
     /**
      *
      */
     fun receiveSelectedRegionCard(message: SelectedRegionCardMessage){
-        //
+        require(connectionState == ConnectionState.PLAYING_WAITING_FOR_OPPONENT) {
+            "Unexpected Message, it is not your opponents turn"
+
+            val game = checkNotNull(rootService.currentGame) {"No game is currently running"}
+        }
     }
 
     /**
      *
      */
-    fun sendOnPhaseTwo(){
+    fun sendOnPhaseTwo(sanctuaryCard: SanctuaryCard?, regionCard: RegionCard){
+        require(connectionState == ConnectionState.PLAYING_PHASE_TWO){
+            "Cant send if it is not your turn."
+        }
+
+        val client = checkNotNull(currentClient) {"Client was null"}
+
+        if(sanctuaryCard != null) {
+            val message = PhaseTwoMessage(sanctuaryCard.id, regionCard.id)
+            client.sendGameActionMessage(message)
+        } else{
+            val message = PhaseTwoMessage(null, regionCard.id)
+            client.sendGameActionMessage(message)
+        }
+        setConnectionState(ConnectionState.PLAYING_WAITING_FOR_OPPONENT)
     }
 
     /**
