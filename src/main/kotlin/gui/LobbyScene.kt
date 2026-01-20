@@ -340,13 +340,30 @@ class LobbyScene(
 
 
     private fun updatePlayerSetupViews() {
+
+        val currentNames = playerNames.map {it.trim()}
+
+        val sortedName = currentNames.filter { it.isNotBlank() }.sorted()
+
         playerSetupViews.forEachIndexed { index, view ->
             view.isVisible = index < playerCount
+
 
             val isLastVisible = (index == playerCount - 1)
 
             view.addButton.isVisible = isLastVisible && playerCount < playerSetupViews.size
             view.removeButton.isVisible = isLastVisible && playerCount > 2
+
+            if(index < playerNames.size){
+                val fullName = playerNames[index]
+                val name = fullName.trim()
+
+                val avatarIndex = if(name.isNotBlank()){
+                    sortedName.indexOf(name) + 1
+                }else{
+                    index + 1
+                }
+            }
         }
     }
 
