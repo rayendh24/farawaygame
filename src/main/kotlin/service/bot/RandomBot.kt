@@ -34,7 +34,6 @@ class RandomBot : BotStrategy {
                     SelectSanctuaryCard(player.selectableSanctuaryCards.random())
                 }
                 SelectRegionCard(state.availableRegionCards.random())
-
             }
         }
     }
