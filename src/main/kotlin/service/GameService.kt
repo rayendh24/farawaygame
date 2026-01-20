@@ -267,8 +267,8 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         val game = checkNotNull(rootService.currentGame) { "Game is not initialized yet!" }
         val state = checkNotNull(game.currentState) { "There is no game running!" }
 
-        val resource = checkNotNull(javaClass.getResource("/faraway_cards.json")){
-            "Could not find faraway_cards.json in resources"
+        val resource = checkNotNull(javaClass.getResource("/faraway_cards_v2.json")){
+            "Could not find faraway_cards_v2.json in resources"
         }
         val jsonContent = resource.readText()
 
@@ -287,8 +287,8 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         val game = checkNotNull(rootService.currentGame) { "Game is not initialized yet!" }
         val state = checkNotNull(game.currentState) { "There is no game running!" }
 
-        val resource = checkNotNull(javaClass.getResource("/faraway_cards.json")){
-            "Could not find faraway_cards.json in resources"
+        val resource = checkNotNull(javaClass.getResource("/faraway_cards_v2.json")){
+            "Could not find faraway_cards_v2.json in resources"
         }
         val jsonContent = resource.readText()
 
@@ -350,7 +350,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
 
             val scoreList = calculateScoreBreakdown(player)
 
-            player.score += scoreList.sum()
+            player.score = scoreList.sum()
         }
     }
     /**
@@ -395,16 +395,16 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
 
             val totalResources = countResources(allCards)
 
+            var points = 0
             for (sanctuary in sanctuaries) {
 
-                var points = 0
                 // Sanctuaries usually have no conditions, but the helper handles empty lists
                 if (areConditionsMet(sanctuary.symbol, totalResources.symbols)){
                     points += evaluateQuest(sanctuary, totalResources)
                 }
-                scoreList.add(points)
             }
-
+            // Since we only have one spot for sanctuaries, we add the sum of it to the scoreList
+           scoreList.add(points)
            return scoreList
         }
     }
