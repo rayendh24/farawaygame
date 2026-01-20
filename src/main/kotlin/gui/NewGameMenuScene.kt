@@ -9,7 +9,10 @@ import tools.aqua.bgw.core.Color
 import tools.aqua.bgw.util.Font
 import tools.aqua.bgw.visual.ImageVisual
 
-
+/**
+ * Contains the components for the menu scene that allows players to 
+ * join,host online games and load or create local games
+ */
 class NewGameMenuScene(private val app: FarawayApplication, private val rootService: RootService) : MenuScene(1920, 1080), Refreshable {
 
     private val sceneBackground = Label(
@@ -130,6 +133,9 @@ class NewGameMenuScene(private val app: FarawayApplication, private val rootServ
         )
     }
 
+    /**
+     * Hides our menu scene and displays our game scene
+     */
     override fun refreshAfterLoadGame(){
         app.hideMenuScene()
         app.showGameScene(app.farAwayScene)
