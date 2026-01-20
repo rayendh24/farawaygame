@@ -17,6 +17,7 @@ import tools.aqua.bgw.core.BoardGameApplication.Companion.loadFont
 import tools.aqua.bgw.style.BorderRadius
 import tools.aqua.bgw.visual.ImageVisual
 import tools.aqua.bgw.visual.Visual
+import java.awt.Image
 
 
 class FarAwayScene(private val app: FarawayApplication, private val rootService: RootService) :
@@ -666,6 +667,11 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
          */
 
         playerButtons.forEachIndexed { index, button ->
+            try {
+                button.visual = ImageVisual("avatar/${index + 1}.png")
+            }catch(e: Exception){
+                button.visual = ColorVisual.RED
+            }
             button.onMouseClicked = {
                 val game = checkNotNull(rootService.currentGame)
                 val state = checkNotNull(game.currentState)
@@ -1167,14 +1173,6 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
                 val label = playerNameText[index]
 
                 button.posX = startX + (index * gapX)
-
-                val avatarPath = "avatar/${player.avatarIndex}.png"
-
-                try {
-                    button.visual = ImageVisual(avatarPath)
-                } catch (e: Exception) {
-                    button.visual = ColorVisual.RED
-                }
 
                 label.posX = button.posX + 10
                 label.posY = button.posY + 105
