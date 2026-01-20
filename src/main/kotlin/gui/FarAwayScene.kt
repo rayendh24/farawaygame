@@ -968,6 +968,7 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
         val game = checkNotNull(rootService.currentGame)
         val state = checkNotNull(game.currentState)
         val phase = state.phase
+        val currentPlayer = state.players[state.currentPlayer % state.players.size]
 
         if (selectedCards.isNotEmpty()) {
 
@@ -997,7 +998,7 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
                     val regionCards = selectedCards.filterIsInstance<RegionCard>()
 
                     if (regionCards.size == 3) {
-                        rootService.playerActionService.selectStartHand(regionCards)
+                        rootService.playerActionService.selectStartHand(regionCards, currentPlayer)
                     }
                 }
             }

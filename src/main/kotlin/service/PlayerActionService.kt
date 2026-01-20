@@ -38,18 +38,17 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
      * @throws IllegalStateException If the game is not initialized or active (optionally use require not throw)
      * @throws IllegalArgumentException If the list size is incorrect or contains invalid cards.
      */
-    fun selectStartHand(handCards: List<RegionCard>) {
+    fun selectStartHand(handCards: List<RegionCard>, currentPlayer : Player) {
         val game = checkNotNull(rootService.currentGame) { "Game is not initialized yet!" }
         val currentState = checkNotNull(game.currentState) { "There is no game running!" }
-        val player = currentState.players[currentState.currentPlayer % currentState.players.size]
 
         require(currentState.phase == Phase.SELECT_STARTING_HAND)
         require(handCards.size == 3) { "Amount of selected hand cards must be 3." }
-        require(player.hand.containsAll(handCards)) { "Selected card(s) are not in player's hand." }
+        require(currentPlayer.hand.containsAll(handCards)) { "Selected card(s) are not in player's hand." }
 
-        val unselectedCards = player.hand.filter { it !in handCards }
+        val unselectedCards = currentPlayer.hand.filter { it !in handCards }
 
-        player.hand.removeAll(unselectedCards)
+        currentPlayer.hand.removeAll(unselectedCards)
         currentState.drawPileRegion.addAll(unselectedCards)
 
         val clonedState = currentState.clone()

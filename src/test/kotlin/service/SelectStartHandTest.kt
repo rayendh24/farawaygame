@@ -79,7 +79,7 @@ class SelectStartHandTest {
      */
     @Test
     fun testSelectHandSuccess() {
-        rootService.playerActionService.selectStartHand(listOf(regionCard1, regionCard2, regionCard3))
+        rootService.playerActionService.selectStartHand(listOf(regionCard1, regionCard2, regionCard3), player1)
         val unselectedCards = listOf<RegionCard>(regionCard4, regionCard5)
         assertEquals(3, player1.hand.size)
         assertTrue(gameState.drawPileRegion.containsAll(unselectedCards))
@@ -92,7 +92,8 @@ class SelectStartHandTest {
     fun testSelectMoreThanThree() {
         assertFailsWith<IllegalArgumentException> {
             rootService.playerActionService.selectStartHand(
-                listOf(regionCard1, regionCard2, regionCard3, regionCard4)
+                listOf(regionCard1, regionCard2, regionCard3, regionCard4),
+                player1
             )
         }
         assertEquals(5, player1.hand.size)
@@ -113,7 +114,8 @@ class SelectStartHandTest {
         )
         assertFailsWith<IllegalArgumentException> {
             rootService.playerActionService.selectStartHand(
-                listOf(regionCard1, regionCard2, regionCard6)
+                listOf(regionCard1, regionCard2, regionCard6),
+                player1
             )
         }
         val unselectedCards = listOf<RegionCard>(regionCard4, regionCard5)
