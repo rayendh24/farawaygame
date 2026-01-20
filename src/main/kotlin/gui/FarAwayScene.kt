@@ -1033,7 +1033,7 @@ class FarAwayScene(
     private fun isClickable(card: FarawayCardView): Boolean {
         val game = checkNotNull(rootService.currentGame)
         val state = checkNotNull(game.currentState)
-        val phase = checkNotNull(state.phase)
+        val phase = state.phase
 
         if (phase == Phase.SELECT_STARTING_HAND) {
             return card.parent == selectableCardArea
@@ -1051,7 +1051,7 @@ class FarAwayScene(
     private fun handleSelectedCards(clickedCard: Card, clickedView: FarawayCardView) {
         val game = checkNotNull(rootService.currentGame)
         val state = checkNotNull(game.currentState)
-        val phase = checkNotNull(state.phase)
+        val phase = state.phase
 
 
         if (!isClickable(clickedView)) return
@@ -1089,7 +1089,7 @@ class FarAwayScene(
     private fun updateSelection() {
         val game = checkNotNull(rootService.currentGame)
         val state = checkNotNull(game.currentState)
-        val phase = checkNotNull(state.phase)
+        val phase = state.phase
 
         val views = when (phase) {
             Phase.SELECT_STARTING_HAND, Phase.SELECT_CARDS ->
@@ -1110,7 +1110,7 @@ class FarAwayScene(
     private fun updateButtons() {
         val game = checkNotNull(rootService.currentGame)
         val state = checkNotNull(game.currentState)
-        val phase = checkNotNull(state.phase)
+        val phase = state.phase
 
         // todo unterscheide online / offline game
 
@@ -1125,7 +1125,7 @@ class FarAwayScene(
     private fun updateHandcards() {
         val game = checkNotNull(rootService.currentGame)
         val state = checkNotNull(game.currentState)
-        val phase = checkNotNull(state.phase)
+        val phase = state.phase
 
         val currentPlayer =
             state.players[state.currentPlayer % state.players.size]
@@ -1438,7 +1438,7 @@ class FarAwayScene(
     override fun refreshAfterSelectRegionCard(regionCard: RegionCard) {
         val game = checkNotNull(rootService.currentGame)
         val state = checkNotNull(game.currentState)
-        val phase = checkNotNull(state.phase)
+        val phase = state.phase
         val currentPlayer =
             state.players[state.currentPlayer % state.players.size]
 
