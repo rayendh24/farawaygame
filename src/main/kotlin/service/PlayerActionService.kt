@@ -47,14 +47,14 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
         require(handCards.size == 3) { "Amount of selected hand cards must be 3." }
         require(player.hand.containsAll(handCards)) { "Selected card(s) are not in player's hand." }
 
+        val clonedState = currentState.clone()
+        game.undoStack.add(clonedState)
+
         val unselectedCards = player.hand.filter { it !in handCards }
 
         player.hand.removeAll(unselectedCards)
         currentState.drawPileRegion.addAll(unselectedCards)
 
-        val clonedState = currentState.clone()
-
-        game.undoStack.add(clonedState)
 
         rootService.gameService.endTurn()
         onAllRefreshables { refreshAfterSelectRegionCard(handCards.first()) }
@@ -85,12 +85,15 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
         require(currentState.phase == Phase.PLAY_HAND_CARD)
         val currentPlayer = currentState.players[currentState.currentPlayer % currentState.players.size]
         require(regionCard in currentPlayer.hand) { "Played region card was not in player's hand!" }
+
+        val clonedState = currentState.clone()
+        game.undoStack.add(clonedState)
+
         currentPlayer.hand.remove(regionCard)
         currentPlayer.playedRegionCards.add(regionCard)
         currentPlayer.playedRegionNr = regionCard.regionTime
         println("${currentPlayer.name} played a region card.")
-        val clonedState = currentState.clone()
-        game.undoStack.add(clonedState)
+
 
         onAllRefreshables { refreshAfterPlayCard(regionCard) }
         rootService.gameService.endTurn()
@@ -131,6 +134,10 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
             "Sanctuaries cannot be played (or owned) in the first round "
         }
 
+        //save state for undo
+        val clonedState = currentState.clone()
+        game.undoStack.add(clonedState)
+
         val currentPlayerIndex = currentState.currentPlayer % currentState.players.size
         val currentPlayer = currentState.players[currentPlayerIndex]
 
@@ -143,9 +150,6 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
             "Player does not have this sanctuary card."
         }
 
-        //save state for undo
-        val clonedState = currentState.clone()
-        game.undoStack.add(clonedState)
 
         //move card from Selectable --> played
         currentPlayer.playedSanctuaryCards.add(sanctuaryCard)
@@ -188,13 +192,13 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
         }
 
         require(regionCard in currentState.availableRegionCards) { "Selected region card should be in game field!" }
-        val currentPlayer = currentState.players[currentState.currentPlayer % currentState.players.size]
-        currentState.availableRegionCards.remove(regionCard)
-        currentPlayer.hand.add(regionCard)
 
         val clonedState = currentState.clone()
         game.undoStack.add(clonedState)
 
+        val currentPlayer = currentState.players[currentState.currentPlayer % currentState.players.size]
+        currentState.availableRegionCards.remove(regionCard)
+        currentPlayer.hand.add(regionCard)
 
         println("${currentPlayer.name} selected the card $regionCard")
         onAllRefreshables { refreshAfterSelectRegionCard(regionCard) }
