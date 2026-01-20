@@ -1410,11 +1410,6 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
     }
 
 
-    override fun refreshAfterEndGame(winner: Player?) {
-        // todo punkte berechnen
-        // todo result scene anzeigen
-    }
-
 
     override fun refreshAfterSelectRegionCard(regionCard: RegionCard) {
         val game = checkNotNull(rootService.currentGame)
