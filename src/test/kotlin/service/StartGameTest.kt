@@ -26,7 +26,6 @@ class StartGameTest {
   private lateinit var playerNames : List<String>
   private lateinit var botDifficulties : List<Int?>
   private lateinit var playerTypes : List<PlayerType>
-
   /**
    * This function sets up data we use for the tests
    */
@@ -41,7 +40,6 @@ class StartGameTest {
     playerNames             = listOf("Phoenix Wright", "Miles Edgeworth")
     botDifficulties         = listOf(null,null)
     playerTypes             = listOf(PlayerType.LOCAL, PlayerType.LOCAL)
-
     testRefreshable.reset()
 
   }
