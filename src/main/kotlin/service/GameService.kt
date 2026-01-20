@@ -122,7 +122,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
     /**
      * Ends the turn active player's turn. The game then immediately switches to the next
     player. If all players were active in the phase, endPhase() is called.
-     * Additionally refillSelectableSanctuaryCards() is called if:
+     * Additionally, refillSelectableSanctuaryCards() is called if:
      * - during PLAY_HAND_CARD, the player is the last one on their turn
      * - during SELECT_CARDS, the player is not the last one on their turn
      *
@@ -334,19 +334,8 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
     }
 
     /**
-     * Calculates and updates the final score for all players according to the Faraway scoring rules.
-     *
-     * This method iterates through each player's playedRegionCards and scores RegionCards and SanctuaryCards:
-     * 1. RegionCards: Iterates from the 8th card down to the 1st. For each card,
-     *    it creates a specific "visibility window" (current card + later cards + sanctuaries) to determine
-     *    if prerequisites are met and to calculate the points.
-     * 2. SanctuaryCards: Calculates points for all Sanctuary cards based on the resources
-     *    available from all played cards (all 8 Regions + all Sanctuaries).
-     *
-     * The final calculated value is stored in [Player.score].
-     *
-     * @throws IllegalStateException If the currentGame instance is not initialized or running.
-     * @throws IllegalArgumentException If a player does not hold exactly 8 Region cards.
+     * Calculates and updates the final score for all players.
+     * It uses [calculateScoreBreakdown] to get the detailed list, then sums it up.
      */
     private fun calculatePoints() {
         val game = checkNotNull(rootService.currentGame) { "Game not initialized" }
@@ -354,15 +343,28 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
 
         for (player in state.players) {
 
-            val regions = player.playedRegionCards
-            val sanctuaries = player.playedSanctuaryCards
-
-            require(regions.size == 8) {
+            require(player.playedRegionCards.size == 8) {
                 "Player ${player.name} must have exactly 8 region cards"
             }
 
-            var totalScore = 0
+            val scoreList = calculateScoreBreakdown(player)
 
+            player.score += scoreList.sum()
+        }
+    }
+    /**
+     * Calculates the individual score for every card played by the player.
+     *
+     * The GUI can call this method to get the list of points (Region 1..8, then Sanctuaries)
+     * without needing to store this list in the Player entity.
+     *
+     * @param player The player to calculate scores for.
+     * @return A List<Int> containing the points for each card in calculation order.
+     */
+    internal fun calculateScoreBreakdown(player: Player): List<Int> {
+        val scoreList = mutableListOf<Int>()
+        val regions = player.playedRegionCards
+        val sanctuaries = player.playedSanctuaryCards
             // 1. Score Region Cards (Reverse Order 8 downTo 1)
             for (i in 7 downTo 0) {
 
@@ -377,10 +379,11 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
                 //Gather resources from visible cards
                 val resources = countResources(window)
 
-                //Check prerequisites (conditions) and add points if met
+                var points = 0
                 if(areConditionsMet(card.conditions, resources.symbols)){
-                    totalScore += evaluateQuest(card, resources)
+                    points += evaluateQuest(card, resources)
                 }
+                scoreList.add(points)
             }
 
             // 2. Score Sanctuary Cards
@@ -392,13 +395,16 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
             val totalResources = countResources(allCards)
 
             for (sanctuary in sanctuaries) {
+
+                var points = 0
                 // Sanctuaries usually have no conditions, but the helper handles empty lists
                 if (areConditionsMet(sanctuary.symbol, totalResources.symbols)){
-                    totalScore += evaluateQuest(sanctuary, totalResources)
+                    points += evaluateQuest(sanctuary, totalResources)
                 }
+                scoreList.add(points)
             }
 
-            player.score = totalScore
+           return scoreList
         }
     }
 
@@ -471,6 +477,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
                 // If questBiomes is empty, fall back to the card's own biome.
                 val biomesToCount = if (card.questBiomes.isNotEmpty()) card.questBiomes else listOf(card.biome)
 
+
                 var sum = 0
                 for (b in biomesToCount) {
                     sum += resources.biomes.getOrDefault(b, 0)
@@ -496,4 +503,3 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         }
     }
 
-}
