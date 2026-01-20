@@ -28,8 +28,7 @@ class LobbyScene(
     data class PlayerConfig(
         val name: String,
         val type: PlayerType,
-        val botDifficulty: Int?,
-        val avatarIndex: Int
+        val botDifficulty: Int?
     )
 
     private var randomPlayerOrder = false
@@ -46,8 +45,6 @@ class LobbyScene(
     val botDifficulties = mutableListOf<Int?>()
 
     val playerCount get() = playerTypes.size
-
-    val avatarIndizes = mutableListOf<Int>()
 
     /** Whether this is a hosted game with online players or a fully local game. */
     private var lobbyMode = LobbyMode.LOCAL
@@ -264,8 +261,6 @@ class LobbyScene(
 
         botDifficulties.add(botDifficulty)
 
-        avatarIndizes.add(index + 1)
-
         updatePlayerSetupViews()
     }
 
@@ -279,8 +274,6 @@ class LobbyScene(
         botDifficulties.removeLast()
         playerNames.removeLast()
 
-        avatarIndizes.removeLast()
-
         updatePlayerSetupViews()
     }
 
@@ -293,9 +286,7 @@ class LobbyScene(
             val type = playerTypes[i]
             val botDifficulty = botDifficulties[i]
 
-            val avatarIndex = avatarIndizes[i]
-
-            val player = PlayerConfig(name, type, botDifficulty, avatarIndex)
+            val player = PlayerConfig(name, type, botDifficulty)
 
 
             playerPackage.add(player)
@@ -310,8 +301,6 @@ class LobbyScene(
             playerNames[i] = playerPackage[i].name
             playerTypes[i] = playerPackage[i].type
             botDifficulties[i] = playerPackage[i].botDifficulty
-
-            avatarIndizes[i] = playerPackage[i].avatarIndex
         }
     }
 
@@ -376,7 +365,6 @@ class LobbyScene(
                 playerNames,
                 nullableBotDifficulties,
                 playerTypes,
-                avatarIndizes,
                 app.advancedMode
             )
 
@@ -384,7 +372,6 @@ class LobbyScene(
                 playerNames,
                 nullableBotDifficulties,
                 playerTypes,
-                avatarIndizes,
                 app.advancedMode
             )
 
