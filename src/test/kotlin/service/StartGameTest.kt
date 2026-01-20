@@ -26,8 +26,6 @@ class StartGameTest {
   private lateinit var playerNames : List<String>
   private lateinit var botDifficulties : List<Int?>
   private lateinit var playerTypes : List<PlayerType>
-  private lateinit var playerAvatars : List<Int>
-
   /**
    * This function sets up data we use for the tests
    */
@@ -42,7 +40,6 @@ class StartGameTest {
     playerNames             = listOf("Phoenix Wright", "Miles Edgeworth")
     botDifficulties         = listOf(null,null)
     playerTypes             = listOf(PlayerType.LOCAL, PlayerType.LOCAL)
-    playerAvatars           = listOf(1,2)
     testRefreshable.reset()
 
   }
@@ -56,7 +53,7 @@ class StartGameTest {
     assertThrows<IllegalArgumentException> {
       rootService.gameService.startGame(
         listOf(), botDifficulties, 
-        playerTypes, playerAvatars, false
+        playerTypes, false
       )
     }
   }
@@ -70,7 +67,7 @@ class StartGameTest {
     assertThrows<IllegalArgumentException> {
       rootService.gameService.startGame(
         playerNames, listOf(), 
-        playerTypes, playerAvatars, false
+        playerTypes, false
       )
     }
   }
@@ -84,7 +81,7 @@ class StartGameTest {
     assertThrows<IllegalArgumentException> {
       rootService.gameService.startGame(
         playerNames, botDifficulties, 
-        listOf(), playerAvatars, false
+        listOf(), false
       )
     }
   }
@@ -97,7 +94,7 @@ class StartGameTest {
     assertThrows<IllegalArgumentException> {
       rootService.gameService.startGame(
         playerNames, listOf(null), 
-        playerTypes, playerAvatars, false
+        playerTypes, false
       )
     }
   }
@@ -111,14 +108,14 @@ class StartGameTest {
     assertThrows<IllegalStateException> {
       rootService.gameService.startGame(
         playerNames, listOf(1,1),
-        playerTypes, playerAvatars, false
+        playerTypes, false
       )
     }
 
     assertThrows<IllegalStateException> {
       rootService.gameService.startGame(
         playerNames, botDifficulties,
-        listOf(PlayerType.BOT,PlayerType.BOT), playerAvatars, false
+        listOf(PlayerType.BOT,PlayerType.BOT), false
       )
     }
   }
@@ -128,7 +125,7 @@ class StartGameTest {
    */
   @Test
   fun startGameCreatesRegionCardStack() {
-    rootService.gameService.startGame(playerNames, botDifficulties, playerTypes, playerAvatars, false)
+    rootService.gameService.startGame(playerNames, botDifficulties, playerTypes, false)
 
     val game = checkNotNull(rootService.currentGame)
     val state = checkNotNull(game.currentState)
@@ -146,7 +143,7 @@ class StartGameTest {
    */
   @Test
   fun startGameCreatesSanctuaryCardStack() {
-    rootService.gameService.startGame(playerNames, botDifficulties, playerTypes, playerAvatars, false)
+    rootService.gameService.startGame(playerNames, botDifficulties, playerTypes, false)
 
     val game = checkNotNull(rootService.currentGame)
     val state = checkNotNull(game.currentState)
@@ -160,7 +157,7 @@ class StartGameTest {
    */
   @Test
   fun startGameCreatesPlayersCorrectly() {
-    rootService.gameService.startGame(playerNames, botDifficulties, playerTypes, playerAvatars, false)
+    rootService.gameService.startGame(playerNames, botDifficulties, playerTypes, false)
 
     val game = checkNotNull(rootService.currentGame)
     val state = checkNotNull(game.currentState)
@@ -179,7 +176,7 @@ class StartGameTest {
   @Test
   fun startGameDealsRightAmountOfCardsWithRightPhase() {
     rootService.gameService.startGame(playerNames, botDifficulties,
-    playerTypes, playerAvatars, false
+    playerTypes, false
   )
 
   var game = checkNotNull(rootService.currentGame)
@@ -194,7 +191,7 @@ class StartGameTest {
 
   rootService.gameService.startGame(
     playerNames, botDifficulties,
-    playerTypes, playerAvatars, true
+    playerTypes, true
   )
 
   game  = checkNotNull(rootService.currentGame)
@@ -213,7 +210,7 @@ class StartGameTest {
   fun startGameCallsRefreshable() {
     assertFalse(testRefreshable.refreshAfterStartGameCalled)
     rootService.gameService.
-    startGame(playerNames, botDifficulties, playerTypes, playerAvatars, false)
+    startGame(playerNames, botDifficulties, playerTypes, false)
     assertTrue(testRefreshable.refreshAfterStartGameCalled)
   }
 
@@ -224,7 +221,7 @@ class StartGameTest {
   @Test
   fun startGameFillsTheCenter() {
     rootService.gameService.
-    startGame(playerNames, botDifficulties, playerTypes, playerAvatars, false)
+    startGame(playerNames, botDifficulties, playerTypes, false)
 
     val game  = checkNotNull(rootService.currentGame)
     val state = checkNotNull(game.currentState)
