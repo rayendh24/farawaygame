@@ -181,6 +181,12 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
     fun selectRegionCard(regionCard: RegionCard) {
         val game = checkNotNull(rootService.currentGame) { "Game is not initialized yet!" }
         val currentState = checkNotNull(game.currentState) { "There is no game running!" }
+        // check, this is not the last round:
+        if (currentState.currentRound == 8) {
+            rootService.gameService.endTurn()
+            return
+        }
+
         require(regionCard in currentState.availableRegionCards) { "Selected region card should be in game field!" }
         val currentPlayer = currentState.players[currentState.currentPlayer % currentState.players.size]
         currentState.availableRegionCards.remove(regionCard)
