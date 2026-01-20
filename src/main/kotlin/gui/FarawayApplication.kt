@@ -46,7 +46,7 @@ class FarawayApplication : BoardGameApplication("FarAway"), Refreshable {
 
     val farAwayScene = FarAwayScene(this, rootService)
 
-    val gameFinishedMenuScene = GameFinishedMenuScene()
+    val gameFinishedMenuScene = GameFinishedMenuScene(this, rootService)
 
     init {
         loadFont("font/Inter.ttf", "Inter", Font.FontWeight.EXTRA_BOLD)
@@ -62,8 +62,7 @@ class FarawayApplication : BoardGameApplication("FarAway"), Refreshable {
             farAwayScene,
 //            gameFinishedMenuScene
             )
-
-        showMenuScene(gameFinishedMenuScene)
+        showMenuScene(lobbyScene)
 
     }
 

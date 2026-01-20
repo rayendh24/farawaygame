@@ -1,6 +1,8 @@
 package gui
 
+import entity.Player
 import service.Refreshable
+import service.RootService
 import tools.aqua.bgw.components.uicomponents.Button
 import tools.aqua.bgw.components.uicomponents.Label
 import tools.aqua.bgw.core.Color
@@ -11,7 +13,7 @@ import tools.aqua.bgw.visual.ColorVisual
 import tools.aqua.bgw.visual.ImageVisual
 
 
-class GameFinishedMenuScene(
+class GameFinishedMenuScene(private val app: FarawayApplication, private val rootService: RootService
 ) : MenuScene(background = ColorVisual(255, 255, 255)), Refreshable {
 
 
@@ -116,6 +118,82 @@ class GameFinishedMenuScene(
         visual = ImageVisual("scoreSheet.png")
     )
 
+    private val player1TotalScore = Label(
+        width = 89,
+        height = 89,
+        posX = 704,
+        posY = 853,
+        text = "0",
+        font = Font(size = 52, color = Color(0x664282), fontWeight = Font.FontWeight.BOLD),
+    ).apply {
+        isVisible = false
+    }
+
+    private val player2TotalScore = Label(
+        width = 89,
+        height = 89,
+        posX = 801,
+        posY = 853,
+        text = "0",
+        font = Font(size = 52, color = Color(0x664282), fontWeight = Font.FontWeight.BOLD),
+    ).apply {
+        isVisible = false
+    }
+
+    private val player3TotalScore = Label(
+        width = 89,
+        height = 89,
+        posX = 898,
+        posY = 853,
+        text = "0",
+        font = Font(size = 52, color = Color(0x664282), fontWeight = Font.FontWeight.BOLD),
+    ).apply {
+        isVisible = false
+    }
+
+    private val player4TotalScore = Label(
+        width = 89,
+        height = 89,
+        posX = 994,
+        posY = 853,
+        text = "0",
+        font = Font(size = 52, color = Color(0x664282), fontWeight = Font.FontWeight.BOLD),
+    ).apply {
+        isVisible = false
+    }
+
+    private val player5TotalScore = Label(
+        width = 89,
+        height = 89,
+        posX = 1090,
+        posY = 853,
+        text = "0",
+        font = Font(size = 52, color = Color(0x664282), fontWeight = Font.FontWeight.BOLD),
+    ).apply {
+        isVisible = false
+    }
+
+    private val player6TotalScore = Label(
+        width = 89,
+        height = 89,
+        posX = 1187,
+        posY = 853,
+        text = "0",
+        font = Font(size = 52, color = Color(0x664282), fontWeight = Font.FontWeight.BOLD),
+    ).apply {
+        isVisible = false
+    }
+
+    private val allTotalScores = listOf(
+        player1TotalScore,
+        player2TotalScore,
+        player3TotalScore,
+        player4TotalScore,
+        player5TotalScore,
+        player6TotalScore
+    )
+
+
 
     init {
         addComponents(
@@ -129,7 +207,40 @@ class GameFinishedMenuScene(
             winnerPlayerRight,
             winnerPlayerLeft,
             scoreSheet,
+
+            player1TotalScore,
+            player2TotalScore,
+            player3TotalScore,
+            player4TotalScore,
+            player5TotalScore,
+            player6TotalScore
         )
+    }
+
+    private fun showPlayerTotalScores(){
+        val game = checkNotNull(rootService.currentGame)
+        val state = checkNotNull(game.currentState)
+
+        allTotalScores.forEachIndexed { index, label ->
+            if (index < state.players.size - 1){
+                label.isVisible = true
+
+                var points = state.players[index].score.toString()
+                if (points.isEmpty()) points = "0"
+                label.text = points
+            }
+        }
+    }
+
+    override fun refreshAfterEndGame(winner: Player?) {
+        if (winner != null) {
+            winnerPlayerLeft.text = winner.name + "wins"
+            winnerPlayerRight.text = winner.name + "wins"
+        }else{
+            winnerPlayerRight.text = "It's a Draw"
+            winnerPlayerLeft.text = "It's a Draw"
+        }
+        showPlayerTotalScores()
     }
 
 }
