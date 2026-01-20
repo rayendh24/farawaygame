@@ -233,6 +233,8 @@ class GameFinishedMenuScene(
 
     override fun refreshAfterEndGame(winner: Player?) {
         if (winner != null) {
+            winnerTextLeft.text = "Winner"
+            winnerTextRight.text = "Winner"
             winnerPlayerLeft.text = winner.name
             winnerPlayerRight.text = winner.name
         } else {

@@ -1,7 +1,6 @@
 package gui
 
 import entity.*
-import javafx.scene.text.TextAlignment
 import service.*
 import tools.aqua.bgw.components.uicomponents.Button
 import tools.aqua.bgw.components.uicomponents.Label
