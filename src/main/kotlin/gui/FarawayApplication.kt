@@ -68,11 +68,13 @@ class FarawayApplication : BoardGameApplication("FarAway"), Refreshable {
 
     override fun refreshAfterStartGame() {
         hideMenuScene(800)
+        // refreshAfterEndGame(null)
         showGameScene(farAwayScene)
     }
 
     override fun refreshAfterEndGame(winner: Player?){
         showMenuScene(gameFinishedMenuScene)
+        print("called from app")
     }
 
     /**

@@ -13,7 +13,8 @@ import tools.aqua.bgw.visual.ColorVisual
 import tools.aqua.bgw.visual.ImageVisual
 
 
-class GameFinishedMenuScene(private val app: FarawayApplication, private val rootService: RootService
+class GameFinishedMenuScene(
+    private val app: FarawayApplication, private val rootService: RootService
 ) : MenuScene(background = ColorVisual(255, 255, 255)), Refreshable {
 
 
@@ -194,7 +195,6 @@ class GameFinishedMenuScene(private val app: FarawayApplication, private val roo
     )
 
 
-
     init {
         addComponents(
             backgroundImage,
@@ -217,30 +217,30 @@ class GameFinishedMenuScene(private val app: FarawayApplication, private val roo
         )
     }
 
-    private fun showPlayerTotalScores(){
+    private fun showPlayerTotalScores() {
         val game = checkNotNull(rootService.currentGame)
         val state = checkNotNull(game.currentState)
 
         allTotalScores.forEachIndexed { index, label ->
-            if (index < state.players.size - 1){
-                label.isVisible = true
+            val visible = index < state.players.size
+            label.isVisible = visible
 
-                var points = state.players[index].score.toString()
-                if (points.isEmpty()) points = "0"
-                label.text = points
+            if (visible) {
+                label.text = state.players[index].score.toString()
             }
         }
     }
 
     override fun refreshAfterEndGame(winner: Player?) {
         if (winner != null) {
-            winnerPlayerLeft.text = winner.name + "wins"
-            winnerPlayerRight.text = winner.name + "wins"
-        }else{
-            winnerPlayerRight.text = "It's a Draw"
-            winnerPlayerLeft.text = "It's a Draw"
+            winnerPlayerLeft.text = winner.name
+            winnerPlayerRight.text = winner.name
+        } else {
+            winnerTextLeft.text = "It's a Draw"
+            winnerTextRight.text = "It's a Draw"
         }
         showPlayerTotalScores()
+        print("called refresh")
     }
 
 }
