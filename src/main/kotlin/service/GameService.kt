@@ -37,6 +37,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         players: List<String>,
         botDifficulties: List<Int?>, // Since players' botDifficulty are null, list elements should be nullable
         playerTypes: List<PlayerType>,
+        avatarIndizes: List<Int>,
         advancedHandCards: Boolean
     ) {
         // Having a notNull check is detrimental here, 
@@ -46,7 +47,9 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         require(botDifficulties.isNotEmpty()) { "botDifficulties cannot be empty" }
         require(playerTypes.isNotEmpty()) { "playerTypes cannot be empty" }
 
-        require(players.size == playerTypes.size && players.size == botDifficulties.size) {
+        require(players.size == playerTypes.size &&
+                players.size == botDifficulties.size &&
+                players.size == avatarIndizes.size) {
             "players, playerTypes and botDifficulties must have the same size"
         }
 
@@ -54,7 +57,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
             if (playerTypes[i] == PlayerType.BOT) {
                 checkNotNull(botDifficulties[i]) { "Bots must have a difficulty > 0" }
             } else {
-                check(botDifficulties[i] == null) { "Human players must have difficulty 0" }
+                check(botDifficulties[i] == null) { "Human players must have difficulty null" }
             }
         }
 
@@ -83,7 +86,8 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
                 Player(
                     name = players[i],
                     type = type,
-                    botDifficulty = diff
+                    botDifficulty = diff,
+                    avatarIndex = avatarIndizes[i]
                 )
             )
         }
