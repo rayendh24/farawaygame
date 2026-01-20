@@ -67,13 +67,13 @@ class ConsoleRefreshable(private val root: RootService) : Refreshable {
         println()
     }
 
-    override fun refreshAfterPlayCard() {
+    override fun refreshAfterPlayCard(regionCard: RegionCard) {
         println("[Refresh] Played a card:")
 
         val game = checkNotNull(root.currentGame) { "No game is currently loaded." }
         val gameState = checkNotNull(game.currentState) { "No state available."}
 
-        println("- ${gameState.players[gameState.currentPlayer % gameState.players.size].name} has played a card.")
+        println("- ${gameState.players[gameState.currentPlayer % gameState.players.size].name} has played the card with time ${regionCard.regionTime}.")
         println()
     }
 
