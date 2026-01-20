@@ -1167,6 +1167,8 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
         val startX = 37.0
         val gapX = 171.0
 
+        val sortedNames = players.map {it.name.trim()}.sorted()
+
         players.forEachIndexed { index, player ->
             if (index < playerButtons.size) {
                 val button = playerButtons[index]
@@ -1176,7 +1178,17 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
 
                 label.posX = button.posX + 10
                 label.posY = button.posY + 105
+
                 label.text = player.name
+
+                val avatarIndex = sortedNames.indexOf(player.name.trim()) + 1
+
+                try{
+                    val safeIndex = if(avatarIndex > 0) avatarIndex else 1
+                    button.visual = ImageVisual("avatar/${safeIndex}.png")
+                }catch(e: Exception){
+                    button.visual = ColorVisual.RED
+                }
 
                 button.isVisible = true
                 label.isVisible = true
