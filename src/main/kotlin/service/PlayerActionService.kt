@@ -18,7 +18,8 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
 
     /**
      * Finalizes the player's starting hand by selecting a specific subset of cards from the initially dealt cards.
-     * This is primarily used for the advanced game variant (drafting the start hand), otherwise the cards are dealt to the player by system (No drafting needed).
+     * This is primarily used for the advanced game variant (drafting the start hand), 
+     * otherwise the cards are dealt to the player by system (No drafting needed).
      *
      * @param handCards The list of cards the player has chosen to keep (or rather,  received).
      *
@@ -303,9 +304,7 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
             saveFile.writeText(jsonData)
         } catch (e: IOException) {
             throw IllegalStateException("Failed to save game: ${e.message}", e)
-        } catch (e: Exception) {
-            throw IllegalStateException("Unexpected error saving game: ${e.message}", e)
-        }
-    }
+        } 
+      }
 
 }
