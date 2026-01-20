@@ -206,7 +206,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         val currentPlayerIndex = state.currentPlayer % state.players.size
         require(currentPlayerIndex == 0) { "Not all players did their action" }
 
-        if (state.players.all { it.playedRegionCards.size == 8 }) {
+        if (state.players.all { it.playedRegionCards.size == 8 } && state.phase == Phase.SELECT_CARDS) {
             endGame()
             return
         }

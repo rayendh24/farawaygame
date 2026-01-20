@@ -16,7 +16,7 @@ class RandomBot : BotStrategy {
      * @return A valid [BotAction] (or [Pass] if no action is possible).
      */
     override fun decide(state: GameState, playerIndex: Int): BotAction {
-        val player = state.players[playerIndex]
+        val player = state.players[playerIndex % state.players.size]
 
         return when (state.phase) {
 
