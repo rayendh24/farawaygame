@@ -20,38 +20,22 @@ class RandomBot : BotStrategy {
 
         return when (state.phase) {
 
-            // Phase 1: Choose start cards
             Phase.SELECT_STARTING_HAND -> {
-                if (player.hand.size >= 3) {
-                    val selected = player.hand.take(3)
-                    SelectStartingHand(selected)
-                } else {
-                    Pass
-                }
+                val selected = player.hand.take(3)
+                SelectStartingHand(selected)
             }
 
-            // Phase 2: Play a card
             Phase.PLAY_HAND_CARD -> {
-                if (player.hand.isNotEmpty()) {
-                    PlayRegionCard(player.hand.random())
-                } else {
-                    Pass
-                }
+                PlayRegionCard(player.hand.random())
             }
 
-            // Phase 3: Take a card (Sanctuary or Region)
             Phase.SELECT_CARDS -> {
                 if (player.selectableSanctuaryCards.isNotEmpty()) {
                     SelectSanctuaryCard(player.selectableSanctuaryCards.random())
                 }
-                else if (state.availableRegionCards.isNotEmpty()) {
-                    SelectRegionCard(state.availableRegionCards.random())
-                } else {
-                    Pass
-                }
-            }
+                SelectRegionCard(state.availableRegionCards.random())
 
-            else -> Pass
+            }
         }
     }
 }
