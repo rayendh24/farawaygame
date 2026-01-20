@@ -55,26 +55,25 @@ class FarawayApplication : BoardGameApplication("FarAway"), Refreshable {
             this,
             newGameMenuScene,
             createHostLobbyScene,
-            newGameMenuScene,
             joinOnlineLobbyScene,
             lobbyScene,
             waitingForHostScene,
             farAwayScene,
-//            gameFinishedMenuScene
+            gameFinishedMenuScene
             )
-        showMenuScene(lobbyScene)
+
+        showMenuScene(newGameMenuScene)
 
     }
 
     override fun refreshAfterStartGame() {
         hideMenuScene(800)
-        // refreshAfterEndGame(null)
         showGameScene(farAwayScene)
     }
 
     override fun refreshAfterEndGame(winner: Player?){
         showMenuScene(gameFinishedMenuScene)
-        print("called from app")
+
     }
 
     /**

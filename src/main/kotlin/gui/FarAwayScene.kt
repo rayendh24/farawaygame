@@ -435,10 +435,18 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
         width = 240,
         height = 62,
         text = "SAVE GAME",
-        font = Font(size = 16, color = Color(58, 33, 62))
-    ).apply {
-        visual = ColorVisual(235, 92, 32).apply {
+        font = Font(
+            size = 16,
+            color = Color(0x3A213E),
+            family = "Inter",
+            fontWeight = Font.FontWeight.EXTRA_BOLD
+        )        ).apply {
+        visual = ImageVisual("buttons/blankButton02.png").apply {
             style.borderRadius = BorderRadius.SMALL
+        }
+        isVisible = true
+        onMouseClicked = {
+            rootService.playerActionService.saveGame()
         }
     }
 
@@ -448,10 +456,18 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
         width = 240,
         height = 62,
         text = "UNDO",
-        font = Font(size = 16, color = Color(58, 33, 62))
-    ).apply {
-        visual = ColorVisual(235, 92, 32).apply {
+        font = Font(
+            size = 16,
+            color = Color(0x3A213E),
+            family = "Inter",
+            fontWeight = Font.FontWeight.EXTRA_BOLD
+        )        ).apply {
+        visual = ImageVisual("buttons/blankButton02.png").apply {
             style.borderRadius = BorderRadius.SMALL
+        }
+        isVisible = true
+        onMouseClicked = {
+            rootService.playerActionService.undo()
         }
     }
 
@@ -461,10 +477,18 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
         width = 240,
         height = 62,
         text = "REDO",
-        font = Font(size = 16, color = Color(58, 33, 62))
-    ).apply {
-        visual = ColorVisual(235, 92, 32).apply {
+        font = Font(
+            size = 16,
+            color = Color(0x3A213E),
+            family = "Inter",
+            fontWeight = Font.FontWeight.EXTRA_BOLD
+        )        ).apply {
+        visual = ImageVisual("buttons/blankButton02.png").apply {
             style.borderRadius = BorderRadius.SMALL
+        }
+        isVisible = true
+        onMouseClicked = {
+            rootService.playerActionService.redo()
         }
     }
 
@@ -715,9 +739,74 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
             playerSanctuariesText.isVisible = false
             playerHandCardsText.isVisible = false
 
-            updatePlayerHighlight()
+                updatePlayerHighlight()
+            }
+            sanctuaryStack.onMouseClicked = {
+                val game = checkNotNull(rootService.currentGame)
+                val state = checkNotNull(game.currentState)
+
+                openStackOverlay(
+                    title = "SANCTUARY DRAW STACK",
+                    cards = state.drawPileSanctuary,
+                    cardWidth = 115,
+                    cardHeight = 176,
+                    maxPerRow = 12
+                )
+            }
+            regionStack.onMouseClicked = {
+                val game = checkNotNull(rootService.currentGame)
+                val state = checkNotNull(game.currentState)
+
+                openStackOverlay(
+                    title = "REGION DRAW STACK",
+                    cards = state.drawPileRegion,
+                    cardWidth = 120,
+                    cardHeight = 120,
+                    maxPerRow = 12
+                )
+            }
+
+
+        }
+    private fun openStackOverlay(
+        title: String,
+        cards: List<Card>,
+        cardWidth: Int,
+        cardHeight: Int,
+        maxPerRow: Int
+    ) {
+        playerInventoryOverlay.isVisible = true
+
+        playerStoryText.isVisible = false
+        playerSanctuariesText.isVisible = false
+        playerHandCardsText.isVisible = false
+
+        playerStoryText.text = title
+        playerStoryText.isVisible = true
+
+        overlayStoryView.clear()
+        overlaySanctuaryView.clear()
+        overlayPlayerHandView.clear()
+
+        fillAreaWithCards(
+            areaPane = overlayStoryView,
+            cards = cards,
+            cardWidth = cardWidth,
+            cardHeight = cardHeight,
+            gapX = 27,
+            gapY = 27,
+            startX = 0,
+            startY = 0,
+            maxPerRow = maxPerRow
+        ) { _, cardView ->
+            cardView.isDisabled = true
+            cardView.opacity = 1.0
         }
     }
+
+
+
+
 
 
     class FarawayCardView(
@@ -762,6 +851,8 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
                 height = cardHeight.toDouble()
                 this.posX = posX
                 this.posY = posY
+
+
             }
             cardView.onMouseClicked = {
                 onCardClicked(card, cardView)
@@ -855,18 +946,19 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
         }
     }
 
-    private fun showPlayerSanctuaryArea(cards: List<SanctuaryCard>) {
-        fillAreaWithCards(
-            areaPane = playerSanctuaryArea,
-            cards = cards,
-            cardWidth = 90,
-            cardHeight = 138,
-            gapX = 27,
-            gapY = 10,
-            startX = 15,
-            startY = 48,
-            maxPerRow = 4
-        ) { clickedCard, cardView ->
+        private fun showPlayerSanctuaryArea(cards: List<SanctuaryCard>){
+            fillAreaWithCards(
+                areaPane = playerSanctuaryArea,
+                cards = cards,
+                cardWidth = 90,
+                cardHeight = 138,
+                gapX = 27,
+                gapY = 10,
+                startX = 15,
+                startY = 48,
+                maxPerRow = 4
+            ){
+                _, cardView ->
 
             cardView.isDisabled = true
             cardView.opacity = 1.0
@@ -1010,6 +1102,7 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
             Phase.SELECT_STARTING_HAND -> "TAKE CARDS"
             else -> "SELECT"
         }
+
     }
 
     private fun updateHandcards() {
@@ -1038,7 +1131,6 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
     private fun updateStory() {
         val game = checkNotNull(rootService.currentGame)
         val state = checkNotNull(game.currentState)
-        val phase = checkNotNull(state.phase)
 
         val currentPlayer =
             state.players[state.currentPlayer % state.players.size]
@@ -1165,11 +1257,11 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
     }
 
 
+
+
     override fun refreshAfterStartGame() {
         val game = checkNotNull(rootService.currentGame)
         val state = checkNotNull(game.currentState)
-        val currentPlayer =
-            state.players[state.currentPlayer % state.players.size]
 
         updatePlayerHead()
 
@@ -1183,6 +1275,18 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
 
         if (!app.advancedMode) {
             updateHandcards()
+        }
+
+        if(game.isOnlineGame){
+            saveGameButton.isVisible = false
+            //loadGameButton.isVisible = false
+            undoButton.isVisible = false
+            redoButton.isVisible = false
+        }else{
+            saveGameButton.isVisible = true
+            //loadGameButton.isVisible = true
+            undoButton.isVisible = true
+            redoButton.isVisible = true
         }
 
         updateButtons()
@@ -1222,8 +1326,7 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
 
             // Happens during SELECT_STARTING_HAND -> PLAY_HAND_CARD phase change
             Phase.PLAY_HAND_CARD -> {
-                val currentPlayer =
-                    state.players[state.currentPlayer % state.players.size]
+
 
                 // Make sure middle is cleared
                 updateMiddleSection()
@@ -1266,6 +1369,44 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
                 // no UI change needed currently
             }
         }
+    }
+
+    private fun loadCompleteUI(){
+        val game = checkNotNull(rootService.currentGame)
+        val state = checkNotNull(game.currentState)
+        val currentPlayer = state.players[state.currentPlayer % state.players.size]
+
+        selectedCards.clear()
+        actionButton.isDisabled = true
+
+        updateSanctuaryStackView(state.drawPileSanctuary, sanctuaryStack)
+        updateRegionStackView(state.drawPileRegion, regionStack)
+
+        updateMiddleSection()
+        updatePlayerHead()
+
+        updateStory()
+        showPlayerSanctuaryArea(currentPlayer.playedSanctuaryCards)
+
+        if(state.phase != Phase.SELECT_STARTING_HAND){
+            updateHandcards()
+        }else{
+            handCardsView.clear()
+        }
+
+        if(game.isOnlineGame){
+            saveGameButton.isVisible = false
+            //loadGameButton.isVisible = false
+            undoButton.isVisible = false
+            redoButton.isVisible = false
+        }else{
+            saveGameButton.isVisible = true
+            //loadGameButton.isVisible = true
+            undoButton.isVisible = true
+            redoButton.isVisible = true
+        }
+
+        updateButtons()
     }
 
 
@@ -1328,14 +1469,14 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
     }
 
     override fun refreshAfterUndo() {
-        // todo alles aktualisieren
+        loadCompleteUI()
     }
 
     override fun refreshAfterRedo() {
-        // todo alles aktualisieren
+        loadCompleteUI()
     }
 
     override fun refreshAfterLoadGame() {
-        // todo alles aktualisieren
+        loadCompleteUI()
     }
 }
