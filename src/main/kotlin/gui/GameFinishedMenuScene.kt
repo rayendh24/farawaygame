@@ -240,7 +240,6 @@ class GameFinishedMenuScene(
             winnerTextRight.text = "It's a Draw"
         }
         showPlayerTotalScores()
-        print("called refresh")
     }
 
 }
