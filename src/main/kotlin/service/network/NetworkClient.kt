@@ -3,6 +3,7 @@ import edu.udo.cs.sopra.ntf.InitMessage
 import edu.udo.cs.sopra.ntf.PhaseTwoMessage
 import edu.udo.cs.sopra.ntf.SelectedRegionCardMessage
 import edu.udo.cs.sopra.ntf.SelectedStartingHandMessage
+import entity.PlayerType
 import tools.aqua.bgw.net.client.BoardGameClient
 import tools.aqua.bgw.net.client.NetworkLogging
 import tools.aqua.bgw.net.common.notification.*
@@ -22,6 +23,9 @@ class NetworkClient(clientName: String, server: String, secret: String,
      *
      */
     private var name: String = playerName
+
+    lateinit var playerTypes: List<PlayerType>
+    lateinit var botDifficulties: List<Int?>
 
     /**
      *
@@ -95,14 +99,17 @@ class NetworkClient(clientName: String, server: String, secret: String,
     /**
      *
      */
-    @GameActionReceiver //todo surpress
+    @Suppress("UNUSED_PARAMETER", "unused")
+    @GameActionReceiver
     fun onInitReceived(message: InitMessage, sender: String){
-        networkService.startJoinedGame(message)
+        networkService.startJoinedGame(message, playerTypes, botDifficulties)
     }
 
     /**
      *
      */
+    @Suppress("UNUSED_PARAMETER", "unused")
+    @GameActionReceiver
     fun onSelectedStartingHandCardsReceived(message: SelectedStartingHandMessage){
         networkService.receiveSelectedStartingHand(message)
     }
@@ -110,6 +117,8 @@ class NetworkClient(clientName: String, server: String, secret: String,
     /**
      *
      */
+    @Suppress("UNUSED_PARAMETER", "unused")
+    @GameActionReceiver
     fun onSelectedRegionCardReceived(message: SelectedRegionCardMessage){
         networkService.receiveSelectedRegionCard(message)
     }
@@ -117,6 +126,8 @@ class NetworkClient(clientName: String, server: String, secret: String,
     /**
      *
      */
+    @Suppress("UNUSED_PARAMETER", "unused")
+    @GameActionReceiver
     fun onOnPhaseTwoReceived(message: PhaseTwoMessage){
         networkService.receiveOnPhaseTwo(message)
     }
