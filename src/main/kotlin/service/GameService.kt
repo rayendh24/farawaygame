@@ -3,6 +3,7 @@ package service
 import entity.*
 import kotlinx.serialization.json.Json
 import kotlin.checkNotNull
+
 /**
  * Service layer class providing the logic for actions that are not directly related to
  * a player's actions
@@ -23,9 +24,9 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
      * - `refreshAfterStartGame` is called so the GUI knows the game has started.
      *
      * @param players A list of all the players. Can not be empty and has to be in order of the first turns (or random).
-     * @param botDifficulties A list of all the difficulties for each bot. Can not be empty. Is 0 if it is a human player.
-     * @param playerTypes A list of the type of player, whether it's a local or remote player (by network connection) or a bot. Can not be empty.
-     * @param advancedHandCards Decides the game mode that is played in. True if it is in advanced mode with 5 cards, false if not.
+     * @param botDifficulties A list of all the difficulties for each bot. Is null if it is a human player.
+     * @param playerTypes A list of the type of player (LOCAL,REMOTE,BOT). Can not be empty.
+     * @param advancedHandCards Decides the game mode that is played in. True if it is in advanced mode, false if not.
      *
      * @returns This method has no return value
      *
@@ -45,7 +46,8 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         require(botDifficulties.isNotEmpty()) { "botDifficulties cannot be empty" }
         require(playerTypes.isNotEmpty()) { "playerTypes cannot be empty" }
 
-        require(players.size == playerTypes.size && players.size == botDifficulties.size) {
+        require(players.size == playerTypes.size &&
+                players.size == botDifficulties.size) {
             "players, playerTypes and botDifficulties must have the same size"
         }
 
@@ -53,7 +55,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
             if (playerTypes[i] == PlayerType.BOT) {
                 checkNotNull(botDifficulties[i]) { "Bots must have a difficulty > 0" }
             } else {
-                check(botDifficulties[i] == null) { "Human players must have difficulty 0" }
+                check(botDifficulties[i] == null) { "Human players must have difficulty null" }
             }
         }
 
@@ -112,13 +114,6 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         // - If normal: you can begin with PLAY_HAND_CARD immediately
         newState.phase = if (advancedHandCards) Phase.SELECT_STARTING_HAND else Phase.PLAY_HAND_CARD
 
-        // These assignments should be done at the end as well, since variable at left-hand-side saves the old version of the data
-        // e.g
-        // var x = 5
-        // var y = x
-        // x = 7 
-        // println(x)     // 7
-        // println(y)     // 5
         newGame.currentState = newState
         rootService.currentGame = newGame
 
@@ -167,7 +162,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
             else -> {}
         }
 
-        onAllRefreshables {refreshAfterEndTurn()}
+        onAllRefreshables { refreshAfterEndTurn() }
 
         // The redoStack needs to be cleared, when a move has been done
         game.redoStack.clear()
@@ -246,21 +241,21 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
     }
 
 
-    private fun endGame() {  
-      val game = checkNotNull(rootService.currentGame) { "No game running" }
-      val state = checkNotNull(game.currentState) { "No game state" }
+    private fun endGame() {
+        val game = checkNotNull(rootService.currentGame) { "No game running" }
+        val state = checkNotNull(game.currentState) { "No game state" }
 
-      // calculate final scores
-      calculatePoints()
+        // calculate final scores
+        calculatePoints()
 
-      val winner = state.players.maxWith(
-        compareBy<Player> { it.score }
-        .thenBy { player -> - player.playedRegionCards.minOf { it.regionTime } }
-      )
+        val winner = state.players.maxWith(
+            compareBy<Player> { it.score }
+                .thenBy { player -> -player.playedRegionCards.minOf { it.regionTime } }
+        )
 
-      onAllRefreshables { refreshAfterEndGame(winner) }
-      //Reset current game to null after refreshing
-      rootService.currentGame = null
+        onAllRefreshables { refreshAfterEndGame(winner) }
+        //Reset current game to null after refreshing
+        rootService.currentGame = null
 
 
     }
@@ -273,17 +268,17 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         val game = checkNotNull(rootService.currentGame) { "Game is not initialized yet!" }
         val state = checkNotNull(game.currentState) { "There is no game running!" }
 
-        val resource = checkNotNull(javaClass.getResource("/faraway_cards.json")){
-            "Could not find faraway_cards.json in resources"
+        val resource = checkNotNull(javaClass.getResource("/faraway_cards_v2.json")) {
+            "Could not find faraway_cards_v2.json in resources"
         }
         val jsonContent = resource.readText()
 
         val cardDtos = Json.decodeFromString<List<CardDTO>>(jsonContent)
 
-        val sanctuaryCards : List<SanctuaryCard> = cardDtos
-        .filter { it.sanctuary }
-        .mapNotNull { it.toEntity() as SanctuaryCard }
-        .shuffled()
+        val sanctuaryCards: List<SanctuaryCard> = cardDtos
+            .filter { it.sanctuary }
+            .mapNotNull { it.toEntity() as SanctuaryCard }
+            .shuffled()
 
         state.drawPileSanctuary.addAll(sanctuaryCards)
 
@@ -293,17 +288,17 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         val game = checkNotNull(rootService.currentGame) { "Game is not initialized yet!" }
         val state = checkNotNull(game.currentState) { "There is no game running!" }
 
-        val resource = checkNotNull(javaClass.getResource("/faraway_cards.json")){
-            "Could not find faraway_cards.json in resources"
+        val resource = checkNotNull(javaClass.getResource("/faraway_cards_v2.json")) {
+            "Could not find faraway_cards_v2.json in resources"
         }
         val jsonContent = resource.readText()
 
         val cardDtos = Json.decodeFromString<List<CardDTO>>(jsonContent)
 
-        val regionCards : List<RegionCard> = cardDtos
-        .filter { !it.sanctuary }
-        .mapNotNull { it.toEntity() as RegionCard }
-        .shuffled()
+        val regionCards: List<RegionCard> = cardDtos
+            .filter { !it.sanctuary }
+            .mapNotNull { it.toEntity() as RegionCard }
+            .shuffled()
 
         state.drawPileRegion.addAll(regionCards)
 
@@ -319,20 +314,20 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         val player = state.players[state.currentPlayer % state.players.size]
         val playedRegions = player.playedRegionCards
 
-        if(playedRegions.size < 2) return
+        if (playedRegions.size < 2) return
 
         val currentCard = playedRegions[playedRegions.size - 1]
         val previousCard = playedRegions[playedRegions.size - 2]
 
-        if(currentCard.regionTime > previousCard.regionTime){
+        if (currentCard.regionTime > previousCard.regionTime) {
 
             var cardsToDraw = 1
 
-            cardsToDraw += player.playedRegionCards.count {it.clue}
-            cardsToDraw += player.playedSanctuaryCards.count {it.clue}
+            cardsToDraw += player.playedRegionCards.count { it.clue }
+            cardsToDraw += player.playedSanctuaryCards.count { it.clue }
 
             repeat(cardsToDraw) {
-                if (state.drawPileSanctuary.isNotEmpty()){
+                if (state.drawPileSanctuary.isNotEmpty()) {
                     player.selectableSanctuaryCards.add(state.drawPileSanctuary.removeAt(0))
                 }
             }
@@ -415,10 +410,10 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
                 // Added the case where there is no condition so it accepts it automatically
                 // if [RegionCard.conditions] is empty
                 val conditionsFulfilled =
-                requiredCounts.isEmpty() ||
-                requiredCounts.all { (symbol, requiredAmount) ->
-                  symbolCount.getOrDefault(symbol, 0) >= requiredAmount
-                }
+                    requiredCounts.isEmpty() ||
+                            requiredCounts.all { (symbol, requiredAmount) ->
+                                symbolCount.getOrDefault(symbol, 0) >= requiredAmount
+                            }
 
                 if (!conditionsFulfilled) {
                     continue // skip scoring this card
@@ -433,12 +428,13 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
                         points = card.questPoints * clueCount
 
                     QuestType.COLOR ->
-                        points = card.questPoints *
-                                biomeCount.getOrDefault(card.biome, 0)
+                        points = card.questPoints * card.questBiomes.sumOf { biome ->
+                            biomeCount.getOrDefault(biome, 0)
+                        }
 
                     QuestType.COLORSET -> {
                         // iterate over all possible values in the Biome enum
-                        val sets = Biome.entries.filter { it != Biome.NONE } .minOf { biome ->
+                        val sets = Biome.entries.filter { it != Biome.NONE }.minOf { biome ->
                             biomeCount.getOrDefault(biome, 0)
                         }
                         points = card.questPoints * sets
@@ -452,7 +448,9 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
                         points = card.questPoints * sum
                     }
 
-                    QuestType.NONE -> {points = card.questPoints}
+                    QuestType.NONE -> {
+                        points = card.questPoints
+                    }
                 }
 
                 totalScore += points
@@ -490,11 +488,12 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
                         totalScore += s.questPoints * totalClue
 
                     QuestType.COLOR ->
-                        totalScore += s.questPoints *
-                                totalBiomeCount.getOrDefault(s.biome, 0)
+                        totalScore += s.questPoints * s.questBiomes.sumOf { biome ->
+                            totalBiomeCount.getOrDefault(biome, 0)
+                        }
 
                     QuestType.COLORSET -> {
-                        val sets = Biome.entries.filter { it != Biome.NONE } .minOf { biome ->
+                        val sets = Biome.entries.filter { it != Biome.NONE }.minOf { biome ->
                             totalBiomeCount.getOrDefault(biome, 0)
                         }
                         totalScore += s.questPoints * sets
@@ -508,7 +507,9 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
                         totalScore += s.questPoints * sum
                     }
 
-                    QuestType.NONE -> {totalScore += s.questPoints}
+                    QuestType.NONE -> {
+                        totalScore += s.questPoints
+                    }
                 }
             }
 

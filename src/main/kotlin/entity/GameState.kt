@@ -7,23 +7,19 @@ import kotlinx.serialization.Serializable
  * @property players is the list of players
  * @property drawPileSanctuary stores all [SanctuaryCard]s we will draw in the game
  * @property drawPileRegion stores all [RegionCard]s we will draw in the game
- * @property availableRegionCards contains the [RegionCard]s players choose from the center of the board after placing their [RegionCard]s to the journey path
+ * @property availableRegionCards contains the [RegionCard]s players choose from the 
+ * center of the board after placing their [RegionCard]s to the journey path
  */
 @Serializable
 data class GameState(
-  var currentPlayer : Int,
-  var currentRound  : Int,
-  var phase : Phase
-)
-{
-  val players : MutableList<Player> = mutableListOf()
-
-  val drawPileSanctuary : MutableList<SanctuaryCard> = mutableListOf()
-
-  val drawPileRegion : MutableList<RegionCard> = mutableListOf()
-
-  val availableRegionCards : MutableList<RegionCard> = mutableListOf()
-
+    var currentPlayer: Int,
+    var currentRound: Int,
+    var phase: Phase,
+    val players: MutableList<Player> = mutableListOf(),
+    val drawPileSanctuary: MutableList<SanctuaryCard> = mutableListOf(),
+    val drawPileRegion: MutableList<RegionCard> = mutableListOf(),
+    val availableRegionCards: MutableList<RegionCard> = mutableListOf()
+) {
 
   /**
    * Clones the current game state and returns a new [GameState] object

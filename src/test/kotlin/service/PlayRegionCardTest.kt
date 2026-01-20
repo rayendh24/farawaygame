@@ -10,18 +10,16 @@ import kotlin.test.assertEquals
 import kotlin.IllegalArgumentException
 import kotlin.IllegalStateException
 import org.junit.jupiter.api.assertThrows
-import service.TestRefreshable
 
 /**
  * This class contains the test functions for playRegionCard
 */
-class PlayRegionCard {
+class PlayRegionCardTest {
   private lateinit var game : FarawayGame
   private lateinit var state : GameState
   private lateinit var testRegionCard1 : RegionCard
   private lateinit var testRegionCard2 : RegionCard
   private lateinit var player1 : Player 
-  private lateinit var player2 : Player 
   private lateinit var testRefreshable : TestRefreshable
   private lateinit var rootService : RootService
   private lateinit var rootServiceNoGame : RootService
