@@ -10,7 +10,6 @@ import kotlin.test.assertEquals
 import kotlin.IllegalArgumentException
 import kotlin.IllegalStateException
 import org.junit.jupiter.api.assertThrows
-import service.TestRefreshable
 
 /**
  * This class contains the test functions for playRegionCard

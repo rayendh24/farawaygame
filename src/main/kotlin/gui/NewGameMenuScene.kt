@@ -96,7 +96,7 @@ class NewGameMenuScene(private val app: FarawayApplication, private val rootServ
         )
     ).apply {
         onMouseClicked = {
-            //rootService.playerActionService.loadGame()
+            rootService.playerActionService.loadGame()
         }
     }
 
@@ -128,6 +128,11 @@ class NewGameMenuScene(private val app: FarawayApplication, private val rootServ
             loadButton,
             exitButton
         )
+    }
+
+    override fun refreshAfterLoadGame(){
+        app.hideMenuScene()
+        app.showGameScene(app.farAwayScene)
     }
 
 //    fun updateLoadButton(){

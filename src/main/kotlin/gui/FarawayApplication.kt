@@ -55,7 +55,6 @@ class FarawayApplication : BoardGameApplication("FarAway"), Refreshable {
             this,
             newGameMenuScene,
             createHostLobbyScene,
-            newGameMenuScene,
             joinOnlineLobbyScene,
             lobbyScene,
             waitingForHostScene,
@@ -63,7 +62,7 @@ class FarawayApplication : BoardGameApplication("FarAway"), Refreshable {
 //            gameFinishedMenuScene
             )
 
-        showMenuScene(lobbyScene)
+        showMenuScene(newGameMenuScene)
 
     }
 
