@@ -38,114 +38,95 @@ class EndGameTest {
      */
     @BeforeTest
     fun setup() {
+        // Needed to extract help functions, to avoid a detekt
+        initializeGameService()
+        createRegionCards()
+        createSanctuaryCards()
+        setupPlayersAndRefreshables()
+    }
+
+    private fun initializeGameService() {
         rootService = RootService()
         game = FarawayGame()
-        gameState = GameState(currentPlayer = 0,currentRound = 10,
-        phase = Phase.SELECT_CARDS)
+        gameState = GameState(
+            currentPlayer = 0,
+            currentRound = 10,
+            phase = Phase.SELECT_CARDS
+        )
+    }
 
+    private fun createRegionCards() {
         testRegionCard1 = RegionCard(
-            clue = false, night = true,
-            questPoints = 1, regionTime = 5,
+            clue = false, night = true, questPoints = 1, regionTime = 5,
             symbol = listOf(Symbol.ANIMAL, Symbol.PLANT),
-            questSymbol = listOf(Symbol.ANIMAL),
-            quest = QuestType.SYMBOL
+            questSymbol = listOf(Symbol.ANIMAL), quest = QuestType.SYMBOL
         )
         testRegionCard2 = RegionCard(
-            clue = true, night = true,
-            questPoints = 2, regionTime = 20,
-            symbol = listOf(Symbol.MINERAL),
-            biome = Biome.GREEN,
-            quest = QuestType.NIGHT,
-            conditions = listOf(Symbol.MINERAL)
+            clue = true, night = true, questPoints = 2, regionTime = 20,
+            symbol = listOf(Symbol.MINERAL), biome = Biome.GREEN,
+            quest = QuestType.NIGHT, conditions = listOf(Symbol.MINERAL)
         )
         testRegionCard3 = RegionCard(
-            clue = true, night = true,
-            questPoints = 2, regionTime = 19,
-            symbol = listOf(Symbol.MINERAL),
-            biome = Biome.GREEN,
-            quest = QuestType.NIGHT,
-            conditions = listOf(Symbol.MINERAL)
+            clue = true, night = true, questPoints = 2, regionTime = 19,
+            symbol = listOf(Symbol.MINERAL), biome = Biome.GREEN,
+            quest = QuestType.NIGHT, conditions = listOf(Symbol.MINERAL)
         )
         testRegionCard4 = RegionCard(
-            clue = true, night = false,
-            questPoints = 0,regionTime = 19,
+            clue = true, night = false, questPoints = 0, regionTime = 19,
             biome = Biome.BLUE, quest = QuestType.NONE,
-            symbol = listOf(Symbol.MINERAL),
-            conditions = listOf(Symbol.MINERAL)
+            symbol = listOf(Symbol.MINERAL), conditions = listOf(Symbol.MINERAL)
         )
         testRegionCard5 = RegionCard(
-            clue = true, night = false,
-            questPoints = 0, regionTime = 19,
-            symbol = listOf(Symbol.MINERAL),
-            biome = Biome.YELLOW,
-            quest = QuestType.NONE,
-            conditions = listOf(Symbol.MINERAL)
+            clue = true, night = false, questPoints = 0, regionTime = 19,
+            symbol = listOf(Symbol.MINERAL), biome = Biome.YELLOW,
+            quest = QuestType.NONE, conditions = listOf(Symbol.MINERAL)
         )
         testRegionCard6 = RegionCard(
-            clue = true, night = false,
-            questPoints = 0, regionTime = 19,
-            symbol = listOf(Symbol.MINERAL),
-            biome = Biome.RED,
-            quest = QuestType.NONE,
-            conditions = listOf(Symbol.MINERAL)
+            clue = true, night = false, questPoints = 0, regionTime = 19,
+            symbol = listOf(Symbol.MINERAL), biome = Biome.RED,
+            quest = QuestType.NONE, conditions = listOf(Symbol.MINERAL)
         )
         testRegionCard7 = RegionCard(
-            clue = true, night = false,
-            questPoints = 0, regionTime = 19,
-            symbol = listOf(Symbol.MINERAL),
-            biome = Biome.RED,
-            quest = QuestType.NONE,
-            conditions = listOf(Symbol.MINERAL)
+            clue = true, night = false, questPoints = 0, regionTime = 19,
+            symbol = listOf(Symbol.MINERAL), biome = Biome.RED,
+            quest = QuestType.NONE, conditions = listOf(Symbol.MINERAL)
         )
         testRegionCard8 = RegionCard(
-            clue = true, night = false,
-            questPoints = 10, regionTime = 19,
-            symbol = listOf(Symbol.MINERAL),
-            biome = Biome.RED,
-            quest = QuestType.COLORSET,
-            conditions = listOf(Symbol.MINERAL)
+            clue = true, night = false, questPoints = 10, regionTime = 19,
+            symbol = listOf(Symbol.MINERAL), biome = Biome.RED,
+            quest = QuestType.COLORSET, conditions = listOf(Symbol.MINERAL)
         )
         testRegionCard9 = RegionCard(
-            clue = false, night = true,
-            questPoints = 3, regionTime = 28,
-            symbol = listOf(Symbol.MINERAL),
-            biome = Biome.RED,
-            quest = QuestType.SYMBOL,
-            questSymbol = listOf(Symbol.MINERAL)
+            clue = false, night = true, questPoints = 3, regionTime = 28,
+            symbol = listOf(Symbol.MINERAL), biome = Biome.RED,
+            quest = QuestType.SYMBOL, questSymbol = listOf(Symbol.MINERAL)
         )
         testRegionCard10 = RegionCard(
-            clue = true, night = false,
-            questPoints = 5, regionTime = 47,
-            biome = Biome.BLUE,
-            quest = QuestType.SYMBOL,
+            clue = true, night = false, questPoints = 5, regionTime = 47,
+            biome = Biome.BLUE, quest = QuestType.SYMBOL,
             questSymbol = listOf(Symbol.PLANT),
             conditions = listOf(Symbol.MINERAL, Symbol.MINERAL, Symbol.PLANT)
         )
         testRegionCard11 = RegionCard(
-            clue = false, night = true,
-            questPoints = 3, regionTime = 27,
-            biome = Biome.GREEN,
-            quest = QuestType.COLOR,
+            clue = false, night = true, questPoints = 3, regionTime = 27,
+            biome = Biome.GREEN, quest = QuestType.COLOR,
             questBiomes = listOf(Biome.GREEN, Biome.BLUE)
         )
+    }
 
+    private fun createSanctuaryCards() {
         testSanctuaryCard1 = SanctuaryCard(
-            clue = true, night = false,
-            questPoints = 1,
-            quest = QuestType.CLUE
+            clue = true, night = false, questPoints = 1, quest = QuestType.CLUE
         )
         testSanctuaryCard2 = SanctuaryCard(
-            clue = false, night = false,
-            questPoints = 0,
-            symbol = listOf(Symbol.MINERAL)
+            clue = false, night = false, questPoints = 0, symbol = listOf(Symbol.MINERAL)
         )
         testSanctuaryCard3 = SanctuaryCard(
-            clue = false, night = true,
-            questPoints = 2,
-            biome = Biome.BLUE,
-            quest = QuestType.NIGHT
+            clue = false, night = true, questPoints = 2, biome = Biome.BLUE, quest = QuestType.NIGHT
         )
+    }
 
+    private fun setupPlayersAndRefreshables() {
         player1 = Player(name = "Walter", type = PlayerType.LOCAL)
         player2 = Player(name = "Skyler", type = PlayerType.LOCAL)
 
@@ -153,8 +134,8 @@ class EndGameTest {
 
         game.currentState = gameState
         rootService.currentGame = game
-        testRefreshable = TestRefreshable(rootService)
 
+        testRefreshable = TestRefreshable(rootService)
         rootService.addRefreshable(testRefreshable)
         testRefreshable.reset()
     }
