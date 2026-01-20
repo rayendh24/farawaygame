@@ -14,7 +14,10 @@ import tools.aqua.bgw.visual.ImageVisual
  * @property app a reference to [FarawayApplication]
  * @property rootService a reference to [RootService], allows us to bridge GUI with service layer
  */
-class WaitingForHostScene(private val app: FarawayApplication, private val rootService: RootService) : MenuScene(1920, 1080), Refreshable {
+class WaitingForHostScene(
+  private val app: FarawayApplication,
+  private val rootService: RootService
+) : MenuScene(1920, 1080), Refreshable {
 
     private val mainBackground = Label(
         posX = 0,

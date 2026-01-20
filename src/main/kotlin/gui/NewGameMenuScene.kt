@@ -13,7 +13,10 @@ import tools.aqua.bgw.visual.ImageVisual
  * Contains the components for the menu scene that allows players to 
  * join,host online games and load or create local games
  */
-class NewGameMenuScene(private val app: FarawayApplication, private val rootService: RootService) : MenuScene(1920, 1080), Refreshable {
+class NewGameMenuScene(
+  private val app: FarawayApplication,
+  private val rootService: RootService
+) : MenuScene(1920, 1080), Refreshable {
 
     private val sceneBackground = Label(
         width = 1920,
