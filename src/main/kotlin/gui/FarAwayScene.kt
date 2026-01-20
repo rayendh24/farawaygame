@@ -713,7 +713,72 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
 
                 updatePlayerHighlight()
             }
+            sanctuaryStack.onMouseClicked = {
+                val game = checkNotNull(rootService.currentGame)
+                val state = checkNotNull(game.currentState)
+
+                openStackOverlay(
+                    title = "SANCTUARY DRAW STACK",
+                    cards = state.drawPileSanctuary,
+                    cardWidth = 115,
+                    cardHeight = 176,
+                    maxPerRow = 12
+                )
+            }
+            regionStack.onMouseClicked = {
+                val game = checkNotNull(rootService.currentGame)
+                val state = checkNotNull(game.currentState)
+
+                openStackOverlay(
+                    title = "REGION DRAW STACK",
+                    cards = state.drawPileRegion,
+                    cardWidth = 120,
+                    cardHeight = 120,
+                    maxPerRow = 12
+                )
+            }
+
+
         }
+    private fun openStackOverlay(
+        title: String,
+        cards: List<Card>,
+        cardWidth: Int,
+        cardHeight: Int,
+        maxPerRow: Int
+    ) {
+        playerInventoryOverlay.isVisible = true
+
+        playerStoryText.isVisible = false
+        playerSanctuariesText.isVisible = false
+        playerHandCardsText.isVisible = false
+
+        playerStoryText.text = title
+        playerStoryText.isVisible = true
+
+        overlayStoryView.clear()
+        overlaySanctuaryView.clear()
+        overlayPlayerHandView.clear()
+
+        fillAreaWithCards(
+            areaPane = overlayStoryView,
+            cards = cards,
+            cardWidth = cardWidth,
+            cardHeight = cardHeight,
+            gapX = 27,
+            gapY = 27,
+            startX = 0,
+            startY = 0,
+            maxPerRow = maxPerRow
+        ) { _, cardView ->
+            cardView.isDisabled = true
+            cardView.opacity = 1.0
+        }
+    }
+
+
+
+
 
 
         class FarawayCardView(
@@ -1158,6 +1223,8 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
             stackView.add(cardView)
         }
     }
+
+
 
 
     override fun refreshAfterStartGame() {
