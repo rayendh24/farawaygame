@@ -1,4 +1,4 @@
-import gui.SopraApplication
+//import gui.SopraApplication
 import service.bot.ConsoleBotSimulation
 
 /**
