@@ -169,11 +169,6 @@ class GameFinishedMenuScene(
     }
 
 
-    // TODO: Remove the else statement since we have a tiebreaker rule,
-    // which means having a draw is impossible
-    // TODO: Change winner to a LinkedHashMap to link the player to a list 
-    // of points for every card the player played so we can fill 
-    // scoreboard accordingly
     /**
      * Refreshes the according to the winner
      * @param winner the [Player] with the highest points
