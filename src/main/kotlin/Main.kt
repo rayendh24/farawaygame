@@ -5,7 +5,7 @@ import service.bot.ConsoleBotSimulation
  * Main entry point that starts the [FarawayApplication]
  *
  * Once the application is closed, it prints a message indicating the end of the application.
- * @param args the argument to check if player can start the game with without a GUI with bots 
+ * @param args the argument to check if player can start the game with without a GUI with bots
  */
 fun main(args: Array<String>) {
   if(args.isEmpty()) {
@@ -22,3 +22,13 @@ fun main(args: Array<String>) {
   }
 }
 
+/**
+ * Run a game with bots using the same difficulty. Log each action to the console.
+ *
+ * @see ConsoleBotSimulation
+ */
+@Suppress("unused")
+private fun testBotWithConsole() {
+    ConsoleBotSimulation().test3playerNoAdvCards()
+    //ConsoleBotSimulation().test2playerAdvCards()
+}

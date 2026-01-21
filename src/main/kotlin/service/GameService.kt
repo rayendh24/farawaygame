@@ -245,14 +245,15 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
       val state = checkNotNull(game.currentState) { "No game state" }
 
       // calculate final scores
-      calculatePoints()
+      val playersWithScores = calculatePoints()
 
-      val winner = state.players.maxWith(
-        compareBy<Player> { it.score }
-        .thenBy { player -> - player.playedRegionCards.minOf { it.regionTime } }
+      playersWithScores.sortWith(
+        compareByDescending<Pair<Player, List<Int>>> { it.first.score }
+        .thenBy { pair ->
+          pair.first.playedRegionCards.minOf { it.regionTime }
+        }
       )
-
-      onAllRefreshables { refreshAfterEndGame(winner) }
+      onAllRefreshables { refreshAfterEndGame(playersWithScores) }
       //Reset current game to null after refreshing
       rootService.currentGame = null
 
@@ -338,10 +339,10 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
      * Calculates and updates the final score for all players.
      * It uses [calculateScoreBreakdown] to get the detailed list, then sums it up.
      */
-    private fun calculatePoints() {
+    private fun calculatePoints() : MutableList<Pair<Player,List<Int>>> {
         val game = checkNotNull(rootService.currentGame) { "Game not initialized" }
         val state = checkNotNull(game.currentState) { "No game running" }
-
+        val playerScorePairs : MutableList<Pair<Player,List<Int>>> = mutableListOf()
         for (player in state.players) {
 
             require(player.playedRegionCards.size == 8) {
@@ -351,7 +352,9 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
             val scoreList = calculateScoreBreakdown(player)
 
             player.score = scoreList.sum()
+            playerScorePairs.add(Pair(player,scoreList))
         }
+        return playerScorePairs
     }
     /**
      * Calculates the individual score for every card played by the player.

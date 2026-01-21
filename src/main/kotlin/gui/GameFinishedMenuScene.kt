@@ -237,26 +237,17 @@ class GameFinishedMenuScene(
         }
     }
 
-    // TODO: Remove the else statement since we have a tiebreaker rule,
-    // which means having a draw is impossible
-    // TODO: Change winner to a LinkedHashMap to link the player to a list 
-    // of points for every card the player played so we can fill 
-    // scoreboard accordingly
     /**
      * Refreshes the according to the winner
      * @param winner the [Player] with the highest points
      */
-    override fun refreshAfterEndGame(winner: Player?) {
-        if (winner != null) {
-            winnerTextLeft.text = "Winner"
-            winnerTextRight.text = "Winner"
-            winnerPlayerLeft.text = winner.name
-            winnerPlayerRight.text = winner.name
-        } else {
-            winnerTextLeft.text = "It's a Draw"
-            winnerTextRight.text = "It's a Draw"
-        }
-        showPlayerTotalScores()
+    override fun refreshAfterEndGame(playersWithScores : MutableList<Pair<Player,List<Int>>>) {
+      val winner = playersWithScores[0].first
+      winnerTextLeft.text = "Winner"
+      winnerTextRight.text = "Winner"
+      winnerPlayerLeft.text = winner.name
+      winnerPlayerRight.text = winner.name
+      showPlayerTotalScores()
     }
 
 }
