@@ -17,7 +17,7 @@ import tools.aqua.bgw.core.BoardGameApplication.Companion.loadFont
 import tools.aqua.bgw.style.BorderRadius
 import tools.aqua.bgw.visual.ImageVisual
 import tools.aqua.bgw.visual.Visual
-import java.awt.Image
+import kotlin.math.roundToInt
 
 /**
  * Contains the components and functions for our game scene
@@ -600,9 +600,6 @@ class FarAwayScene(
 
     }
 
-    private fun resetHighlight() {
-        playerButtons.forEach { it.opacity = 1.0 }
-    }
 
     private val playerButtons = listOf(
         playerButton01,
@@ -619,6 +616,87 @@ class FarAwayScene(
         width = 760,
         height = 206,
     )
+
+    private val speedButtonImages = listOf(
+        "buttons/pause.png",
+        "buttons/play.png",
+        "buttons/fast.png",
+        "buttons/faster.png"
+    )
+
+
+    private var simulationSpeed = 1.0
+
+    private var speedIndex = 1
+
+    private var performBotMoveOnUnpause = false
+
+    private val delayMultiplier get() = 1 / kotlin.math.max(simulationSpeed, 1.0)
+
+    private val endTurnDelay get() = (2000 * delayMultiplier).roundToInt()
+
+
+    private val speedButton = Button(
+        posX = 1836,
+        posY = 997,
+        width = 74,
+        height = 74,
+    ).apply {
+        visual = ImageVisual("buttons/play.png")
+        onMouseClicked = {
+            setSpeed()
+        }
+    }
+
+    private fun performNextMove(){
+        val game = checkNotNull(rootService.currentGame)
+        val state = checkNotNull(game.currentState)
+        val currentPlayer = state.players[state.currentPlayer % state.players.size]
+
+        if(currentPlayer.type == PlayerType.BOT){
+            if(simulationSpeed == 0.0){
+                performBotMoveOnUnpause = true
+                actionButton.text = "PAUSE"
+                actionButton.isDisabled = true
+                return
+            }
+
+            performBotMoveOnUnpause = false
+
+            actionButton.isDisabled = false
+            actionButton.text = "BOT MOVE"
+
+            val delay = tools.aqua.bgw.animation.DelayAnimation(duration = endTurnDelay).apply{
+                onFinished = {
+                    if(simulationSpeed > 0.0){
+                        rootService.botService.processBotAction()
+                    }else{
+                        performBotMoveOnUnpause = true
+                    }
+                }
+            }
+
+            playAnimation(delay)
+
+        }
+    }
+
+    private fun setSpeed(){
+
+        val speedValues = listOf(0.0, 1.0, 2.0, 4.0)
+
+        speedIndex = (speedIndex + 1) % speedValues.size
+
+        simulationSpeed = speedValues[speedIndex]
+
+        speedButton.visual = ImageVisual(speedButtonImages[speedIndex])
+
+        if(simulationSpeed > 0.0 && performBotMoveOnUnpause){
+            performBotMoveOnUnpause = false
+            performNextMove()
+        }
+
+    }
 
 
     init {
@@ -640,6 +718,7 @@ class FarAwayScene(
             drawPilesArea,
             drawPilesAreaText,
             actionButton,
+            speedButton,
             saveGameButton,
             undoButton,
             redoButton,
@@ -815,9 +894,6 @@ class FarAwayScene(
             cardView.opacity = 1.0
         }
     }
-
-
-
 
 
     /**
@@ -1034,6 +1110,11 @@ class FarAwayScene(
         val game = checkNotNull(rootService.currentGame)
         val state = checkNotNull(game.currentState)
         val phase = state.phase
+        val currentPlayer = state.players[state.currentPlayer % state.players.size]
+
+        if(currentPlayer.type != PlayerType.LOCAL){
+            return false
+        }
 
         if (phase == Phase.SELECT_STARTING_HAND) {
             return card.parent == selectableCardArea
@@ -1112,12 +1193,18 @@ class FarAwayScene(
         val state = checkNotNull(game.currentState)
         val phase = state.phase
 
-        // todo unterscheide online / offline game
+        val currentPlayer = state.players[state.currentPlayer % state.players.size]
 
-        actionButton.text = when (phase) {
-            Phase.PLAY_HAND_CARD -> "PLAY CARD"
-            Phase.SELECT_STARTING_HAND -> "TAKE CARDS"
-            else -> "SELECT"
+        if(currentPlayer.type != PlayerType.LOCAL){
+            actionButton.isDisabled = true
+            actionButton.text = if(currentPlayer.type == PlayerType.BOT) "BOT MOVE" else "WAITING"
+            return
+        }else{
+            actionButton.text = when (phase) {
+                Phase.PLAY_HAND_CARD -> "PLAY CARD"
+                Phase.SELECT_STARTING_HAND -> "TAKE CARDS"
+                else -> "SELECT"
+            }
         }
 
     }
@@ -1125,7 +1212,6 @@ class FarAwayScene(
     private fun updateHandcards() {
         val game = checkNotNull(rootService.currentGame)
         val state = checkNotNull(game.currentState)
-        val phase = state.phase
 
         val currentPlayer =
             state.players[state.currentPlayer % state.players.size]
@@ -1214,11 +1300,11 @@ class FarAwayScene(
         val game = checkNotNull(rootService.currentGame)
         val state = checkNotNull(game.currentState)
 
-        val currentIndex = state.currentPlayer % state.players.size
+        val currentPlayerIndex = state.currentPlayer % state.players.size
 
         playerButtons.forEachIndexed { index, button ->
             if (button.isVisible) {
-                if (index == currentIndex) {
+                if (index == currentPlayerIndex) {
                     button.opacity = 1.0
                     button.scale = 1.1
                 } else {
@@ -1288,9 +1374,6 @@ class FarAwayScene(
 
         updatePlayerHead()
 
-
-
-
         updateSanctuaryStackView(state.drawPileSanctuary, sanctuaryStack)
         updateRegionStackView(state.drawPileRegion, regionStack)
 
@@ -1313,6 +1396,8 @@ class FarAwayScene(
         }
 
         updateButtons()
+
+        performNextMove()
     }
 
     /**
@@ -1335,14 +1420,13 @@ class FarAwayScene(
         }
 
         updateStory()
-
         showPlayerSanctuaryArea(currentPlayer.playedSanctuaryCards)
-
         updateButtons()
-
         updateMiddleSection()
 
-        updatePlayerHighlight()
+        updatePlayerHead()
+
+        performNextMove()
     }
 
     /**
@@ -1362,17 +1446,13 @@ class FarAwayScene(
 
                 // Make sure middle is cleared
                 updateMiddleSection()
-
                 selectedCards.clear()
 
                 updatePlayerHead()
 
                 // Update current players hand
                 updateHandcards()
-
                 updateButtons()
-
-                updatePlayerHighlight()
 
                 actionButton.isDisabled = true
             }
@@ -1383,24 +1463,22 @@ class FarAwayScene(
 
                 // Make sure no selections exist
                 selectedCards.clear()
-
                 updateStory()
-
                 updateMiddleSection()
 
                 updateButtons()
                 actionButton.isDisabled = true
-
                 updateRegionStackView(state.drawPileRegion, regionStack)
-            }
 
-            // Fall 3: Wechsel SELECT_HANDCARDS -> PLAY_HAND_CARDS
-            // todo karten des aktuellen spielers anzeigen
+                updatePlayerHead()
+            }
 
             else -> {
                 // no UI change needed currently
             }
         }
+
+        performNextMove()
     }
 
     private fun loadCompleteUI(){
@@ -1501,6 +1579,8 @@ class FarAwayScene(
         updateSanctuaryStackView(state.drawPileSanctuary, sanctuaryStack)
 
         updateMiddleSection()
+
+        performNextMove()
     }
 
 
