@@ -669,7 +669,7 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
         playerButtons.forEachIndexed { index, button ->
             try {
                 button.visual = ImageVisual("avatar/${index + 1}.png")
-            }catch(e: Exception){
+            } catch(e: IllegalArgumentException) {
                 button.visual = ColorVisual.RED
             }
             button.onMouseClicked = {
@@ -1186,7 +1186,7 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
                 try{
                     val safeIndex = if(avatarIndex > 0) avatarIndex else 1
                     button.visual = ImageVisual("avatar/${safeIndex}.png")
-                }catch(e: Exception){
+                } catch(e: IllegalArgumentException) {
                     button.visual = ColorVisual.RED
                 }
 
