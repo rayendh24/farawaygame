@@ -161,6 +161,16 @@ class FarAwayScene(
         isVisible = false
     }
 
+    private val emptyRegionStack = CardView(
+        width = 206,
+        height = 206,
+        front = ImageVisual("backgrounds/back.jpg").apply {
+        style.borderRadius = BorderRadius.LARGE
+        }
+    ).apply {
+        isDisabled = true
+    }
+
 
     init {
 
@@ -1352,7 +1362,12 @@ class FarAwayScene(
     ) {
         stackView.clear()
 
+        if(cardList.isEmpty()){
+            stackView.add(emptyRegionStack)
+        }
+
         val regionSize = 206.0
+
 
         cardList.reversed().forEach { card ->
             val frontVisual = imageLoader.frontImage(card)
