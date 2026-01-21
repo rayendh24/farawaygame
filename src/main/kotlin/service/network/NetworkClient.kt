@@ -3,6 +3,7 @@ import edu.udo.cs.sopra.ntf.InitMessage
 import edu.udo.cs.sopra.ntf.PhaseTwoMessage
 import edu.udo.cs.sopra.ntf.SelectedRegionCardMessage
 import edu.udo.cs.sopra.ntf.SelectedStartingHandMessage
+import entity.Player
 import entity.PlayerType
 import tools.aqua.bgw.net.client.BoardGameClient
 import tools.aqua.bgw.net.client.NetworkLogging
@@ -24,8 +25,17 @@ class NetworkClient(clientName: String, server: String, secret: String,
      */
     private var name: String = playerName
 
-    lateinit var playerTypes: List<PlayerType>
-    lateinit var botDifficulties: List<Int?>
+    /**
+     *
+     */
+    var playerTypes: List<PlayerType> = emptyList()
+        internal set
+
+    /**
+     *
+     */
+    var botDifficulties: List<Int?> = emptyList()
+        internal set
 
     /**
      *
@@ -37,6 +47,8 @@ class NetworkClient(clientName: String, server: String, secret: String,
 
         when (response.status) {
             CreateGameResponseStatus.SUCCESS -> {
+                playerTypes += PlayerType.REMOTE
+                botDifficulties += 0
                 networkService.setConnectionState(ConnectionState.WAITING_FOR_GUESTS)
                 sessionId = response.sessionID
             }
@@ -55,6 +67,8 @@ class NetworkClient(clientName: String, server: String, secret: String,
         when (response.status){
             JoinGameResponseStatus.SUCCESS -> {
                 name = response.opponents[0] //ist die 0 richtig wenn wir bis zu 6 spieler haben?
+                playerTypes += PlayerType.LOCAL
+                botDifficulties += 0
                 sessionId = response.sessionID
                 networkService.setConnectionState(ConnectionState.WAITING_FOR_INIT)
             }
@@ -110,8 +124,8 @@ class NetworkClient(clientName: String, server: String, secret: String,
      */
     @Suppress("UNUSED_PARAMETER", "unused")
     @GameActionReceiver
-    fun onSelectedStartingHandCardsReceived(message: SelectedStartingHandMessage){
-        networkService.receiveSelectedStartingHand(message)
+    fun onSelectedStartingHandCardsReceived(message: SelectedStartingHandMessage, sender: String){
+        networkService.receiveSelectedStartingHand(message, sender)
     }
 
     /**
@@ -119,7 +133,7 @@ class NetworkClient(clientName: String, server: String, secret: String,
      */
     @Suppress("UNUSED_PARAMETER", "unused")
     @GameActionReceiver
-    fun onSelectedRegionCardReceived(message: SelectedRegionCardMessage){
+    fun onSelectedRegionCardReceived(message: SelectedRegionCardMessage, sender: String){
         networkService.receiveSelectedRegionCard(message)
     }
 
@@ -128,7 +142,7 @@ class NetworkClient(clientName: String, server: String, secret: String,
      */
     @Suppress("UNUSED_PARAMETER", "unused")
     @GameActionReceiver
-    fun onOnPhaseTwoReceived(message: PhaseTwoMessage){
+    fun onOnPhaseTwoReceived(message: PhaseTwoMessage, sender: String){
         networkService.receiveOnPhaseTwo(message)
     }
 
