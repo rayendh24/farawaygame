@@ -1066,6 +1066,8 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
 
         updateSelection()
 
+
+
     }
 
     private fun updateSelection() {
@@ -1083,8 +1085,8 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
 
         views.forEach { view ->
             val selected = selectedCards.any { it.id == view.card.id }
-            view.opacity = 1.0
-            view.scale = if (selected) 1.05 else 1.0
+                view.opacity = 1.0
+                view.scale = if (selected) 1.05 else 1.0
         }
     }
 
@@ -1094,13 +1096,14 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
         val state = checkNotNull(game.currentState)
         val phase = checkNotNull(state.phase)
 
-        // todo unterscheide online / offline game
-
         actionButton.text = when (phase) {
             Phase.PLAY_HAND_CARD -> "PLAY CARD"
             Phase.SELECT_STARTING_HAND -> "TAKE CARDS"
             else -> "SELECT"
         }
+
+        actionButton.isDisabled =
+            state.players[state.currentPlayer % state.players.size].type != PlayerType.LOCAL
 
     }
 
@@ -1255,7 +1258,13 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
         }
     }
 
+    private fun isMyTurn(): Boolean {
+        val game = checkNotNull(rootService.currentGame)
+        val state = checkNotNull(game.currentState)
 
+        val currentPlayer = state.players[state.currentPlayer % state.players.size]
+        return currentPlayer.type == PlayerType.LOCAL
+    }
 
 
     override fun refreshAfterStartGame() {
@@ -1289,6 +1298,7 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
         }
 
         updateButtons()
+
     }
 
     override fun refreshAfterEndTurn() {
@@ -1298,12 +1308,20 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
             state.players[state.currentPlayer % state.players.size]
 
         selectedCards.clear()
-        actionButton.isDisabled = true
 
-        if (state.phase != Phase.SELECT_STARTING_HAND) {
-            updateHandcards()
+        if (isMyTurn()) {
+            if (state.phase != Phase.SELECT_STARTING_HAND) {
+                updateHandcards()
+            } else {
+                handCardsView.clear()
+            }
+            updateMiddleSection()
+            actionButton.isDisabled = false
         } else {
             handCardsView.clear()
+            selectableCardArea.clear()
+            selectableAreaText.text = "WAITING FOR OTHER PLAYERS"
+            actionButton.isDisabled = true
         }
 
         updateStory()
@@ -1315,6 +1333,7 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
         updateMiddleSection()
 
         updatePlayerHighlight()
+
     }
 
     override fun refreshAfterEndPhase(phase: Phase) {
@@ -1362,12 +1381,15 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
             }
 
             // Fall 3: Wechsel SELECT_HANDCARDS -> PLAY_HAND_CARDS
-            // todo karten des aktuellen spielers anzeigen
+            // erledigt in refreshAfterEndTurn mit myTurn
 
             else -> {
                 // no UI change needed currently
             }
         }
+
+
+
     }
 
     private fun loadCompleteUI(){
@@ -1406,6 +1428,9 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
         }
 
         updateButtons()
+
+
+
     }
 
 
