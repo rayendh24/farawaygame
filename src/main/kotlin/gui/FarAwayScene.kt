@@ -19,9 +19,16 @@ import tools.aqua.bgw.visual.ImageVisual
 import tools.aqua.bgw.visual.Visual
 import java.awt.Image
 
-
-class FarAwayScene(private val app: FarawayApplication, private val rootService: RootService) :
-    BoardGameScene(1920, 1080), Refreshable {
+/**
+ * Contains the components and functions for our game scene
+ * @property app a reference to [FarawayApplication]
+ * @property rootService a reference to [RootService], allows
+ * us to connect GUI and service layers
+ */
+class FarAwayScene(
+  private val app: FarawayApplication,
+  private val rootService: RootService
+) : BoardGameScene(1920, 1080), Refreshable {
 
 
     private val imageLoader = CardImageLoader()
@@ -813,7 +820,12 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
 
 
 
-
+    /**
+     * Representation of our Faraways cards in UI
+     * @property card our [Card] object, whether a
+     * [RegionCard] or a [SanctuaryCard]
+     * @param front the [Visual] of the card located in resources
+     */
     class FarawayCardView(
         val card: Card,
         front: Visual
@@ -1021,7 +1033,7 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
     private fun isClickable(card: FarawayCardView): Boolean {
         val game = checkNotNull(rootService.currentGame)
         val state = checkNotNull(game.currentState)
-        val phase = checkNotNull(state.phase)
+        val phase = state.phase
 
         if (phase == Phase.SELECT_STARTING_HAND) {
             return card.parent == selectableCardArea
@@ -1039,7 +1051,7 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
     private fun handleSelectedCards(clickedCard: Card, clickedView: FarawayCardView) {
         val game = checkNotNull(rootService.currentGame)
         val state = checkNotNull(game.currentState)
-        val phase = checkNotNull(state.phase)
+        val phase = state.phase
 
 
         if (!isClickable(clickedView)) return
@@ -1077,7 +1089,7 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
     private fun updateSelection() {
         val game = checkNotNull(rootService.currentGame)
         val state = checkNotNull(game.currentState)
-        val phase = checkNotNull(state.phase)
+        val phase = state.phase
 
         val views = when (phase) {
             Phase.SELECT_STARTING_HAND, Phase.SELECT_CARDS ->
@@ -1098,7 +1110,7 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
     private fun updateButtons() {
         val game = checkNotNull(rootService.currentGame)
         val state = checkNotNull(game.currentState)
-        val phase = checkNotNull(state.phase)
+        val phase = state.phase
 
         // todo unterscheide online / offline game
 
@@ -1113,7 +1125,7 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
     private fun updateHandcards() {
         val game = checkNotNull(rootService.currentGame)
         val state = checkNotNull(game.currentState)
-        val phase = checkNotNull(state.phase)
+        val phase = state.phase
 
         val currentPlayer =
             state.players[state.currentPlayer % state.players.size]
@@ -1266,8 +1278,10 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
     }
 
 
-
-
+    /**
+     * Refreshes the GUI components after
+     * a new game starts
+     */
     override fun refreshAfterStartGame() {
         val game = checkNotNull(rootService.currentGame)
         val state = checkNotNull(game.currentState)
@@ -1301,6 +1315,10 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
         updateButtons()
     }
 
+    /**
+     * Refreshes the GUI components after a player
+     * end their turn
+     */
     override fun refreshAfterEndTurn() {
         val game = checkNotNull(rootService.currentGame)
         val state = checkNotNull(game.currentState)
@@ -1327,6 +1345,11 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
         updatePlayerHighlight()
     }
 
+    /**
+     * Refreshes the GUI components after the game
+     * changes into the next phase
+     * @param phase the [Phase] that determines which components will be refreshed
+     */
     override fun refreshAfterEndPhase(phase: Phase) {
         val game = checkNotNull(rootService.currentGame)
         val state = checkNotNull(game.currentState)
@@ -1420,10 +1443,14 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
 
 
 
+    /**
+     * Refreshes the GUI components after a player selects a [RegionCard]
+     * @param regionCard the [RegionCard] player selects
+     */
     override fun refreshAfterSelectRegionCard(regionCard: RegionCard) {
         val game = checkNotNull(rootService.currentGame)
         val state = checkNotNull(game.currentState)
-        val phase = checkNotNull(state.phase)
+        val phase = state.phase
         val currentPlayer =
             state.players[state.currentPlayer % state.players.size]
 
@@ -1455,6 +1482,10 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
         }
     }
 
+    /**
+     * Refreshes the GUI components after a player selects a [SanctuaryCard]
+     * @param sanctuaryCard the [SanctuaryCard] player selects
+     */
     override fun refreshAfterSelectSanctuaryCard(sanctuaryCard: SanctuaryCard) {
         val game = checkNotNull(rootService.currentGame)
         val state = checkNotNull(game.currentState)
@@ -1472,14 +1503,24 @@ class FarAwayScene(private val app: FarawayApplication, private val rootService:
         updateMiddleSection()
     }
 
+
+    /**
+     * Refreshes the GUI components after the action is undone
+     */
     override fun refreshAfterUndo() {
         loadCompleteUI()
     }
 
+    /**
+     * Refreshes the GUI components after the action is redone
+     */
     override fun refreshAfterRedo() {
         loadCompleteUI()
     }
 
+    /**
+     * Refreshes the GUI components after a local game is loaded
+     */
     override fun refreshAfterLoadGame() {
         loadCompleteUI()
     }
