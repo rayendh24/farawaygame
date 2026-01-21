@@ -3,7 +3,6 @@ import edu.udo.cs.sopra.ntf.InitMessage
 import edu.udo.cs.sopra.ntf.PhaseTwoMessage
 import edu.udo.cs.sopra.ntf.SelectedRegionCardMessage
 import edu.udo.cs.sopra.ntf.SelectedStartingHandMessage
-import entity.Player
 import entity.PlayerType
 import tools.aqua.bgw.net.client.BoardGameClient
 import tools.aqua.bgw.net.client.NetworkLogging
@@ -11,34 +10,51 @@ import tools.aqua.bgw.net.common.notification.*
 import tools.aqua.bgw.net.common.response.*
 import tools.aqua.bgw.net.common.annotations.GameActionReceiver
 
+/**
+ * [BoardGameClient] implementation for network communication.
+ *
+ * A [NetworkClient] only exists when connected to a server
+ *
+ * @param clientName The name of the client, given to the server
+ * @param server The address of the host server
+ * @param secret The secret of the host server
+ * @param networkService A reference to the [NetworkService]
+ */
 class NetworkClient(clientName: String, server: String, secret: String,
     var networkService: NetworkService) : BoardGameClient(clientName, server, secret, NetworkLogging.INFO) {
 
     /**
-     *
+     *Identifier of the game session. Can be null if no session was started yet.
      */
     var sessionId: String? = null
         private set
 
     /**
-     *
+     * The name of the player. Can be null if no session was started yet
      */
-    private var name: String = playerName
+    private var name: String? = playerName
 
     /**
-     *
+     *The type of all players in a list. Can be null if no session was started yet
      */
     var playerTypes: List<PlayerType> = emptyList()
         internal set
 
     /**
-     *
+     *The difficulty of the player represented by the client. Can be null if no session was started yet
      */
     var botDifficulties: List<Int?> = emptyList()
         internal set
 
     /**
+     *Handle a [CreateGameResponse] sent by the server.
      *
+     * Will await the guest player when its status is [CreateGameResponseStatus.SUCCESS]
+     * Will disconnect and show an error when the status is anything else
+     *
+     * @throws IllegalStateException if the client was not expecting that response
+     *
+     * @see disconnectAndError
      */
     override fun onCreateGameResponse(response: CreateGameResponse) {
         check(networkService.connectionState == ConnectionState.WAITING_FOR_HOST_CONFIRMATION){
@@ -57,7 +73,14 @@ class NetworkClient(clientName: String, server: String, secret: String,
     }
 
     /**
+     * Handle a [JoinGameResponse] sent by the server
      *
+     * Will await the init message when its status is [CreateGameResponseStatus.SUCCESS]
+     * Will disconnect and show an error when the status is anything else
+     *
+     * @throws IllegalStateException if the client was not expecting this response
+     *
+     * @see disconnectAndError
      */
     override fun onJoinGameResponse(response: JoinGameResponse) {
         check(networkService.connectionState == ConnectionState.WAITING_FOR_JOIN_CONFIRMATION){
@@ -77,7 +100,11 @@ class NetworkClient(clientName: String, server: String, secret: String,
     }
 
     /**
+     * Handle a [PlayerJoinedNotification] sent by the server
      *
+     * Will forward this message to gui and update the lobby scene
+     *
+     * @throws IllegalStateException if the client was not expecting this notification
      */
     override fun onPlayerJoined(notification: PlayerJoinedNotification) {
         check(networkService.connectionState == ConnectionState.WAITING_FOR_GUESTS ||
@@ -89,7 +116,9 @@ class NetworkClient(clientName: String, server: String, secret: String,
     }
 
     /**
+     * Handle a [PlayerLeftNotification] sent by the server
      *
+     * This will disconnect the client from the server and refresh the gui
      */
     override fun onPlayerLeft(notification: PlayerLeftNotification) {
         networkService.disconnect()
@@ -97,7 +126,14 @@ class NetworkClient(clientName: String, server: String, secret: String,
     }
 
     /**
+     * Handle a [GameActionResponse] sent by the server
      *
+     * Does nothing unless the status is not [GameActionResponseStatus.SUCCESS] then it will disconnect
+     * and show an error
+     *
+     * @throws IllegalStateException if the client was not expecting this
+     *
+     * @see disconnectAndError
      */
     override fun onGameActionResponse(response: GameActionResponse) {
         check(networkService.connectionState == ConnectionState.PLAYING_WAITING_FOR_OPPONENT ||
@@ -111,16 +147,24 @@ class NetworkClient(clientName: String, server: String, secret: String,
     }
 
     /**
+     * Handle an [InitMessage] sent by the server
      *
+     * Forwards this message to [NetworkService]
+     *
+     * @see NetworkService.startJoinedGame
      */
     @Suppress("UNUSED_PARAMETER", "unused")
     @GameActionReceiver
     fun onInitReceived(message: InitMessage, sender: String){
-        networkService.startJoinedGame(message, playerTypes, botDifficulties)
+        networkService.startJoinedGame(message)
     }
 
     /**
+     * Handle a [SelectedStartingHandMessage] sent by the server
      *
+     * Forwards this message to [NetworkService]
+     *
+     * @see NetworkService.receiveSelectedStartingHand
      */
     @Suppress("UNUSED_PARAMETER", "unused")
     @GameActionReceiver
@@ -129,7 +173,11 @@ class NetworkClient(clientName: String, server: String, secret: String,
     }
 
     /**
+     * Handle a [SelectedRegionCardMessage] sent by the server
      *
+     * Forwards this message to [NetworkService]
+     *
+     * @see NetworkService.receiveSelectedRegionCard
      */
     @Suppress("UNUSED_PARAMETER", "unused")
     @GameActionReceiver
@@ -138,7 +186,11 @@ class NetworkClient(clientName: String, server: String, secret: String,
     }
 
     /**
+     * Handle a [PhaseTwoMessage] sent by the server
      *
+     * Forwards this message to [NetworkService]
+     *
+     * @see NetworkService.receiveOnPhaseTwo
      */
     @Suppress("UNUSED_PARAMETER", "unused")
     @GameActionReceiver
@@ -147,7 +199,9 @@ class NetworkClient(clientName: String, server: String, secret: String,
     }
 
     /**
+     * Disconnects the client from the server and shows an error
      *
+     * @see NetworkService.disconnect
      */
     private fun disconnectAndError(message: Any){
         networkService.disconnect()

@@ -7,6 +7,12 @@ import entity.*
 import kotlinx.serialization.json.Json
 import service.*
 
+/**
+ * Service layer that realizes the necessary logic for synchronization between online games.
+ * Bridges between the [NetworkClient] and other services
+ *
+ * @param rootService The [rootService] that provides access the overall game and other services
+ */
 class NetworkService(private val rootService: RootService): AbstractRefreshingService() {
 
     /**
@@ -28,7 +34,13 @@ class NetworkService(private val rootService: RootService): AbstractRefreshingSe
     private val messageCounter = mutableMapOf<String, List<RegionCard>>()
 
     /**
+     *Connects the server and creates a new game session
      *
+     * @param server The server address connected to
+     * @param secret The secret of the server
+     * @param sessionId The identifier for the session/lobby to host
+     *
+     * @throws IllegalStateException if already connected to a server
      */
     fun hostGame(server: String, secret: String, sessionId: String) {
         check(connectionState == ConnectionState.DISCONNECTED)
@@ -46,7 +58,12 @@ class NetworkService(private val rootService: RootService): AbstractRefreshingSe
     }
 
     /**
+     * Connects the server and joins the given lobby
+     * @param server The server address connected to
+     * @param secret The secret of the server
+     * @param sessionId The identifier for the session/lobby to host
      *
+     * @throws IllegalStateException if already connected to a server
      */
     fun joinGame(server: String, secret: String, sessionId: String){
         check(connectionState == ConnectionState.DISCONNECTED)
@@ -64,7 +81,14 @@ class NetworkService(private val rootService: RootService): AbstractRefreshingSe
     }
 
     /**
+     * Connects the server and creates a [NetworkClient] when successful
      *
+     * @param server The server address to connect to
+     * @param secret The secret of the server
+     *
+     * @return true if the connection was successful
+     *
+     * @throws IllegalStateException if already connected to a server
      */
     private fun connect(server: String, secret: String): Boolean {
         check(connectionState == ConnectionState.DISCONNECTED)
@@ -82,7 +106,7 @@ class NetworkService(private val rootService: RootService): AbstractRefreshingSe
     }
 
     /**
-     *
+     * Disconnects the [currentClient] from the server if it exists
      */
     fun disconnect() {
         val client = currentClient ?: return
@@ -99,7 +123,17 @@ class NetworkService(private val rootService: RootService): AbstractRefreshingSe
     }
 
     /**
+     * Sets up a local game using [GameService.startGame] and sends the entire gamestate to the other clients
+     * using the [InitMessage]
      *
+     * @param players A list of players that are in this game
+     * @param playerTypes A list of all the types the players have
+     * @param botDifficulties A list of all the bot difficulties
+     * @param advancedHandCards Boolean if the game is in advanced mode or not
+     *
+     * @throws IllegalStateException if [connectionState] != [ConnectionState.WAITING_FOR_GUESTS]
+     *
+     * @see GameService.startGame
      */
     fun startHostedGame(players: List<String>,
                         playerTypes: List<PlayerType>,
@@ -144,35 +178,42 @@ class NetworkService(private val rootService: RootService): AbstractRefreshingSe
     }
 
     /**
+     * Sets up a local game using [InitMessage] that was received
      *
+     * Bypasses the need to call [GameService.startGame]
+     *
+     * @param message The received [InitMessage]
+     *
+     * @throws IllegalStateException if [connectionState] != [ConnectionState.WAITING_FOR_INIT]
      */
-    fun startJoinedGame(message: InitMessage, playerTypes: List<PlayerType>,
-                        botDifficulties: List<Int?>){ //maybe other parameters
+    fun startJoinedGame(message: InitMessage){
         check(connectionState == ConnectionState.WAITING_FOR_INIT){
             "Tried to start a game without being in a lobby"
         }
         val client = checkNotNull(currentClient) {"Client is null"}
+        val clientType = checkNotNull(client.playerTypes)
+        val clientBotDifficulty = checkNotNull(client.botDifficulties)
 
-        rootService.gameService.startGame(message.players.map {it.first}, botDifficulties, playerTypes, message.isAdvanced)
-
-        val game = checkNotNull(rootService.currentGame) {"There is no Game"}
-        val state = checkNotNull(game.currentState) {"Gamestate is null"}
-
+        val game = FarawayGame()
         val cardMapper = idToEntity()
+        val state = GameState(currentPlayer = 0,
+            currentRound = 1,
+            phase = if (message.isAdvanced) Phase.SELECT_STARTING_HAND else Phase.PLAY_HAND_CARD)
+
+        message.players.forEachIndexed { index, (name, cards) ->
+            val playerType = clientType[index]
+            val botDifficulty = clientBotDifficulty[index]
+
+            val player = Player(0, name, botDifficulty, playerType)
+
+            player.hand.addAll(cards.map {cardMapper[it] as RegionCard })
+        }
 
         state.drawPileRegion.clear()
         state.drawPileRegion.addAll(message.drawStack.map{cardMapper[it] as RegionCard})
 
         state.drawPileSanctuary.clear()
         state.drawPileSanctuary.addAll(message.sanctuaryStack.map{cardMapper[it] as SanctuaryCard})
-
-        message.players.forEach { (name, handCards) ->
-            val player = state.players.find {it.name == name}
-            player?.let {
-                it.hand.clear()
-                it.hand.addAll(handCards.map {id -> cardMapper[id] as RegionCard})
-            }
-        }
 
         state.availableRegionCards.clear()
         val availableCards = state.players.size + 1
@@ -181,6 +222,9 @@ class NetworkService(private val rootService: RootService): AbstractRefreshingSe
                 state.availableRegionCards.add(state.drawPileRegion.removeFirst())
             }
         }
+
+        game.currentState = state
+        rootService.currentGame = game
 
         if(message.isAdvanced){
             setConnectionState(ConnectionState.SELECT_ADVANCED_MODE_CARDS)
@@ -197,7 +241,11 @@ class NetworkService(private val rootService: RootService): AbstractRefreshingSe
 
 
     /**
+     * Sends a message that selects the Starting Hand of each player locally using [SelectedStartingHandMessage]
      *
+     * @param handCards The selected handCards of the Player
+     *
+     * @throws IllegalStateException if [connectionState] != [ConnectionState.SELECT_ADVANCED_MODE_CARDS]
      */
     fun sendSelectedStartingHand(handCards: List<RegionCard>){
         require(connectionState == ConnectionState.SELECT_ADVANCED_MODE_CARDS){
@@ -212,7 +260,12 @@ class NetworkService(private val rootService: RootService): AbstractRefreshingSe
     }
 
     /**
+     *  Chooses the Starting Hand of each Player in the local game using the received [SelectedStartingHandMessage]
      *
+     *  @param message The received [SelectedStartingHandMessage]
+     *  @param sender The player that send the message
+     *
+     *  @throws IllegalStateException if [connectionState] != [ConnectionState.SELECT_ADVANCED_MODE_CARDS]
      */
     fun receiveSelectedStartingHand(message: SelectedStartingHandMessage, sender: String){
         check(connectionState == ConnectionState.SELECT_ADVANCED_MODE_CARDS) {
@@ -242,7 +295,12 @@ class NetworkService(private val rootService: RootService): AbstractRefreshingSe
     }
 
     /**
+     * Sends a message that sends the selected RegionCard of the currentPlayer locally
+     * using [SelectedRegionCardMessage]
      *
+     * @param regionCard The RegionCard the player picked
+     *
+     * @throws IllegalStateException if [connectionState] != [ConnectionState.PLAYING_SELECT_REGION_CARD]
      */
     fun sendSelectedRegionCard(regionCard: RegionCard){
         require(connectionState == ConnectionState.PLAYING_SELECT_REGION_CARD){
@@ -266,7 +324,11 @@ class NetworkService(private val rootService: RootService): AbstractRefreshingSe
     }
 
     /**
+     *  Plays the selected card of the player in the local game using [SelectedRegionCardMessage]
      *
+     *  @param message The receibed [SelectedRegionCardMessage]
+     *
+     *  @throws IllegalStateException if [connectionState] != [ConnectionState.PLAYING_WAITING_FOR_OPPONENT]
      */
     fun receiveSelectedRegionCard(message: SelectedRegionCardMessage){
         require(connectionState == ConnectionState.PLAYING_WAITING_FOR_OPPONENT) {
@@ -290,7 +352,12 @@ class NetworkService(private val rootService: RootService): AbstractRefreshingSe
         }
 
     /**
+     *  Sends the message that phase 2 begins locally to the connected clients using [PhaseTwoMessage]
      *
+     *  @param sanctuaryCard The selected SanctuaryCard. Can be null if none was chosen
+     *  @param regionCard The selected RegionCard
+     *
+     *  @throws IllegalStateException if [connectionState] != [ConnectionState.PLAYING_PHASE_TWO]
      */
     fun sendOnPhaseTwo(sanctuaryCard: SanctuaryCard?, regionCard: RegionCard){
         require(connectionState == ConnectionState.PLAYING_PHASE_TWO){
@@ -310,7 +377,11 @@ class NetworkService(private val rootService: RootService): AbstractRefreshingSe
     }
 
     /**
+     * Selects the players chosen cards in local game by using [PhaseTwoMessage]
      *
+     * @param message The received [PhaseTwoMessage]
+     *
+     * @throws IllegalStateException if [connectionState] != [ConnectionState.PLAYING_WAITING_FOR_OPPONENT]
      */
     fun receiveOnPhaseTwo(message: PhaseTwoMessage){
         require(connectionState == ConnectionState.PLAYING_WAITING_FOR_OPPONENT){
@@ -341,15 +412,26 @@ class NetworkService(private val rootService: RootService): AbstractRefreshingSe
         }
     }
 
+    /**
+     * Sets the [connectionState] to the given value and refreshes
+     *
+     * @param newState The new [ConnectionState] for [connectionState]
+     */
     internal fun setConnectionState(newState: ConnectionState) {
         connectionState = newState
         onAllRefreshables { refreshAfterConnectionStateChange(newState) }
     }
 
+    /**
+     * Notifies all Refreshables that a player has joined or Left
+     */
     internal fun playerJoinedOrLeft(){
         onAllRefreshables { refreshAfterPlayerAdjustment() }
     }
 
+    /**
+     * A function that remaps the card Ids to their respective cards
+     */
     private fun idToEntity(): Map<Int, Card> {
         val resource = checkNotNull(javaClass.getResource("/faraway_cards_v2.json")) {
             "Could not find faraway_cards_v2.json in resources"
