@@ -1,4 +1,5 @@
 //import gui.SopraApplication
+import gui.FarawayApplication
 import service.bot.ConsoleBotSimulation
 
 /**
@@ -7,9 +8,9 @@ import service.bot.ConsoleBotSimulation
  * Once the application is closed, it prints a message indicating the end of the application.
  */
 fun main() {
-//    SopraApplication().show()
+    FarawayApplication().show()
 //    println("Application ended. Goodbye")
-    testBotWithConsole()
+//    testBotWithConsole()
 }
 
 /**
