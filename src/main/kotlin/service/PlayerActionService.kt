@@ -16,6 +16,7 @@ import service.network.*
  */
 class PlayerActionService(private val rootService: RootService) : AbstractRefreshingService() {
 
+    var sanctuaryForMessage: SanctuaryCard? = null
 
     /**
      * Finalizes the player's starting hand by selecting a specific subset of cards from the initially dealt cards.
@@ -158,6 +159,8 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
             currentPlayer.selectableSanctuaryCards.clear()
         }
 
+        sanctuaryForMessage = sanctuaryCard
+
         onAllRefreshables { refreshAfterSelectSanctuaryCard(sanctuaryCard) }
     }
 
@@ -194,6 +197,9 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
 
 
         println("${currentPlayer.name} selected the card $regionCard")
+
+        if (game == rootService.currentGame && game.isOnlineGame && currentPlayer.type != PlayerType.REMOTE)
+            rootService.networkService.sendOnPhaseTwo(sanctuaryForMessage, regionCard)
 
         onAllRefreshables { refreshAfterSelectRegionCard(regionCard) }
         rootService.gameService.endTurn()
