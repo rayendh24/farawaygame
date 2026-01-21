@@ -7,6 +7,7 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.SerializationException
 import java.io.File
 import java.io.IOException
+import service.network.*
 
 /**
  * Service layer class providing the logic for the possible actions a player can perform in Faraway.
@@ -50,6 +51,11 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
         currentState.drawPileRegion.addAll(unselectedCards)
         val clonedState = currentState.clone()
         game.undoStack.add(clonedState)
+
+        if(game == rootService.currentGame && game.isOnlineGame && player.type != PlayerType.REMOTE){
+            rootService.networkService.sendSelectedStartingHand(handCards)
+        }
+
         rootService.gameService.endTurn()
     }
 
@@ -76,13 +82,18 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
         val game = checkNotNull(rootService.currentGame) { "Game is not initialized yet!" }
         val currentState = checkNotNull(game.currentState) { "There is no game running!" }
         require(currentState.phase == Phase.PLAY_HAND_CARD)
+
         val currentPlayer = currentState.players[currentState.currentPlayer % currentState.players.size]
         require(regionCard in currentPlayer.hand) { "Played region card was not in player's hand!" }
+
         currentPlayer.hand.remove(regionCard)
         currentPlayer.playedRegionCards.add(regionCard)
         println("${currentPlayer.name} played a region card.")
         val clonedState = currentState.clone()
         game.undoStack.add(clonedState)
+
+        if (game == rootService.currentGame && game.isOnlineGame && currentPlayer.type != PlayerType.REMOTE)
+            rootService.networkService.sendSelectedRegionCard(regionCard)
 
         onAllRefreshables { refreshAfterPlayCard() }
         rootService.gameService.endTurn()
@@ -183,6 +194,7 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
 
 
         println("${currentPlayer.name} selected the card $regionCard")
+
         onAllRefreshables { refreshAfterSelectRegionCard(regionCard) }
         rootService.gameService.endTurn()
     }
