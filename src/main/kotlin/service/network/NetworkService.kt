@@ -23,6 +23,11 @@ class NetworkService(private val rootService: RootService): AbstractRefreshingSe
         private set
 
     /**
+     * Map to count the amount of [sendSelectedStartingHand] messages
+     */
+    private val messageCounter = mutableMapOf<String, List<RegionCard>>()
+
+    /**
      *
      */
     fun hostGame(server: String, secret: String, sessionId: String) {
@@ -209,9 +214,30 @@ class NetworkService(private val rootService: RootService): AbstractRefreshingSe
     /**
      *
      */
-    fun receiveSelectedStartingHand(message: SelectedStartingHandMessage){
+    fun receiveSelectedStartingHand(message: SelectedStartingHandMessage, sender: String){
         check(connectionState == ConnectionState.SELECT_ADVANCED_MODE_CARDS) {
             "Unexpected Response. You are not in advanced mode."
+        }
+        val client = checkNotNull(currentClient) {"Client was null"}
+
+        val game = checkNotNull(rootService.currentGame)
+        val state = checkNotNull(game.currentState)
+        val n = state.players.size - 1
+
+        val cardMapper = idToEntity()
+        val cards = message.selectedCards.map {cardMapper[it] as RegionCard}
+
+        rootService.playerActionService.selectStartHand(cards)
+
+        messageCounter[sender] = cards
+
+        if(cards.size >= n) {
+            val currentPlayer = state.players[state.currentPlayer % state.players.size]
+            if (currentPlayer.name == client.playerName) {
+                setConnectionState(ConnectionState.PLAYING_SELECT_REGION_CARD)
+            } else {
+                setConnectionState(ConnectionState.PLAYING_WAITING_FOR_OPPONENT)
+            }
         }
     }
 
@@ -223,14 +249,20 @@ class NetworkService(private val rootService: RootService): AbstractRefreshingSe
             "Cant send if it is not your turn."
         }
 
-        val game = checkNotNull(rootService.currentGame)
         val client = checkNotNull(currentClient) {"Client was null"}
+        val game = checkNotNull(rootService.currentGame)
+        val state = checkNotNull(game.currentState)
+        val currentPlayer = state.players[state.currentPlayer % state.players.size]
 
         val message = SelectedRegionCardMessage(regionCard.id)
 
         client.sendGameActionMessage(message)
 
-        setConnectionState(ConnectionState.PLAYING_WAITING_FOR_OPPONENT)
+        if (currentPlayer.name!=client.playerName || state.phase != Phase.SELECT_CARDS){
+            setConnectionState(ConnectionState.PLAYING_WAITING_FOR_OPPONENT)
+        } else if (state.phase == Phase.SELECT_CARDS) {
+            setConnectionState(ConnectionState.PLAYING_PHASE_TWO)
+        }
     }
 
     /**
@@ -240,14 +272,21 @@ class NetworkService(private val rootService: RootService): AbstractRefreshingSe
         require(connectionState == ConnectionState.PLAYING_WAITING_FOR_OPPONENT) {
             "Unexpected Message, it is not your opponents turn" }
 
-            val game = checkNotNull(rootService.currentGame) {"No game is currently running"}
-            val currentState = checkNotNull(game.currentState)
-            val currentPlayer = currentState.players[currentState.currentPlayer % currentState.players.size]
+        val client = checkNotNull(currentClient) { "Client was null"}
+        val game = checkNotNull(rootService.currentGame) {"No game is currently running"}
+        val currentState = checkNotNull(game.currentState)
+        val currentPlayer = currentState.players[currentState.currentPlayer % currentState.players.size]
 
-            val regionCard = currentPlayer.hand.find { it.id == message.selectedCard }
-            checkNotNull(regionCard)
+        val regionCard = currentPlayer.hand.find { it.id == message.selectedCard }
+        checkNotNull(regionCard)
 
-            rootService.playerActionService.playRegionCard(regionCard)
+        rootService.playerActionService.playRegionCard(regionCard)
+
+        if (currentPlayer.name == client.playerName && currentState.phase == Phase.SELECT_CARDS){
+            setConnectionState(ConnectionState.PLAYING_PHASE_TWO)
+        } else if (currentPlayer.name == client.playerName && currentState.phase != Phase.SELECT_CARDS){
+            setConnectionState(ConnectionState.PLAYING_SELECT_REGION_CARD)
+        }
         }
 
     /**
@@ -274,7 +313,32 @@ class NetworkService(private val rootService: RootService): AbstractRefreshingSe
      *
      */
     fun receiveOnPhaseTwo(message: PhaseTwoMessage){
-        //
+        require(connectionState == ConnectionState.PLAYING_WAITING_FOR_OPPONENT){
+            "Unexpected ConnectionState"
+        }
+
+        val client = checkNotNull(currentClient) {"Client was null"}
+
+        val game = checkNotNull(rootService.currentGame)
+        val state = checkNotNull(game.currentState)
+        val currentPlayer = state.players[state.currentPlayer % state.players.size]
+
+        val cardMapper = idToEntity()
+
+        val regionCard = cardMapper[message.selectedRegionCard] as RegionCard
+        rootService.playerActionService.selectRegionCard(regionCard)
+
+        if(message.selectedSanctuaryCard != null){
+            val sanctuaryCard = cardMapper[message.selectedSanctuaryCard] as SanctuaryCard
+            rootService.playerActionService.selectSanctuaryCard(sanctuaryCard)
+        }
+
+
+        if(currentPlayer.name == client.playerName && state.phase == Phase.SELECT_CARDS){
+            setConnectionState(ConnectionState.PLAYING_PHASE_TWO)
+        } else if (currentPlayer.name == client.playerName && state.phase != Phase.SELECT_CARDS) {
+            setConnectionState(ConnectionState.PLAYING_SELECT_REGION_CARD)
+        }
     }
 
     internal fun setConnectionState(newState: ConnectionState) {
