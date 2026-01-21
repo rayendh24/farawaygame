@@ -186,7 +186,10 @@ class GameFinishedMenuScene(
             val scoreList = rootService.gameService.calculateScoreBreakdown(player)
             allTotalScores[index].setScores(scoreList)
         }
-
+        if (winner != null) {
+            winnerPlayerLeft.text = winner.name
+            winnerPlayerRight.text = winner.name
+        }
         println("refresh called")
     }
 
