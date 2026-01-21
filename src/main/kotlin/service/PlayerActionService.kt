@@ -7,7 +7,6 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.SerializationException
 import java.io.File
 import java.io.IOException
-import service.network.*
 
 /**
  * Service layer class providing the logic for the possible actions a player can perform in Faraway.
@@ -16,6 +15,9 @@ import service.network.*
  */
 class PlayerActionService(private val rootService: RootService) : AbstractRefreshingService() {
 
+    /**
+     * value to store the selected SanctuaryCard for the Phase 2 Message
+     */
     var sanctuaryForMessage: SanctuaryCard? = null
 
     /**
