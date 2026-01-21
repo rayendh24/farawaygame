@@ -19,5 +19,6 @@ fun main() {
  */
 @Suppress("unused")
 private fun testBotWithConsole() {
-    ConsoleBotSimulation().test2playerAdvCards()
+    ConsoleBotSimulation().test3playerNoAdvCards()
+    //ConsoleBotSimulation().test2playerAdvCards()
 }

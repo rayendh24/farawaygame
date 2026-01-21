@@ -57,7 +57,7 @@ class BotService(private val rootService: RootService) {
      */
     private fun execute(action: BotAction) {
         val service = rootService.playerActionService
-        println("Bot action: $action")
+        println("[LOG] Bot action: $action")
 
         try {
             when (action) {
@@ -68,8 +68,8 @@ class BotService(private val rootService: RootService) {
                 is Pass -> rootService.gameService.endTurn()
             }
         } catch (e: Exception) {
-            println("Bot Execution Error: ${e.message}")
-            e.printStackTrace()
+            println("[ERROR] Bot Execution Error: ${e.message}")
+            throw e
         }
     }
 }

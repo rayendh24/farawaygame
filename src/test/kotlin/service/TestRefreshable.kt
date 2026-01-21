@@ -104,8 +104,9 @@ class TestRefreshable(val rootService : RootService) : Refreshable {
    * just sets the refresh value to true for testing
    * @param winner the [Player] object that represents the winner
   */ 
-  override fun refreshAfterEndGame(winner : Player?) {
-    this.winner = winner
+  override 
+    fun refreshAfterEndGame(playersWithScores : MutableList<Pair<Player,List<Int>>>) {
+    this.winner = playersWithScores[0].first
     refreshAfterEndGameCalled = true
   }
   /**

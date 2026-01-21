@@ -42,16 +42,16 @@ class ConsoleBotSimulation {
     /**
      * Test a 3-player game with advanced hand cards
      */
-//    fun test3playerAdvCards() {
-//        root.addRefreshable(ConsoleRefreshable(root))
-//        root.gameService.startGame(
-//            players = listOf("Hal", "Glados", "C3PO"),
-//            playerTypes = listOf(PlayerType.BOT, PlayerType.BOT, PlayerType.BOT),
-//            botDifficulties = listOf(botDifficulty, botDifficulty, botDifficulty),
-//            advancedHandCards = true
-//        )
-//        runGame()
-//    }
+    fun test3playerNoAdvCards() {
+        root.addRefreshable(ConsoleRefreshable(root))
+        root.gameService.startGame(
+            players = listOf("Hal", "Glados", "C3PO"),
+            playerTypes = listOf(PlayerType.BOT, PlayerType.BOT, PlayerType.BOT),
+            botDifficulties = listOf(botDifficulty, botDifficulty, botDifficulty),
+            advancedHandCards = false
+        )
+        runGame()
+    }
 
     /**
      * Calls [BotService.processBotAction] until the current game is over.
