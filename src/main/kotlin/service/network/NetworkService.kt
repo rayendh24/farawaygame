@@ -185,7 +185,7 @@ class NetworkService(private val rootService: RootService): AbstractRefreshingSe
      *
      * @throws IllegalStateException if [connectionState] != [ConnectionState.WAITING_FOR_INIT]
      */
-    fun startJoinedGame(message: InitMessage){
+    internal fun startJoinedGame(message: InitMessage){
         check(connectionState == ConnectionState.WAITING_FOR_INIT){
             "Tried to start a game without being in a lobby"
         }
@@ -266,7 +266,7 @@ class NetworkService(private val rootService: RootService): AbstractRefreshingSe
      *
      *  @throws IllegalStateException if [connectionState] != [ConnectionState.SELECT_ADVANCED_MODE_CARDS]
      */
-    fun receiveSelectedStartingHand(message: SelectedStartingHandMessage, sender: String){
+    internal fun receiveSelectedStartingHand(message: SelectedStartingHandMessage, sender: String){
         check(connectionState == ConnectionState.SELECT_ADVANCED_MODE_CARDS) {
             "Unexpected Response. You are not in advanced mode."
         }
@@ -329,7 +329,7 @@ class NetworkService(private val rootService: RootService): AbstractRefreshingSe
      *
      *  @throws IllegalStateException if [connectionState] != [ConnectionState.PLAYING_WAITING_FOR_OPPONENT]
      */
-    fun receiveSelectedRegionCard(message: SelectedRegionCardMessage){
+    internal fun receiveSelectedRegionCard(message: SelectedRegionCardMessage){
         require(connectionState == ConnectionState.PLAYING_WAITING_FOR_OPPONENT) {
             "Unexpected Message, it is not your opponents turn" }
 
@@ -382,7 +382,7 @@ class NetworkService(private val rootService: RootService): AbstractRefreshingSe
      *
      * @throws IllegalStateException if [connectionState] != [ConnectionState.PLAYING_WAITING_FOR_OPPONENT]
      */
-    fun receiveOnPhaseTwo(message: PhaseTwoMessage){
+    internal fun receiveOnPhaseTwo(message: PhaseTwoMessage){
         require(connectionState == ConnectionState.PLAYING_WAITING_FOR_OPPONENT){
             "Unexpected ConnectionState"
         }
