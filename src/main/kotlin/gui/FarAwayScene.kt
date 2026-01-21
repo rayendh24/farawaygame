@@ -1165,6 +1165,8 @@ class FarAwayScene(
 
         updateSelection()
 
+
+
     }
 
     private fun updateSelection() {
@@ -1182,8 +1184,8 @@ class FarAwayScene(
 
         views.forEach { view ->
             val selected = selectedCards.any { it.id == view.card.id }
-            view.opacity = 1.0
-            view.scale = if (selected) 1.05 else 1.0
+                view.opacity = 1.0
+                view.scale = if (selected) 1.05 else 1.0
         }
     }
 
@@ -1206,6 +1208,9 @@ class FarAwayScene(
                 else -> "SELECT"
             }
         }
+
+        actionButton.isDisabled =
+            state.players[state.currentPlayer % state.players.size].type != PlayerType.LOCAL
 
     }
 
@@ -1363,11 +1368,15 @@ class FarAwayScene(
         }
     }
 
+    private fun isMyTurn(): Boolean {
+        val game = checkNotNull(rootService.currentGame)
+        val state = checkNotNull(game.currentState)
 
-    /**
-     * Refreshes the GUI components after
-     * a new game starts
-     */
+        val currentPlayer = state.players[state.currentPlayer % state.players.size]
+        return currentPlayer.type == PlayerType.LOCAL
+    }
+
+
     override fun refreshAfterStartGame() {
         val game = checkNotNull(rootService.currentGame)
         val state = checkNotNull(game.currentState)
@@ -1397,6 +1406,7 @@ class FarAwayScene(
 
         updateButtons()
 
+
         performNextMove()
     }
 
@@ -1411,17 +1421,28 @@ class FarAwayScene(
             state.players[state.currentPlayer % state.players.size]
 
         selectedCards.clear()
-        actionButton.isDisabled = true
 
-        if (state.phase != Phase.SELECT_STARTING_HAND) {
-            updateHandcards()
+        if (isMyTurn()) {
+            if (state.phase != Phase.SELECT_STARTING_HAND) {
+                updateHandcards()
+            } else {
+                handCardsView.clear()
+            }
+            updateMiddleSection()
+            actionButton.isDisabled = false
         } else {
             handCardsView.clear()
+            selectableCardArea.clear()
+            selectableAreaText.text = "WAITING FOR OTHER PLAYERS"
+            actionButton.isDisabled = true
         }
 
         updateStory()
+
         showPlayerSanctuaryArea(currentPlayer.playedSanctuaryCards)
+
         updateButtons()
+
         updateMiddleSection()
 
         updatePlayerHead()
@@ -1446,13 +1467,17 @@ class FarAwayScene(
 
                 // Make sure middle is cleared
                 updateMiddleSection()
+
                 selectedCards.clear()
 
                 updatePlayerHead()
 
                 // Update current players hand
                 updateHandcards()
+
                 updateButtons()
+
+                updatePlayerHighlight()
 
                 actionButton.isDisabled = true
             }
@@ -1463,7 +1488,9 @@ class FarAwayScene(
 
                 // Make sure no selections exist
                 selectedCards.clear()
+
                 updateStory()
+
                 updateMiddleSection()
 
                 updateButtons()
@@ -1517,6 +1544,9 @@ class FarAwayScene(
         }
 
         updateButtons()
+
+
+
     }
 
 
