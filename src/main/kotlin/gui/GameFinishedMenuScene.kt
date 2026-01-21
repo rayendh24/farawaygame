@@ -190,7 +190,6 @@ class GameFinishedMenuScene(
             winnerPlayerLeft.text = winner.name
             winnerPlayerRight.text = winner.name
         }
-        println("refresh called")
     }
 
 }
