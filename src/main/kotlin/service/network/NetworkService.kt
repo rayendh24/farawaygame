@@ -42,11 +42,11 @@ class NetworkService(private val rootService: RootService): AbstractRefreshingSe
      *
      * @throws IllegalStateException if already connected to a server
      */
-    fun hostGame(server: String, secret: String, sessionId: String) {
+    fun hostGame(server: String, secret: String, sessionId: String, name: String) {
         check(connectionState == ConnectionState.DISCONNECTED)
         {"Can't host a game when already connected to an other game"}
 
-        val success = connect(server, secret)
+        val success = connect(server, secret, name)
         check(success) {"Couldn't connect to $server"}
 
         setConnectionState(ConnectionState.CONNECTED)
@@ -65,11 +65,11 @@ class NetworkService(private val rootService: RootService): AbstractRefreshingSe
      *
      * @throws IllegalStateException if already connected to a server
      */
-    fun joinGame(server: String, secret: String, sessionId: String){
+    fun joinGame(server: String, secret: String, sessionId: String, name: String){
         check(connectionState == ConnectionState.DISCONNECTED)
         {"Can't host a game when already connected to an other game"}
 
-        val success = connect(server, secret)
+        val success = connect(server, secret, name)
         check(success) { "Couldn't connect to $server"}
 
         setConnectionState(ConnectionState.CONNECTED)
@@ -90,12 +90,11 @@ class NetworkService(private val rootService: RootService): AbstractRefreshingSe
      *
      * @throws IllegalStateException if already connected to a server
      */
-    private fun connect(server: String, secret: String): Boolean {
+    private fun connect(server: String, secret: String, name: String): Boolean {
         check(connectionState == ConnectionState.DISCONNECTED)
         {"Can't host a game when already connected to an other game"}
 
-        val clientName = "Client" //todo eingabe name
-        val newClient = NetworkClient(clientName, server, secret, this)
+        val newClient = NetworkClient(server, secret, name, this)
 
         return if(newClient.connect()){
             this.currentClient = newClient
