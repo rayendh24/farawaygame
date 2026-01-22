@@ -169,16 +169,6 @@ class GameFinishedMenuScene(
     }
 
 
-        allTotalScores.forEachIndexed { index, label ->
-            val visible = index < state.players.size
-            label.isVisible = visible
-
-            if (visible) {
-                label.text = state.players[index].score.toString()
-            }
-        }
-    }
-
     /**
      * Refreshes the according to the winner
      * @param winner the [Player] with the highest points
