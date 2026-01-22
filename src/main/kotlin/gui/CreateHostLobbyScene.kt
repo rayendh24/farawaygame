@@ -87,7 +87,7 @@ class CreateHostLobbyScene(
             val lobbyCode = lobbyCodeInput.text.trim()
             val secretInput = secretInput.text.trim()
 
-            root.networkService.hostGame(serverInput.text, secretInput.text, lobbyCodeInput.text)
+            // root.networkService.hostGame(serverInput.text, secretInput.text, lobbyCodeInput.text)
         }
     }
 
@@ -220,7 +220,6 @@ class CreateHostLobbyScene(
             }
             createButton.isDisabled = nameInput.text.isBlank() || lobbyCodeInput.text.isBlank() || text.isBlank()
         }
-
     }
 
     init {
@@ -251,12 +250,12 @@ class CreateHostLobbyScene(
         lobbyCodeInput.text = code.uppercase()
     }
 
-    override fun refreshAfterConnectionStateChange(newState: ConnectionState) {
-        if (newState == ConnectionState.WAITING_FOR_GUESTS) {
-            app.lobbyScene.setNetworkMode(LobbyMode.HOST, 1, 0)
-            app.showMenuScene(app.lobbyScene)
-        }
-    }
+//    override fun refreshAfterConnectionStateChange(newState: ConnectionState) {
+//        if (newState == ConnectionState.WAITING_FOR_GUESTS) {
+//            app.lobbyScene.setNetworkMode(LobbyMode.HOST, 1, 0)
+//            app.showMenuScene(app.lobbyScene)
+//        }
+//    }
 
 
 
