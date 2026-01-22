@@ -42,16 +42,62 @@ class ConsoleBotSimulation {
     /**
      * Test a 3-player game with advanced hand cards
      */
-//    fun test3playerAdvCards() {
-//        root.addRefreshable(ConsoleRefreshable(root))
-//        root.gameService.startGame(
-//            players = listOf("Hal", "Glados", "C3PO"),
-//            playerTypes = listOf(PlayerType.BOT, PlayerType.BOT, PlayerType.BOT),
-//            botDifficulties = listOf(botDifficulty, botDifficulty, botDifficulty),
-//            advancedHandCards = true
-//        )
-//        runGame()
-//    }
+    fun test3playerAdvCards() {
+        root.addRefreshable(ConsoleRefreshable(root))
+        root.gameService.startGame(
+            players = listOf("Hal", "Glados", "C3PO"),
+            playerTypes = listOf(PlayerType.BOT, PlayerType.BOT, PlayerType.BOT),
+            botDifficulties = listOf(botDifficulty, botDifficulty, botDifficulty),
+            advancedHandCards = true
+        )
+        runGame()
+    }
+
+    /**
+     * Tests a 4-player game with no advanced hand cards
+     */
+    fun test4playerNoAdvCards() {
+      root.addRefreshable(ConsoleRefreshable(root))
+      root.gameService.startGame(
+            players = listOf("Tav","Karlach","Shadowheart","Wyll"),
+            playerTypes = listOf(PlayerType.BOT,PlayerType.BOT, PlayerType.BOT, PlayerType.BOT),
+            botDifficulties = listOf(botDifficulty,botDifficulty, botDifficulty, botDifficulty),
+            advancedHandCards = false
+        )
+        runGame()
+    }
+    /**
+     * Tests a 5-player game with no advanced hand cards
+     */
+    fun test5playerNoAdvCards() {
+      root.addRefreshable(ConsoleRefreshable(root))
+      root.gameService.startGame(
+            players = listOf("Spike Spiegel","Solid Snake",
+            "Peter Parker","Bob the Builder", "Yu Narukami"),
+            playerTypes = listOf(PlayerType.BOT,PlayerType.BOT,
+            PlayerType.BOT, PlayerType.BOT, PlayerType.BOT),
+            botDifficulties = listOf(botDifficulty,botDifficulty,botDifficulty, botDifficulty, botDifficulty),
+            advancedHandCards = false
+        )
+        runGame()
+    }
+
+    /**
+     * Tests a 6-player game with advanced hand cards
+     */
+    fun test6playerAdvCards() {
+      root.addRefreshable(ConsoleRefreshable(root))
+      root.gameService.startGame(
+            players = listOf("Bot1","Bot2","Bot3",
+            "Bot4","Bot5","Bot6"),
+            playerTypes = listOf(PlayerType.BOT,PlayerType.BOT,PlayerType.BOT,
+            PlayerType.BOT, PlayerType.BOT, PlayerType.BOT),
+            botDifficulties = listOf(botDifficulty,botDifficulty,botDifficulty,botDifficulty, botDifficulty, botDifficulty),
+            advancedHandCards = false
+        )
+        runGame()
+    }
+
 
     /**
      * Calls [BotService.processBotAction] until the current game is over.

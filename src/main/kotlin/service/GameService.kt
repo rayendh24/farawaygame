@@ -249,9 +249,8 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
 
       val winner = state.players.maxWith(
         compareBy<Player> { it.score }
-        .thenBy { player -> - player.playedRegionCards.minOf { it.regionTime } }
+        .thenBy { player ->  player.playedRegionCards.minOf { -it.regionTime } }
       )
-
       onAllRefreshables { refreshAfterEndGame(winner) }
       //Reset current game to null after refreshing
       rootService.currentGame = null
@@ -341,7 +340,6 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
     private fun calculatePoints() {
         val game = checkNotNull(rootService.currentGame) { "Game not initialized" }
         val state = checkNotNull(game.currentState) { "No game running" }
-
         for (player in state.players) {
 
             require(player.playedRegionCards.size == 8) {
