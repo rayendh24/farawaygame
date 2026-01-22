@@ -156,13 +156,6 @@ class PlayerSetupView(
         visual = ImageVisual(visuals[state])
     ).apply {
         onMouseClicked = {
-            app.playSound(app.clickSfx)
-            state = (state + 1) % visuals.size
-            visual = ImageVisual(visuals[state])
-            updatePlayerCard()
-        }
-    }.apply {
-        onMouseClicked = {
             state = (state + 1) % visuals.size
             visual = ImageVisual(visuals[state])
             updatePlayerCard()
@@ -184,6 +177,7 @@ class PlayerSetupView(
             botName,
             difficultyButton,
         )
+        updatePlayerCard()
     }
 
     private fun updatePlayerCard() {
@@ -193,9 +187,6 @@ class PlayerSetupView(
         if (state == 1) botName.text = "Bot #${playerId + 1} easy"
         if (state == 2) botName.text = "Bot #${playerId + 1} hard"
 
-        if (app.lobbyScene.networkMode && playerId != 1){
-            difficultyButton.isVisible = false
-        }
     }
 
     fun resetToDefault() {

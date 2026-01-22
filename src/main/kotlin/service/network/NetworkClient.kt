@@ -98,6 +98,9 @@ class NetworkClient(clientName: String, server: String, secret: String,
 
         when (response.status){
             JoinGameResponseStatus.SUCCESS -> {
+                response.opponents.forEach { player ->
+                    joinedPlayers.add(player)
+                }
                 joinedPlayers.add(playerName)
                 name = response.opponents[0] //ist die 0 richtig wenn wir bis zu 6 spieler haben?
                 playerTypes += PlayerType.LOCAL
@@ -120,7 +123,7 @@ class NetworkClient(clientName: String, server: String, secret: String,
                 networkService.connectionState == ConnectionState.WAITING_FOR_INIT) {
             "Received unexpected PlayerJoinedNotification"
         }
-
+        joinedPlayers.add(notification.sender)
         networkService.playerJoinedOrLeft()
     }
 
@@ -130,6 +133,7 @@ class NetworkClient(clientName: String, server: String, secret: String,
      * This will disconnect the client from the server and refresh the gui
      */
     override fun onPlayerLeft(notification: PlayerLeftNotification) {
+        joinedPlayers.remove(notification.sender)
         networkService.disconnect()
         networkService.playerJoinedOrLeft()
     }

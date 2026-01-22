@@ -429,6 +429,7 @@ class NetworkService(private val rootService: RootService): AbstractRefreshingSe
      * Notifies all Refreshables that a player has joined or Left
      */
     internal fun playerJoinedOrLeft(){
+        println("Player joined or left")
         onAllRefreshables { refreshAfterPlayerAdjustment() }
     }
 

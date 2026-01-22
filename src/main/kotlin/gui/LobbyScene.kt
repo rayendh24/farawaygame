@@ -165,6 +165,7 @@ class LobbyScene(
             playerId = index,
             app = app
         ).apply {
+
             addButton.onMouseClicked = {
                 if (playerCount < 6) {
                     addPlayer()
@@ -189,8 +190,11 @@ class LobbyScene(
      * Initializes the scene by setting the background color and adding the label.
      */
     init {
-
+        updatePlayerSetupViews()
         for (view in playerSetupViews) {
+            if (networkMode && view.playerId != 1){
+                view.difficultyButton.isVisible = false
+            }
             view.onChanged = { id ->
                 if (id < playerNames.size) {
                     val v = playerSetupViews[id]
@@ -366,7 +370,9 @@ class LobbyScene(
 
             val isLastVisible = (index == playerCount - 1)
 
-            view.addButton.isVisible = isLastVisible && playerCount < playerSetupViews.size
+            if (!networkMode) {
+                view.addButton.isVisible = isLastVisible && playerCount < playerSetupViews.size
+            }
             view.removeButton.isVisible = isLastVisible && playerCount > 2
 
             if(index < playerNames.size){
