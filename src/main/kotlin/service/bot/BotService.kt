@@ -58,10 +58,13 @@ class BotService(private val rootService: RootService) {
     private fun execute(action: BotAction) {
         val service = rootService.playerActionService
         println("[LOG] Bot action: $action")
+        val game = checkNotNull(rootService.currentGame) { "Game is not initialized yet!" }
+        val currentState = checkNotNull(game.currentState) { "There is no game running!" }
+        val player = currentState.players[currentState.currentPlayer % currentState.players.size]
 
         try {
             when (action) {
-                is SelectStartingHand -> service.selectStartHand(action.cards)
+                is SelectStartingHand -> service.selectStartHand(action.cards, player )
                 is PlayRegionCard -> service.playRegionCard(action.card)
                 is SelectSanctuaryCard -> service.selectSanctuaryCard(action.card)
                 is SelectRegionCard -> service.selectRegionCard(action.card)

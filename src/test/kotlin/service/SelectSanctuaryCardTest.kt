@@ -1,8 +1,6 @@
-package entity
+package service
 
 import entity.*
-import service.RootService
-import service.TestRefreshable
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
@@ -14,25 +12,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 
 /**
- * Allows the player to play the selected sanctuary card.
- *
- * @param sanctuaryCard the [SanctuaryCard] selected by the player
- *
- * Preconditions:
- * - A game is running
- * - It is not the first round of the game
- * - The player has played a region card
- * - The region card on the left of the recently played card has a smaller number
- * - sanctuaryCard is in selectableSanctuaryCards
- *
- * Postconditions:
- * - The sanctuary card is added into exploration field
- *
- * @returns This method has no return value
- *
- * @throws IllegalStateException if no game is running
- * @throws IllegalArgumentException if the game is in the first round
- * @throws IllegalArgumentException if the player has not played a region card
+ * This class contains test cases for [PlayerActionService.selectSanctuaryCard]
  */
 class SelectSanctuaryCardTest {
     private lateinit var testRefreshable: TestRefreshable
@@ -155,7 +135,7 @@ class SelectSanctuaryCardTest {
      * [GameState.drawPileSanctuary] if player's hand is not empty
      */
     @Test
-    fun selectSanctuaryCardSendsSancturiesToPile() {
+    fun selectSanctuaryCardSendsSanctuariesToPile() {
         val game = checkNotNull(rootService.currentGame)
         val state = checkNotNull(game.currentState)
         val player1 = state.players[0]
@@ -173,7 +153,7 @@ class SelectSanctuaryCardTest {
     }
 
     /**
-    * Tests if the function calls [Refreshable.refreshAftersSelectSanctuaryCard]
+    * Tests if the function calls [Refreshable.refreshAfterSelectSanctuaryCard]
     */
     @Test
     fun selectSanctuaryCardCallsRefreshables() {
@@ -188,5 +168,23 @@ class SelectSanctuaryCardTest {
         assertTrue(testRefreshable.refreshAfterSelectSanctuaryCardCalled)
     }
 
-
+    /**
+     * Tests if the function throws an [IllegalArgumentException] when not in correct phase
+     */
+    @Test
+    fun selectSanctuaryCardNotInPhase() {
+        game.currentState = GameState(
+            currentPlayer = 0,
+            currentRound = 2,
+            phase = Phase.PLAY_HAND_CARD,
+            players = mutableListOf(player1)
+        )
+        val currentState = checkNotNull(game.currentState)
+        val player1 = currentState.players[0]
+        player1.selectableSanctuaryCards.add(testSanctuaryCard1)
+        player1.playedRegionCards.add(testRegionCard1)
+        assertThrows<IllegalArgumentException> {
+            rootService.playerActionService.selectSanctuaryCard(testSanctuaryCard1)
+        }
+    }
 } 
