@@ -9,8 +9,8 @@ import service.bot.ConsoleBotSimulation
  */
 fun main() {
     FarawayApplication().show()
-//    println("Application ended. Goodbye")
-//    testBotWithConsole()
+    println("Application ended. Goodbye")
+    //testBotWithConsole()
 }
 
 /**
