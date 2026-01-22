@@ -1,5 +1,5 @@
 package service
-
+import service.network.*
 import entity.*
 
 /**
@@ -39,8 +39,7 @@ interface Refreshable {
     fun refreshAfterEndGame(winner: Player?) {}
 
     /**
-     * Refreshes the GUI and its components relating to playing the card 
-     * that the player chose and shows the change in the GUI.
+     * Refreshes the GUI and its components relating to playing the card that the player chose and shows the change in the GUI.
      */
     fun refreshAfterPlayCard(regionCard: RegionCard) {}
 
@@ -80,4 +79,9 @@ interface Refreshable {
      * Resets the view after adding, deleting or editing a player.
      */
     fun refreshAfterPlayerAdjustment() {}
+
+    /**
+     * Resets the view after Connecting to a network game
+     */
+    fun refreshAfterConnectionStateChange(newState: ConnectionState) {}
 }
