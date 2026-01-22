@@ -94,9 +94,11 @@ class NetworkService(private val rootService: RootService): AbstractRefreshingSe
         check(connectionState == ConnectionState.DISCONNECTED)
         {"Can't host a game when already connected to an other game"}
 
-        val newClient = NetworkClient(server, secret, name, this)
-
-        return if(newClient.connect()){
+        val newClient = NetworkClient(name, server, secret, this)
+        println("client erstellt: ${newClient.playerName}")
+        val success = newClient.connect()
+        println("client connected: $success")
+        return if(success){
             this.currentClient = newClient
             true
         } else {

@@ -2,6 +2,8 @@ package gui
 
 import service.Refreshable
 import service.RootService
+import service.network.*
+import gui.types.LobbyMode
 import tools.aqua.bgw.components.uicomponents.Button
 import tools.aqua.bgw.components.uicomponents.Label
 import tools.aqua.bgw.components.uicomponents.TextField
@@ -50,7 +52,7 @@ class CreateHostLobbyScene(
         width = 475,
         height = 47,
         visual = ImageVisual("buttons/blankButton.png"),
-        )
+    )
 
     private val secretInputFrame = Label(
         posX = 722,
@@ -58,7 +60,7 @@ class CreateHostLobbyScene(
         width = 475,
         height = 47,
         visual = ImageVisual("buttons/blankButton.png"),
-        )
+    )
 
     private val serverInputFrame = Label(
         posX = 722,
@@ -80,20 +82,21 @@ class CreateHostLobbyScene(
             color = Color(0x3A213E),
             family = "Inter",
             fontWeight = Font.FontWeight.EXTRA_BOLD
-        )    ).apply{
+        )
+    ).apply {
         isDisabled = true
         onMouseClicked = {
             val name = nameInput.text.trim()
             val lobbyCode = lobbyCodeInput.text.trim()
             val secretInput = secretInput.text.trim()
 
-            // root.networkService.hostGame(serverInput.text, secretInput.text, lobbyCodeInput.text)
+            rootService.networkService.hostGame(serverInput.text, secretInput, lobbyCode, name)
         }
     }
 
     private val backButton = Button(
         posX = 722,
-        posY = 950,
+        posY = 1014,
         width = 475,
         height = 47,
         visual = ImageVisual("buttons/blankButton.png"),
@@ -104,7 +107,8 @@ class CreateHostLobbyScene(
             color = Color(0x3A213E),
             family = "Inter",
             fontWeight = Font.FontWeight.EXTRA_BOLD
-        )    ).apply{
+        )
+    ).apply {
         onMouseClicked = {
             nameInput.text = ""
             lobbyCodeInput.text = ""
@@ -126,14 +130,15 @@ class CreateHostLobbyScene(
             color = Color(0x3A213E),
             family = "Inter",
             fontWeight = Font.FontWeight.EXTRA_BOLD
-        )    ).apply {
+        )
+    ).apply {
 
         visual = ColorVisual.TRANSPARENT
 
         val maxNameLength = 8
 
         onTextChanged = {
-            if(text.length > maxNameLength){
+            if (text.length > maxNameLength) {
                 text = ""
             }
             createButton.isDisabled = lobbyCodeInput.text.isBlank() || secretInput.text.isBlank() || text.isBlank()
@@ -157,14 +162,8 @@ class CreateHostLobbyScene(
         )
     ).apply {
         visual = ColorVisual.TRANSPARENT
-
-        val maxNameLength = 15
-
         onTextChanged = {
-            if(text.length > maxNameLength){
-                text = ""
-            }
-            createButton.isDisabled = nameInput.text.isBlank() || secretInput.text.isBlank() || text.isBlank()
+            app.lobbyScene.lobbyCode.text = "Lobby Code: $text"
         }
 
     }
@@ -181,14 +180,15 @@ class CreateHostLobbyScene(
             color = Color(0x3A213E),
             family = "Inter",
             fontWeight = Font.FontWeight.EXTRA_BOLD
-        )    ).apply {
+        )
+    ).apply {
         visual = ColorVisual.TRANSPARENT
 
         val maxNameLength = 15
 
 
         onTextChanged = {
-            if(text.length > maxNameLength){
+            if (text.length > maxNameLength) {
                 text = ""
             }
             createButton.isDisabled = nameInput.text.isBlank() || lobbyCodeInput.text.isBlank() || text.isBlank()
@@ -201,21 +201,20 @@ class CreateHostLobbyScene(
         posY = 888,
         width = 475,
         height = 47,
-        text = "",
+        text = "127.0.0.1:80",
         prompt = "SERVER INPUT",
         font = Font(
             size = 16,
             color = Color(0x3A213E),
             family = "Inter",
             fontWeight = Font.FontWeight.EXTRA_BOLD
-        )    ).apply {
+        )
+    ).apply {
         visual = ColorVisual.TRANSPARENT
-
         val maxNameLength = 15
 
-
         onTextChanged = {
-            if(text.length > maxNameLength){
+            if (text.length > maxNameLength) {
                 text = ""
             }
             createButton.isDisabled = nameInput.text.isBlank() || lobbyCodeInput.text.isBlank() || text.isBlank()
@@ -250,13 +249,12 @@ class CreateHostLobbyScene(
         lobbyCodeInput.text = code.uppercase()
     }
 
-//    override fun refreshAfterConnectionStateChange(newState: ConnectionState) {
-//        if (newState == ConnectionState.WAITING_FOR_GUESTS) {
-//            app.lobbyScene.setNetworkMode(LobbyMode.HOST, 1, 0)
-//            app.showMenuScene(app.lobbyScene)
-//        }
-//    }
-
+    override fun refreshAfterConnectionStateChange(newState: ConnectionState) {
+        if (newState == ConnectionState.WAITING_FOR_GUESTS) {
+            app.lobbyScene.setNetworkMode(LobbyMode.HOST, 1, 0)
+            app.showMenuScene(app.lobbyScene)
+        }
+    }
 
 
 }

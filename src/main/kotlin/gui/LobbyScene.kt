@@ -23,7 +23,7 @@ import tools.aqua.bgw.visual.ImageVisual
 class LobbyScene(
     private val app: FarawayApplication,
     private val root: RootService
-) : MenuScene(background = ImageVisual("MenuBackground.png")), Refreshable {
+) : MenuScene(), Refreshable {
 
     data class PlayerConfig(
         val name: String,
@@ -33,7 +33,6 @@ class LobbyScene(
 
     private var randomPlayerOrder = false
 
-    
 
     /**
      * Currently selected player types.
@@ -55,6 +54,14 @@ class LobbyScene(
     /** If [lobbyMode] is [LobbyMode.HOST] or [LobbyMode.GUEST], this is the index of the local player for this app. */
     private var localPlayerIndex: Int? = null
 
+
+    private val mainBackground = Label(
+        posX = 0,
+        posY = 0,
+        width = 1920,
+        height = 1080,
+        visual = ImageVisual("backgrounds/main_background.png")
+    )
 
     private val startGameButton = Button(
         width = 220,
@@ -128,7 +135,7 @@ class LobbyScene(
         }
     )
 
-    private val lobbyCode = Label(
+    val lobbyCode = Label(
         posX = 1920 / 2 - 150,
         posY = 1040,
         width = 300,
@@ -199,6 +206,7 @@ class LobbyScene(
         }
 
         addComponents(
+            mainBackground,
             contentPane,
             randomOrder,
             startGameButton,
@@ -395,6 +403,12 @@ class LobbyScene(
             LobbyMode.GUEST -> throw IllegalStateException("Cannot start a game in a joined lobby.")
         }
 
+    }
+
+    override fun refreshAfterPlayerAdjustment() {
+        val client = checkNotNull(root.networkService.currentClient)
+        playerSetupViews[playerCount].nameField.text = client.playerName
+        addPlayer()
     }
 }
 
