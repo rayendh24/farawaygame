@@ -221,7 +221,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
                 state.phase = Phase.PLAY_HAND_CARD
                 state.currentPlayer = 0
 
-                state.availableRegionCards.clear()
+                state.drawPileRegion.add(state.availableRegionCards.removeLast())
                 val middleSize = state.players.size + 1
                 repeat(middleSize) {
                     state.availableRegionCards.add(state.drawPileRegion.removeAt(0))
