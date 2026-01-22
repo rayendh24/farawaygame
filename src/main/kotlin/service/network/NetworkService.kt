@@ -29,11 +29,6 @@ class NetworkService(private val rootService: RootService): AbstractRefreshingSe
         private set
 
     /**
-     * Map to count the amount of [sendSelectedStartingHand] messages
-     */
-    private val messageCounter = mutableMapOf<String, List<RegionCard>>()
-
-    /**
      *Connects the server and creates a new game session
      *
      * @param server The server address connected to
@@ -94,7 +89,7 @@ class NetworkService(private val rootService: RootService): AbstractRefreshingSe
         check(connectionState == ConnectionState.DISCONNECTED)
         {"Can't host a game when already connected to an other game"}
 
-        val newClient = NetworkClient(server, secret, name, this)
+        val newClient = NetworkClient(name, server, secret, this)
 
         return if(newClient.connect()){
             this.currentClient = newClient
@@ -282,7 +277,7 @@ class NetworkService(private val rootService: RootService): AbstractRefreshingSe
 
         rootService.playerActionService.selectStartHand(cards, currentPlayer)
 
-        messageCounter[sender] = cards
+        client.messageCounter[sender] = cards
 
         if(cards.size >= n) {
             val currentPlayer = state.players[state.currentPlayer % state.players.size]

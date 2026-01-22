@@ -4,6 +4,7 @@ import edu.udo.cs.sopra.ntf.PhaseTwoMessage
 import edu.udo.cs.sopra.ntf.SelectedRegionCardMessage
 import edu.udo.cs.sopra.ntf.SelectedStartingHandMessage
 import entity.PlayerType
+import entity.RegionCard
 import entity.SanctuaryCard
 import tools.aqua.bgw.net.client.BoardGameClient
 import tools.aqua.bgw.net.client.NetworkLogging
@@ -52,6 +53,11 @@ class NetworkClient(clientName: String, server: String, secret: String,
      */
     var sanctuaryForMessage: SanctuaryCard? = null
         internal set
+
+    /**
+     * Map to count the amount of sendSelectedStartingHand messages
+     */
+    internal val messageCounter = mutableMapOf<String, List<RegionCard>>()
 
     /**
      *Handle a [CreateGameResponse] sent by the server.
