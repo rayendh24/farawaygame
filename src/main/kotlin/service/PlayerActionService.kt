@@ -98,7 +98,7 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
         if (game == rootService.currentGame && game.isOnlineGame && currentPlayer.type != PlayerType.REMOTE)
             rootService.networkService.sendSelectedRegionCard(regionCard)
 
-        onAllRefreshables { refreshAfterPlayCard() }
+        onAllRefreshables { refreshAfterPlayCard(regionCard) }
         rootService.gameService.endTurn()
     }
 
