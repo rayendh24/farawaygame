@@ -93,7 +93,7 @@ class SelectRegionCardTest {
     }
 
     /**
-     * Test to check that [PLayerActionService.selectRegionCard] throws error when selecting a region
+     * Test to check that [PlayerActionService.selectRegionCard] throws error when selecting a region
      * card is not found in the game field
      */
     @Test
@@ -109,7 +109,7 @@ class SelectRegionCardTest {
 
     /**
      * Test to check that selectRegionCard throws [IllegalStateException] if
-     * [currentGame] equals null
+     * currentGame equals null
      */
     @Test
     fun testSelectRegionCard_ThrowsIllegalStateException() {
@@ -120,5 +120,23 @@ class SelectRegionCardTest {
         assertFalse(testRefreshable.refreshAfterSelectRegionCardCalled)
 
         testRefreshable.reset()
+    }
+
+    /**
+     * Test to make sure function is not executed if game is in last round
+     */
+    @Test
+    fun testSelectRegionCardLastRound() {
+        game.currentState = GameState(
+            currentPlayer = 0,
+            currentRound = 8,
+            players = mutableListOf(player1, player2),
+            phase = Phase.SELECT_CARDS
+        )
+        val currentState = checkNotNull(game.currentState)
+        currentState.availableRegionCards.add(testRegionCard1)
+        rootService.playerActionService.selectRegionCard(testRegionCard1)
+        assertTrue(testRegionCard1 in currentState.availableRegionCards)
+        assertFalse(testRegionCard1 in player1.hand)
     }
 }
