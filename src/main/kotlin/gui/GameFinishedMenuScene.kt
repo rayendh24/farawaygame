@@ -16,7 +16,7 @@ import tools.aqua.bgw.visual.ColorVisual
 import tools.aqua.bgw.visual.ImageVisual
 
 /**
- * Contains the components for the scene 
+ * Contains the components for the scene
  * that show the results at the end of the game
  */
 class GameFinishedMenuScene(
