@@ -130,7 +130,7 @@ class GameFinishedMenuScene(
         width = 612,
         height = 972,
         posX = 664,
-        posY = 59,
+        posY = 141,
         visual = ImageVisual("scoreSheet.png")
     )
 
