@@ -280,8 +280,8 @@ class NetworkService(private val rootService: RootService): AbstractRefreshingSe
         client.messageCounter[sender] = cards
 
         if(cards.size >= n) {
-            val currentPlayer = state.players[state.currentPlayer % state.players.size]
-            if (currentPlayer.name == client.playerName) {
+            val player = state.players[state.currentPlayer % state.players.size]
+            if (player.name == client.playerName) {
                 setConnectionState(ConnectionState.PLAYING_SELECT_REGION_CARD)
             } else {
                 setConnectionState(ConnectionState.PLAYING_WAITING_FOR_OPPONENT)
