@@ -247,11 +247,9 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
       // calculate final scores
       val playersWithScores = calculatePoints()
 
-      playersWithScores.sortWith(
-        compareByDescending<Pair<Player, List<Int>>> { it.first.score }
-        .thenBy { pair ->
-          pair.first.playedRegionCards.minOf { it.regionTime }
-        }
+      val winner = state.players.maxWith(
+        compareBy<Player> { it.score }
+        .thenBy { player ->  player.playedRegionCards.minOf { -it.regionTime } }
       )
       onAllRefreshables { refreshAfterEndGame(playersWithScores) }
       //Reset current game to null after refreshing

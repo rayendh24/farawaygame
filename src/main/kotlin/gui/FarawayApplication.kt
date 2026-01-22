@@ -74,14 +74,11 @@ class FarawayApplication : BoardGameApplication("FarAway"), Refreshable {
         showGameScene(farAwayScene)
     }
 
-    // TODO: Change winner to a LinkedHashMap to link the player to a list 
-    // of points for every card the player played so we can fill scoreboard accordingly
     /**
      * shows the game end menu scene
      */
     override fun refreshAfterEndGame(playersWithScores : MutableList<Pair<Player,List<Int>>>){
         showMenuScene(gameFinishedMenuScene)
-
     }
 
     /**
