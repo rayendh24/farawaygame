@@ -66,11 +66,19 @@ class FarawayApplication : BoardGameApplication("FarAway"), Refreshable {
 
     }
 
+    /**
+     * Hides the menu scene and displays the gameScene
+     */
     override fun refreshAfterStartGame() {
         hideMenuScene(800)
         showGameScene(farAwayScene)
     }
 
+    // TODO: Change winner to a LinkedHashMap to link the player to a list 
+    // of points for every card the player played so we can fill scoreboard accordingly
+    /**
+     * shows the game end menu scene
+     */
     override fun refreshAfterEndGame(winner: Player?){
         showMenuScene(gameFinishedMenuScene)
 

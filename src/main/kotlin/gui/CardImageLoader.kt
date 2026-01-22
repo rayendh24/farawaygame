@@ -12,18 +12,26 @@ import java.lang.Exception
 */
 
 
+/**
+ * This class handles loading the images of [RegionCard]s and [SanctuaryCard]s
+ */
 class CardImageLoader {
 
     private val cardPath = "cards"
 
     private val cardExtension = ".jpg"
 
+    /**
+     * Searches a card through its id and puts the [Visual] as 
+     * the front image of it
+     * @returns ImageVisual
+     * @throws FileNotFoundException 
+     */
     fun frontImage(card: Card): Visual {
         return try {
             val fileName = "${cardPath}/${card.id}${cardExtension}"
 
             if (card is RegionCard) {
-
                 ImageVisual(path = fileName).apply {
                     style.borderRadius = BorderRadius.LARGE
                 }
@@ -31,7 +39,6 @@ class CardImageLoader {
                 ImageVisual(path = fileName).apply {
                     style.borderRadius = BorderRadius.LARGE
                 }
-
             }
         } catch (e: Exception) {
             when (card) {
@@ -42,6 +49,12 @@ class CardImageLoader {
         }
     }
 
+    /**
+     * Searches a card through its id and puts the [Visual] as 
+     * the back image of it
+     * @returns ImageVisual
+     * @throws FileNotFoundException 
+     */
     fun backImage(card: Card): Visual {
        return try {
             val backPath = "${cardPath}/back.jpg"

@@ -17,8 +17,7 @@ class Player(
   var score : Int = 0,
   val name : String,
   val botDifficulty : Int? = null,
-  val type : PlayerType,
-  var avatarIndex: Int = 1
+  val type : PlayerType
 ) { 
 
   var playedRegionNr : Int = 0

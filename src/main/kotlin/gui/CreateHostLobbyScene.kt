@@ -12,7 +12,10 @@ import tools.aqua.bgw.util.Font
 import tools.aqua.bgw.visual.ColorVisual
 import tools.aqua.bgw.visual.ImageVisual
 
-
+/**
+ * Contains the components for lobby scene when a player
+ * hosts a game
+ */
 class CreateHostLobbyScene(
     private val app: FarawayApplication,
     private val rootService: RootService

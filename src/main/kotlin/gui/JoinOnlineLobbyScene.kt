@@ -12,7 +12,17 @@ import tools.aqua.bgw.util.Font
 import tools.aqua.bgw.visual.ColorVisual
 import tools.aqua.bgw.visual.ImageVisual
 
-class JoinOnlineLobbyScene(private val app: FarawayApplication, private val rootService: RootService): MenuScene(1920, 1080), Refreshable {
+/**
+ * Contains the components for a lobby scene 
+ * when a player joins an online game
+ * @property app a reference to [FarawayApplication]
+ * @property rootService a reference to [RootService], 
+ * allows us to bridge GUI with service layer
+ */
+class JoinOnlineLobbyScene(
+  private val app: FarawayApplication
+  , private val rootService: RootService
+): MenuScene(1920, 1080), Refreshable {
 
     private val mainBackground = Label(
         posX = 0,

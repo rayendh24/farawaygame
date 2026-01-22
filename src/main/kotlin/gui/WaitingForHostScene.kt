@@ -8,8 +8,16 @@ import tools.aqua.bgw.core.Color
 import tools.aqua.bgw.util.Font
 import tools.aqua.bgw.visual.ImageVisual
 
-
-class WaitingForHostScene(private val app: FarawayApplication, private val rootService: RootService) : MenuScene(1920, 1080), Refreshable {
+/**
+ * Contains components for a scene when a 
+ * player waits for the host
+ * @property app a reference to [FarawayApplication]
+ * @property rootService a reference to [RootService], allows us to bridge GUI with service layer
+ */
+class WaitingForHostScene(
+  private val app: FarawayApplication,
+  private val rootService: RootService
+) : MenuScene(1920, 1080), Refreshable {
 
     private val mainBackground = Label(
         posX = 0,
@@ -53,6 +61,9 @@ class WaitingForHostScene(private val app: FarawayApplication, private val rootS
         )
     }
 
+    /**
+     * Shows the game menu after host is ready?
+     */
     override fun refreshAfterStartGame() {
         //app.showGameScene(app.farAwayScene)
     }

@@ -12,7 +12,10 @@ import tools.aqua.bgw.util.Font
 import tools.aqua.bgw.visual.ColorVisual
 import tools.aqua.bgw.visual.ImageVisual
 
-
+/**
+ * Contains the components for the scene 
+ * that show the results at the end of the game
+ */
 class GameFinishedMenuScene(
     private val app: FarawayApplication, private val rootService: RootService
 ) : MenuScene(background = ColorVisual(255, 255, 255)), Refreshable {
@@ -217,6 +220,9 @@ class GameFinishedMenuScene(
         )
     }
 
+    /**
+     * Puts the score of each player on the scoreboard
+     */
     private fun showPlayerTotalScores() {
         val game = checkNotNull(rootService.currentGame)
         val state = checkNotNull(game.currentState)
@@ -231,6 +237,15 @@ class GameFinishedMenuScene(
         }
     }
 
+    // TODO: Remove the else statement since we have a tiebreaker rule,
+    // which means having a draw is impossible
+    // TODO: Change winner to a LinkedHashMap to link the player to a list 
+    // of points for every card the player played so we can fill 
+    // scoreboard accordingly
+    /**
+     * Refreshes the according to the winner
+     * @param winner the [Player] with the highest points
+     */
     override fun refreshAfterEndGame(winner: Player?) {
         if (winner != null) {
             winnerTextLeft.text = "Winner"
