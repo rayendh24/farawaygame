@@ -14,12 +14,6 @@ import java.io.IOException
  * @param rootService The [RootService] instance to access other service methods and the entity layer.
  */
 class PlayerActionService(private val rootService: RootService) : AbstractRefreshingService() {
-
-    /**
-     * value to store the selected SanctuaryCard for the Phase 2 Message
-     */
-    var sanctuaryForMessage: SanctuaryCard? = null
-
     /**
      * Finalizes the player's starting hand by selecting a specific subset of cards from the initially dealt cards.
      * This is primarily used for the advanced game variant (drafting the start hand), 
@@ -161,7 +155,10 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
             currentPlayer.selectableSanctuaryCards.clear()
         }
 
-        sanctuaryForMessage = sanctuaryCard
+        if (game == rootService.currentGame && game.isOnlineGame && currentPlayer.type != PlayerType.REMOTE) {
+            val client = checkNotNull(rootService.networkService.currentClient)
+            client.sanctuaryForMessage = sanctuaryCard
+        }
 
         onAllRefreshables { refreshAfterSelectSanctuaryCard(sanctuaryCard) }
     }
@@ -200,8 +197,14 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
 
         println("${currentPlayer.name} selected the card $regionCard")
 
-        if (game == rootService.currentGame && game.isOnlineGame && currentPlayer.type != PlayerType.REMOTE)
-            rootService.networkService.sendOnPhaseTwo(sanctuaryForMessage, regionCard)
+        if (game == rootService.currentGame && game.isOnlineGame && currentPlayer.type != PlayerType.REMOTE) {
+            val client = checkNotNull(rootService.networkService.currentClient)
+
+            val sanctuaryCard = client.sanctuaryForMessage
+            rootService.networkService.sendOnPhaseTwo(sanctuaryCard, regionCard)
+
+            client.sanctuaryForMessage = null
+        }
 
         onAllRefreshables { refreshAfterSelectRegionCard(regionCard) }
         rootService.gameService.endTurn()

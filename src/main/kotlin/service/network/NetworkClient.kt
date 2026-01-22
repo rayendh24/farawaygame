@@ -4,6 +4,7 @@ import edu.udo.cs.sopra.ntf.PhaseTwoMessage
 import edu.udo.cs.sopra.ntf.SelectedRegionCardMessage
 import edu.udo.cs.sopra.ntf.SelectedStartingHandMessage
 import entity.PlayerType
+import entity.SanctuaryCard
 import tools.aqua.bgw.net.client.BoardGameClient
 import tools.aqua.bgw.net.client.NetworkLogging
 import tools.aqua.bgw.net.common.notification.*
@@ -44,6 +45,12 @@ class NetworkClient(clientName: String, server: String, secret: String,
      *The difficulty of the player represented by the client. Can be null if no session was started yet
      */
     var botDifficulties: List<Int?> = emptyList()
+        internal set
+
+    /**
+     * value to store the selected SanctuaryCard for the Phase 2 Message
+     */
+    var sanctuaryForMessage: SanctuaryCard? = null
         internal set
 
     /**

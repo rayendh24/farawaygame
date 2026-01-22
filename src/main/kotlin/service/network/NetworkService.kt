@@ -190,7 +190,7 @@ class NetworkService(private val rootService: RootService): AbstractRefreshingSe
             "Tried to start a game without being in a lobby"
         }
         val client = checkNotNull(currentClient) {"Client is null"}
-        val clientType = checkNotNull(client.playerTypes)
+        val clientType = checkNotNull(client.playerTypes) {"Client has no type assigned"}
         val clientBotDifficulty = checkNotNull(client.botDifficulties)
 
         val game = FarawayGame()
