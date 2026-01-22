@@ -36,7 +36,7 @@ interface Refreshable {
      *
      * @param winner The player that gained the most points and won the game.
      */
-    fun refreshAfterEndGame(playersWithScores : MutableList<Pair<Player,List<Int>>>) {}
+    fun refreshAfterEndGame(winner : Player?) {}
 
     /**
      * Refreshes the GUI and its components relating to playing the card that the player chose and shows the change in the GUI.

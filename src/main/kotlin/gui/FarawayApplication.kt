@@ -77,7 +77,7 @@ class FarawayApplication : BoardGameApplication("FarAway"), Refreshable {
     /**
      * shows the game end menu scene
      */
-    override fun refreshAfterEndGame(playersWithScores : MutableList<Pair<Player,List<Int>>>){
+    override fun refreshAfterEndGame(winner : Player?){
         showMenuScene(gameFinishedMenuScene)
     }
 
