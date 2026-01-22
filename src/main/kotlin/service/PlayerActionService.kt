@@ -14,8 +14,6 @@ import java.io.IOException
  * @param rootService The [RootService] instance to access other service methods and the entity layer.
  */
 class PlayerActionService(private val rootService: RootService) : AbstractRefreshingService() {
-
-
     /**
      * Finalizes the player's starting hand by selecting a specific subset of cards from the initially dealt cards.
      * This is primarily used for the advanced game variant (drafting the start hand), 
@@ -38,25 +36,24 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
      * @throws IllegalStateException If the game is not initialized or active (optionally use require not throw)
      * @throws IllegalArgumentException If the list size is incorrect or contains invalid cards.
      */
-    fun selectStartHand(handCards: List<RegionCard>, currentPlayer : Player) {
+    fun selectStartHand(handCards: List<RegionCard>) {
         val game = checkNotNull(rootService.currentGame) { "Game is not initialized yet!" }
         val currentState = checkNotNull(game.currentState) { "There is no game running!" }
-
+        val player = currentState.players[currentState.currentPlayer % currentState.players.size]
         require(currentState.phase == Phase.SELECT_STARTING_HAND)
         require(handCards.size == 3) { "Amount of selected hand cards must be 3." }
-        require(currentPlayer.hand.containsAll(handCards)) { "Selected card(s) are not in player's hand." }
-
-        val unselectedCards = currentPlayer.hand.filter { it !in handCards }
-
-        currentPlayer.hand.removeAll(unselectedCards)
+        require(player.hand.containsAll(handCards)) { "Selected card(s) are not in player's hand." }
+        val unselectedCards = player.hand.filter { it !in handCards }
+        player.hand.removeAll(unselectedCards)
         currentState.drawPileRegion.addAll(unselectedCards)
-
         val clonedState = currentState.clone()
-
         game.undoStack.add(clonedState)
 
+        if(game == rootService.currentGame && game.isOnlineGame && player.type != PlayerType.REMOTE){
+            rootService.networkService.sendSelectedStartingHand(handCards)
+        }
+
         rootService.gameService.endTurn()
-        onAllRefreshables { refreshAfterSelectRegionCard(handCards.first()) }
     }
 
     /**
@@ -82,16 +79,20 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
         val game = checkNotNull(rootService.currentGame) { "Game is not initialized yet!" }
         val currentState = checkNotNull(game.currentState) { "There is no game running!" }
         require(currentState.phase == Phase.PLAY_HAND_CARD)
+
         val currentPlayer = currentState.players[currentState.currentPlayer % currentState.players.size]
         require(regionCard in currentPlayer.hand) { "Played region card was not in player's hand!" }
+
         currentPlayer.hand.remove(regionCard)
         currentPlayer.playedRegionCards.add(regionCard)
-        currentPlayer.playedRegionNr = regionCard.regionTime
         println("${currentPlayer.name} played a region card.")
         val clonedState = currentState.clone()
         game.undoStack.add(clonedState)
 
-        onAllRefreshables { refreshAfterPlayCard(regionCard) }
+        if (game == rootService.currentGame && game.isOnlineGame && currentPlayer.type != PlayerType.REMOTE)
+            rootService.networkService.sendSelectedRegionCard(regionCard)
+
+        onAllRefreshables { refreshAfterPlayCard() }
         rootService.gameService.endTurn()
     }
 
@@ -154,6 +155,11 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
             currentPlayer.selectableSanctuaryCards.clear()
         }
 
+        if (game == rootService.currentGame && game.isOnlineGame && currentPlayer.type != PlayerType.REMOTE) {
+            val client = checkNotNull(rootService.networkService.currentClient)
+            client.sanctuaryForMessage = sanctuaryCard
+        }
+
         onAllRefreshables { refreshAfterSelectSanctuaryCard(sanctuaryCard) }
     }
 
@@ -190,6 +196,16 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
 
 
         println("${currentPlayer.name} selected the card $regionCard")
+
+        if (game == rootService.currentGame && game.isOnlineGame && currentPlayer.type != PlayerType.REMOTE) {
+            val client = checkNotNull(rootService.networkService.currentClient)
+
+            val sanctuaryCard = client.sanctuaryForMessage
+            rootService.networkService.sendOnPhaseTwo(sanctuaryCard, regionCard)
+
+            client.sanctuaryForMessage = null
+        }
+
         onAllRefreshables { refreshAfterSelectRegionCard(regionCard) }
         rootService.gameService.endTurn()
     }
