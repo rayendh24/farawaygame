@@ -2,6 +2,7 @@ package service
 
 import entity.FarawayGame
 import service.bot.BotService // WICHTIG: Import für den neuen Service
+import service.network.NetworkService
 
 /**
  * The root service class is responsible for managing services and the entity layer reference.
@@ -15,9 +16,14 @@ class RootService {
     /** Service layer class providing the logic for the possible actions a player can
      * perform in Faraway: */
     val playerActionService = PlayerActionService(this)
-    /** Er braucht Zugriff auf RootService, um den Spielzustand zu lesen und Aktionen auszuführen.
+    /** Service layer class providing the logic for the possible actions a bot can perform
     */
     val botService = BotService(this)
+
+    /**
+     * Service layer class providing the logic for the network layer
+     */
+    val networkService = NetworkService(this)
     /**
      * The currently active game. It can be `null` if it has not yet started.
      */
