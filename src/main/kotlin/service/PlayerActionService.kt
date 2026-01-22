@@ -16,7 +16,7 @@ import java.io.IOException
 class PlayerActionService(private val rootService: RootService) : AbstractRefreshingService() {
     /**
      * Finalizes the player's starting hand by selecting a specific subset of cards from the initially dealt cards.
-     * This is primarily used for the advanced game variant (drafting the start hand), 
+     * This is primarily used for the advanced game variant (drafting the start hand),
      * otherwise the cards are dealt to the player by system (No drafting needed).
      *
      * @param handCards The list of cards the player has chosen to keep (or rather,  received).
@@ -36,25 +36,31 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
      * @throws IllegalStateException If the game is not initialized or active (optionally use require not throw)
      * @throws IllegalArgumentException If the list size is incorrect or contains invalid cards.
      */
-    fun selectStartHand(handCards: List<RegionCard>) {
+    fun selectStartHand(handCards: List<RegionCard>, currentPlayer : Player) {
         val game = checkNotNull(rootService.currentGame) { "Game is not initialized yet!" }
         val currentState = checkNotNull(game.currentState) { "There is no game running!" }
-        val player = currentState.players[currentState.currentPlayer % currentState.players.size]
+
         require(currentState.phase == Phase.SELECT_STARTING_HAND)
         require(handCards.size == 3) { "Amount of selected hand cards must be 3." }
-        require(player.hand.containsAll(handCards)) { "Selected card(s) are not in player's hand." }
-        val unselectedCards = player.hand.filter { it !in handCards }
-        player.hand.removeAll(unselectedCards)
+        require(currentPlayer.hand.containsAll(handCards)) { "Selected card(s) are not in player's hand." }
+
+        val unselectedCards = currentPlayer.hand.filter { it !in handCards }
+
+        currentPlayer.hand.removeAll(unselectedCards)
         currentState.drawPileRegion.addAll(unselectedCards)
+
         val clonedState = currentState.clone()
+
         game.undoStack.add(clonedState)
 
-        if(game == rootService.currentGame && game.isOnlineGame && player.type != PlayerType.REMOTE){
+        if (game == rootService.currentGame && game.isOnlineGame && currentPlayer.type != PlayerType.REMOTE){
             rootService.networkService.sendSelectedStartingHand(handCards)
         }
 
         rootService.gameService.endTurn()
+        onAllRefreshables { refreshAfterSelectRegionCard(handCards.first()) }
     }
+
 
     /**
      * Allows the player to play a region card into the exploration field.

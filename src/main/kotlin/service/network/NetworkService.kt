@@ -274,12 +274,13 @@ class NetworkService(private val rootService: RootService): AbstractRefreshingSe
 
         val game = checkNotNull(rootService.currentGame)
         val state = checkNotNull(game.currentState)
+        val currentPlayer = state.players[state.currentPlayer % state.players.size]
         val n = state.players.size - 1
 
         val cardMapper = idToEntity()
         val cards = message.selectedCards.map {cardMapper[it] as RegionCard}
 
-        rootService.playerActionService.selectStartHand(cards)
+        rootService.playerActionService.selectStartHand(cards, currentPlayer)
 
         messageCounter[sender] = cards
 
