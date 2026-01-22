@@ -58,20 +58,22 @@ class ConsoleRefreshable(private val root: RootService) : Refreshable {
      * Prints out the winner after the game ends
      * @param winner the player who won the game
      */
-    override fun refreshAfterEndGame(playersWithScores : MutableList<Pair<Player,List<Int>>>) {
+    override fun refreshAfterEndGame(winner : Player?) {
       println("[LOG] Game Ended:")
-      val winner = playersWithScores[0].first
+      checkNotNull(winner)
+      val gameState = checkNotNull(root.currentGame?.currentState)
 
-        println("[LOG] ${winner.name} has won")
-        println("[LOG] ${winner.name} had ${winner.score} points!")
+      println("[LOG] ${winner.name} has won")
+      println("[LOG] ${winner.name} had ${winner.score} points!")
+      println("-------------------------------------------------------------------------------------")
+
+      for(player in gameState.players) {
+        println(" ${player.name} has ${player.score} points, here's the point breakdown:")
         println("-------------------------------------------------------------------------------------")
-
-        for(player in playersWithScores) {
-          println(" ${player.first.name} has ${player.first.score} points, here's the point breakdown:")
-          println("-------------------------------------------------------------------------------------")
-          player.second.forEach { println("\t\t\t $it") }
-          println("-------------------------------------------------------------------------------------")
-        }
+        val scoreList = root.gameService.calculateScoreBreakdown(player)
+        scoreList.forEach { println("\t\t\t $it") }
+        println("-------------------------------------------------------------------------------------")
+      }
       println()
     }
 
