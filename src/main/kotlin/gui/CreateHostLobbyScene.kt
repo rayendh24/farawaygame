@@ -173,7 +173,7 @@ class CreateHostLobbyScene(
         posY = 825,
         width = 475,
         height = 47,
-        text = "",
+        text = "SoFarAway",
         prompt = "SECRET INPUT",
         font = Font(
             size = 16,
@@ -201,7 +201,7 @@ class CreateHostLobbyScene(
         posY = 888,
         width = 475,
         height = 47,
-        text = "127.0.0.1:80",
+        text = "sopra.cs.tu-dortmund.de:80/bgw-net/connect",
         prompt = "SERVER INPUT",
         font = Font(
             size = 16,
@@ -253,6 +253,7 @@ class CreateHostLobbyScene(
         if (newState == ConnectionState.WAITING_FOR_GUESTS) {
             app.lobbyScene.setNetworkMode(LobbyMode.HOST, 1, 0)
             app.showMenuScene(app.lobbyScene)
+            print("refresh called")
         }
     }
 

@@ -2,6 +2,7 @@ package gui
 
 import entity.*
 import service.*
+import service.network.ConnectionState
 
 /**
  * Refreshable that listens to all refreshes and logs them to the console.
@@ -135,23 +136,23 @@ class ConsoleRefreshable(private val root: RootService) : Refreshable {
 
 
 
-    //    override fun refreshAfterConnectionStateChange(newState: ConnectionState) {
-      //        println("[Refresh] Connection State Changed:")
-      //        println("- New state: ${newState.name}")
-      //        println()
-      //    }
-      //
-      //    override fun refreshAfterPlayerJoined() {
-        //        println("[Refresh] Player Joined:")
-        //        println("- An online player has joined the game.")
-        //        println()
-        //    }
-        //
-        //    override fun showDialog(header: String, message: String, dialogType: DialogType) {
-          //        println("[Dialog] Show Dialog:")
-          //        println("- Header: $header")
-          //        println("- Message: $message")
-          //        println("- Type: ${dialogType.name}")
-          //        println()
-          //    }
-        }
+        override fun refreshAfterConnectionStateChange(newState: ConnectionState) {
+              println("[Refresh] Connection State Changed:")
+              println("- New state: ${newState.name}")
+              println()
+          }
+
+//          override fun refreshAfterPlayerJoined() {
+//                println("[Refresh] Player Joined:")
+//                println("- An online player has joined the game.")
+//                println()
+//            }
+//
+//            override fun showDialog(header: String, message: String, dialogType: DialogType) {
+//                  println("[Dialog] Show Dialog:")
+//                  println("- Header: $header")
+//                  println("- Message: $message")
+//                  println("- Type: ${dialogType.name}")
+//                  println()
+              }
+        // }

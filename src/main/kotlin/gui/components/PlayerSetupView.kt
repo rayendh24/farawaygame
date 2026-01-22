@@ -20,7 +20,7 @@ import tools.aqua.bgw.visual.Visual
  * @param width The width of the component.
  * @param height The height of the component.
  * @param playerId The index of the player this view is for. 0-3.
- * @param app A reference to the primary [SopraApplication].
+ * @param app A reference to the primary [FarawayApplication].
  */
 
 class PlayerSetupView(
@@ -29,7 +29,7 @@ class PlayerSetupView(
     width: Number,
     height: Number,
     val playerId: Int,
-    app: FarawayApplication,
+    private val app: FarawayApplication,
 ) :
     Pane<StaticComponentView<*>>(
         posX = posX,
@@ -193,7 +193,9 @@ class PlayerSetupView(
         if (state == 1) botName.text = "Bot #${playerId + 1} easy"
         if (state == 2) botName.text = "Bot #${playerId + 1} hard"
 
-
+        if (app.lobbyScene.networkMode && playerId != 1){
+            difficultyButton.isVisible = false
+        }
     }
 
     fun resetToDefault() {

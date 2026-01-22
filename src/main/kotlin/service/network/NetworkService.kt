@@ -52,7 +52,7 @@ class NetworkService(private val rootService: RootService): AbstractRefreshingSe
         setConnectionState(ConnectionState.CONNECTED)
 
         val client = checkNotNull(currentClient)
-        client.createGame("Faraway", sessionId, "Welcome")
+        client.createGame("FarAway", sessionId, "Welcome")
 
         setConnectionState(ConnectionState.WAITING_FOR_HOST_CONFIRMATION)
     }
@@ -193,7 +193,7 @@ class NetworkService(private val rootService: RootService): AbstractRefreshingSe
         }
         val client = checkNotNull(currentClient) {"Client is null"}
         val clientType = checkNotNull(client.playerTypes) {"Client has no type assigned"}
-        val clientBotDifficulty = checkNotNull(client.botDifficulties)
+        val clientBotDifficulty = checkNotNull(client.botDifficulty)
 
         val game = FarawayGame()
         val cardMapper = idToEntity()
@@ -203,7 +203,7 @@ class NetworkService(private val rootService: RootService): AbstractRefreshingSe
 
         message.players.forEachIndexed { index, (name, cards) ->
             val playerType = clientType[index]
-            val botDifficulty = clientBotDifficulty[index]
+            val botDifficulty = clientBotDifficulty
 
             val player = Player(0, name, botDifficulty, playerType)
 
@@ -421,6 +421,7 @@ class NetworkService(private val rootService: RootService): AbstractRefreshingSe
      */
     internal fun setConnectionState(newState: ConnectionState) {
         connectionState = newState
+        println("New state $newState")
         onAllRefreshables { refreshAfterConnectionStateChange(newState) }
     }
 

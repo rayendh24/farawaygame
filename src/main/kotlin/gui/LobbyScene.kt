@@ -48,7 +48,7 @@ class LobbyScene(
     /** Whether this is a hosted game with online players or a fully local game. */
     private var lobbyMode = LobbyMode.LOCAL
 
-    private val networkMode
+    val networkMode
         get() = lobbyMode != LobbyMode.LOCAL
 
     /** If [lobbyMode] is [LobbyMode.HOST] or [LobbyMode.GUEST], this is the index of the local player for this app. */
@@ -152,7 +152,7 @@ class LobbyScene(
 
     }
 
-    private val playerSetupViews = List(6) { index ->
+    val playerSetupViews = List(6) { index ->
         val spacing = 30
         val width = 200
         val height = 240
@@ -174,7 +174,7 @@ class LobbyScene(
             }
 
             removeButton.onMouseClicked = {
-                if (playerCount > 1) {
+                if ((playerCount > 1 && !networkMode) || (playerCount > 0 && networkMode)) {
                     removePlayer()
                     updatePlayerSetupViews()
                     resetToDefault()
@@ -254,11 +254,18 @@ class LobbyScene(
             PlayerType.REMOTE
         }
 
-        val playerName = playerSetupViews[index].nameField.text.trim()
+        var playerName =" "
+
+        if (networkMode) {
+            val client = checkNotNull(root.networkService.currentClient)
+            playerName = client.joinedPlayers[index]
+        }else{
+            playerName = playerSetupViews[index].nameField.text.trim()
+        }
+
+
 
         val botName = playerSetupViews[index].botName.text.trim()
-
-            val botDifficulty = playerSetupViews[index].state
 
         playerTypes.add(playerType)
         if (playerSetupViews[index].state == 0) {
@@ -267,7 +274,7 @@ class LobbyScene(
             playerNames.add(botName)
         }
 
-        botDifficulties.add(botDifficulty)
+        botDifficulties.add(playerSetupViews[index].state)
 
         updatePlayerSetupViews()
     }
@@ -393,10 +400,10 @@ class LobbyScene(
                 app.advancedMode
             )
 
-            LobbyMode.HOST -> root.gameService.startGame(
+            LobbyMode.HOST -> root.networkService.startHostedGame(
                 playerNames,
-                nullableBotDifficulties,
                 playerTypes,
+                nullableBotDifficulties,
                 app.advancedMode
             )
 
@@ -406,9 +413,8 @@ class LobbyScene(
     }
 
     override fun refreshAfterPlayerAdjustment() {
-        val client = checkNotNull(root.networkService.currentClient)
-        playerSetupViews[playerCount].nameField.text = client.playerName
         addPlayer()
+        println("refreshAfterPlayerAdjustment")
     }
 }
 
