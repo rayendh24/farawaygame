@@ -50,8 +50,6 @@ class WaitingForHostScene(
         visual = ImageVisual("loading/eclipse.svg")
     )
 
-    val botButtonSize = 60
-
     var state = 0
 
     val visuals = listOf(
@@ -92,6 +90,7 @@ class WaitingForHostScene(
      * Shows the game menu after host is ready?
      */
     override fun refreshAfterStartGame() {
+        println("refresh client called")
         app.showGameScene(app.farAwayScene)
     }
 

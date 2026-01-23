@@ -398,6 +398,8 @@ class LobbyScene(
 
         val nullableBotDifficulties = botDifficulties.map { if(it == 0) null else it }
 
+        println("tryStartGame begin")
+
         when (lobbyMode) {
             LobbyMode.LOCAL -> root.gameService.startGame(
                 playerNames,
@@ -406,7 +408,8 @@ class LobbyScene(
                 app.advancedMode
             )
 
-            LobbyMode.HOST -> root.networkService.startHostedGame(
+            LobbyMode.HOST ->
+                root.networkService.startHostedGame(
                 playerNames,
                 playerTypes,
                 nullableBotDifficulties,

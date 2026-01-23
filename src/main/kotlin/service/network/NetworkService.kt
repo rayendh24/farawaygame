@@ -141,6 +141,8 @@ class NetworkService(private val rootService: RootService): AbstractRefreshingSe
                         botDifficulties: List<Int?>,
                         advancedHandCards: Boolean){
 
+        println("startHostedGame begin")
+
         check(connectionState == ConnectionState.WAITING_FOR_GUESTS) {
             "Tried to start Game without being in a lobby." }
 
@@ -176,6 +178,7 @@ class NetworkService(private val rootService: RootService): AbstractRefreshingSe
                 setConnectionState(ConnectionState.PLAYING_WAITING_FOR_OPPONENT)
             }
         }
+        println("startHostedGame end")
     }
 
     /**
@@ -188,6 +191,7 @@ class NetworkService(private val rootService: RootService): AbstractRefreshingSe
      * @throws IllegalStateException if [connectionState] != [ConnectionState.WAITING_FOR_INIT]
      */
     internal fun startJoinedGame(message: InitMessage){
+        println("startJoinedGame begin")
         check(connectionState == ConnectionState.WAITING_FOR_INIT){
             "Tried to start a game without being in a lobby"
         }
@@ -238,6 +242,9 @@ class NetworkService(private val rootService: RootService): AbstractRefreshingSe
                 setConnectionState(ConnectionState.PLAYING_WAITING_FOR_OPPONENT)
             }
         }
+        println("startJoinedGame")
+
+        onAllRefreshables { refreshAfterStartGame() }
     }
 
 

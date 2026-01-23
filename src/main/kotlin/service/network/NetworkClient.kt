@@ -175,6 +175,7 @@ class NetworkClient(clientName: String, server: String, secret: String,
     @Suppress("UNUSED_PARAMETER", "unused")
     @GameActionReceiver
     fun onInitReceived(message: InitMessage, sender: String){
+        println("onInitReceived ")
         networkService.startJoinedGame(message)
     }
 

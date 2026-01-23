@@ -1,6 +1,7 @@
 package gui
 
 import entity.*
+import gui.components.LabeledStackView
 import service.*
 import tools.aqua.bgw.components.uicomponents.Button
 import tools.aqua.bgw.components.uicomponents.Label
