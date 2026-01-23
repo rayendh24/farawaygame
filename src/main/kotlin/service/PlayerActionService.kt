@@ -96,6 +96,8 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
 
         currentPlayer.hand.remove(regionCard)
         currentPlayer.playedRegionCards.add(regionCard)
+        currentPlayer.playedRegionNr = regionCard.regionTime
+        
         println("${currentPlayer.name} played a region card.")
 
 
