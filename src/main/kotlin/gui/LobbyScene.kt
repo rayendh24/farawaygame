@@ -372,7 +372,16 @@ class LobbyScene(
 
             if (!networkMode) {
                 view.addButton.isVisible = isLastVisible && playerCount < playerSetupViews.size
+            }else{
+                view.addButton.isVisible = false
+                view.removeButton.isVisible = false
+                if (index > 0){
+                    view.difficultyButton.isVisible = false
+                }
             }
+
+
+
             view.removeButton.isVisible = isLastVisible && playerCount > 2
 
             if(index < playerNames.size){
