@@ -44,14 +44,16 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
         require(handCards.size == 3) { "Amount of selected hand cards must be 3." }
         require(currentPlayer.hand.containsAll(handCards)) { "Selected card(s) are not in player's hand." }
 
+        val clonedState = currentState.clone()
+
+        game.undoStack.add(clonedState)
+
         val unselectedCards = currentPlayer.hand.filter { it !in handCards }
 
         currentPlayer.hand.removeAll(unselectedCards)
         currentState.drawPileRegion.addAll(unselectedCards)
 
-        val clonedState = currentState.clone()
 
-        game.undoStack.add(clonedState)
 
         if (game == rootService.currentGame && game.isOnlineGame && currentPlayer.type != PlayerType.REMOTE){
             rootService.networkService.sendSelectedStartingHand(handCards)
@@ -89,11 +91,13 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
         val currentPlayer = currentState.players[currentState.currentPlayer % currentState.players.size]
         require(regionCard in currentPlayer.hand) { "Played region card was not in player's hand!" }
 
+        val clonedState = currentState.clone()
+        game.undoStack.add(clonedState)
+
         currentPlayer.hand.remove(regionCard)
         currentPlayer.playedRegionCards.add(regionCard)
         println("${currentPlayer.name} played a region card.")
-        val clonedState = currentState.clone()
-        game.undoStack.add(clonedState)
+
 
         if (game == rootService.currentGame && game.isOnlineGame && currentPlayer.type != PlayerType.REMOTE)
             rootService.networkService.sendSelectedRegionCard(regionCard)
