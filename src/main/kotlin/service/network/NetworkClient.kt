@@ -25,6 +25,8 @@ import tools.aqua.bgw.net.common.annotations.GameActionReceiver
 class NetworkClient(clientName: String, server: String, secret: String,
     var networkService: NetworkService) : BoardGameClient(clientName, server, secret, NetworkLogging.INFO) {
 
+    var joinedPlayers = mutableListOf<String>()
+
     /**
      *Identifier of the game session. Can be null if no session was started yet.
      */
@@ -45,8 +47,7 @@ class NetworkClient(clientName: String, server: String, secret: String,
     /**
      *The difficulty of the player represented by the client. Can be null if no session was started yet
      */
-    var botDifficulties: List<Int?> = emptyList()
-        internal set
+    var botDifficulty: Int = 0  // gui verändert wenn bot status geändert
 
     /**
      * value to store the selected SanctuaryCard for the Phase 2 Message
@@ -76,13 +77,14 @@ class NetworkClient(clientName: String, server: String, secret: String,
 
         when (response.status) {
             CreateGameResponseStatus.SUCCESS -> {
+                joinedPlayers.add(this.playerName)
                 playerTypes += PlayerType.REMOTE
-                botDifficulties += 0
                 networkService.setConnectionState(ConnectionState.WAITING_FOR_GUESTS)
                 sessionId = response.sessionID
             }
             else -> disconnectAndError(response.status)
         }
+        println("onGameResponse: ${response.status}")
     }
 
     /**
@@ -102,9 +104,12 @@ class NetworkClient(clientName: String, server: String, secret: String,
 
         when (response.status){
             JoinGameResponseStatus.SUCCESS -> {
+                response.opponents.forEach { player ->
+                    joinedPlayers.add(player)
+                }
+                joinedPlayers.add(playerName)
                 name = response.opponents[0] //ist die 0 richtig wenn wir bis zu 6 spieler haben?
                 playerTypes += PlayerType.LOCAL
-                botDifficulties += 0
                 sessionId = response.sessionID
                 networkService.setConnectionState(ConnectionState.WAITING_FOR_INIT)
             }
@@ -124,7 +129,7 @@ class NetworkClient(clientName: String, server: String, secret: String,
                 networkService.connectionState == ConnectionState.WAITING_FOR_INIT) {
             "Received unexpected PlayerJoinedNotification"
         }
-
+        joinedPlayers.add(notification.sender)
         networkService.playerJoinedOrLeft()
     }
 
@@ -134,6 +139,7 @@ class NetworkClient(clientName: String, server: String, secret: String,
      * This will disconnect the client from the server and refresh the gui
      */
     override fun onPlayerLeft(notification: PlayerLeftNotification) {
+        joinedPlayers.remove(notification.sender)
         networkService.disconnect()
         networkService.playerJoinedOrLeft()
     }
@@ -169,6 +175,7 @@ class NetworkClient(clientName: String, server: String, secret: String,
     @Suppress("UNUSED_PARAMETER", "unused")
     @GameActionReceiver
     fun onInitReceived(message: InitMessage, sender: String){
+        println("onInitReceived ")
         networkService.startJoinedGame(message)
     }
 

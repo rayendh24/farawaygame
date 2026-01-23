@@ -9,14 +9,14 @@ import tools.aqua.bgw.util.Font
 import tools.aqua.bgw.visual.ImageVisual
 
 /**
- * Contains components for a scene when a 
+ * Contains components for a scene when a
  * player waits for the host
  * @property app a reference to [FarawayApplication]
  * @property rootService a reference to [RootService], allows us to bridge GUI with service layer
  */
 class WaitingForHostScene(
-  private val app: FarawayApplication,
-  private val rootService: RootService
+    private val app: FarawayApplication,
+    private val rootService: RootService
 ) : MenuScene(1920, 1080), Refreshable {
 
     private val mainBackground = Label(
@@ -50,6 +50,30 @@ class WaitingForHostScene(
         visual = ImageVisual("loading/eclipse.svg")
     )
 
+    var state = 0
+
+    val visuals = listOf(
+        "buttons/bot_Deselected.png",
+        "buttons/bot_Selected.png",
+        "buttons/bot_Hard.png"
+    )
+
+    val difficultyButton = Label(
+        posX = 500,
+        posY = 500,
+        width = 100,
+        height = 100,
+        visual = ImageVisual(visuals[state])
+    ).apply {
+        onMouseClicked = {
+            app.playSound(app.clickSfx)
+            state = (state + 1) % visuals.size
+            visual = ImageVisual(visuals[state])
+            val client = checkNotNull(app.rootService.networkService.currentClient)
+            client.botDifficulty = state
+        }
+    }
+
 
     init {
         rootService.addRefreshable(this)
@@ -57,7 +81,8 @@ class WaitingForHostScene(
         addComponents(
             mainBackground,
             waitingLabel,
-            eclipseLabel
+            eclipseLabel,
+            difficultyButton
         )
     }
 
@@ -65,7 +90,8 @@ class WaitingForHostScene(
      * Shows the game menu after host is ready?
      */
     override fun refreshAfterStartGame() {
-        //app.showGameScene(app.farAwayScene)
+        println("refresh client called")
+        app.showGameScene(app.farAwayScene)
     }
 
 }

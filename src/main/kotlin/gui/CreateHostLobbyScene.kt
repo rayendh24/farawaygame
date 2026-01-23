@@ -2,6 +2,8 @@ package gui
 
 import service.Refreshable
 import service.RootService
+import service.network.*
+import gui.types.LobbyMode
 import tools.aqua.bgw.components.uicomponents.Button
 import tools.aqua.bgw.components.uicomponents.Label
 import tools.aqua.bgw.components.uicomponents.TextField
@@ -44,25 +46,33 @@ class CreateHostLobbyScene(
         visual = ImageVisual("buttons/blankButton.png"),
     )
 
-    private val sessionIDFrame = Label(
+    private val lobbyCodeFrame = Label(
         posX = 722,
         posY = 762,
         width = 475,
         height = 47,
         visual = ImageVisual("buttons/blankButton.png"),
-        )
+    )
 
-    private val gameIDFrame = Label(
+    private val secretInputFrame = Label(
         posX = 722,
         posY = 825,
         width = 475,
         height = 47,
         visual = ImageVisual("buttons/blankButton.png"),
-        )
+    )
+
+    private val serverInputFrame = Label(
+        posX = 722,
+        posY = 888,
+        width = 475,
+        height = 47,
+        visual = ImageVisual("buttons/blankButton.png"),
+    )
 
     private val createButton = Button(
         posX = 722,
-        posY = 887,
+        posY = 951,
         width = 475,
         height = 47,
         visual = ImageVisual("buttons/blankButton.png"),
@@ -72,22 +82,21 @@ class CreateHostLobbyScene(
             color = Color(0x3A213E),
             family = "Inter",
             fontWeight = Font.FontWeight.EXTRA_BOLD
-        )    ).apply{
+        )
+    ).apply {
         isDisabled = true
         onMouseClicked = {
             val name = nameInput.text.trim()
-            val sessionID = sessionIDInput.text.trim()
-            val gameID = gameIDInput.text.trim()
+            val lobbyCode = lobbyCodeInput.text.trim()
+            val secretInput = secretInput.text.trim()
 
-//            Thread {
-//                rootService.networkService.hostGame(name, sessionID, gameID)
-//            }
+            rootService.networkService.hostGame(serverInput.text, secretInput, lobbyCode, name)
         }
     }
 
     private val backButton = Button(
         posX = 722,
-        posY = 950,
+        posY = 1014,
         width = 475,
         height = 47,
         visual = ImageVisual("buttons/blankButton.png"),
@@ -98,11 +107,12 @@ class CreateHostLobbyScene(
             color = Color(0x3A213E),
             family = "Inter",
             fontWeight = Font.FontWeight.EXTRA_BOLD
-        )    ).apply{
+        )
+    ).apply {
         onMouseClicked = {
             nameInput.text = ""
-            sessionIDInput.text = ""
-            gameIDInput.text = ""
+            lobbyCodeInput.text = ""
+            secretInput.text = ""
             app.showMenuScene(app.newGameMenuScene)
         }
 
@@ -120,23 +130,24 @@ class CreateHostLobbyScene(
             color = Color(0x3A213E),
             family = "Inter",
             fontWeight = Font.FontWeight.EXTRA_BOLD
-        )    ).apply {
+        )
+    ).apply {
 
         visual = ColorVisual.TRANSPARENT
 
         val maxNameLength = 8
 
         onTextChanged = {
-            if(text.length > maxNameLength){
+            if (text.length > maxNameLength) {
                 text = ""
             }
-            createButton.isDisabled = sessionIDInput.text.isBlank() || gameIDInput.text.isBlank() || text.isBlank()
+            createButton.isDisabled = lobbyCodeInput.text.isBlank() || secretInput.text.isBlank() || text.isBlank()
         }
 
 
     }
 
-    private val sessionIDInput: TextField = TextField(
+    private val lobbyCodeInput: TextField = TextField(
         posX = 722,
         posY = 762,
         width = 475,
@@ -151,43 +162,63 @@ class CreateHostLobbyScene(
         )
     ).apply {
         visual = ColorVisual.TRANSPARENT
-
-        val maxNameLength = 15
-
         onTextChanged = {
-            if(text.length > maxNameLength){
-                text = ""
-            }
-            createButton.isDisabled = nameInput.text.isBlank() || gameIDInput.text.isBlank() || text.isBlank()
+            app.lobbyScene.lobbyCode.text = "Lobby Code: $text"
         }
 
     }
 
-    private val gameIDInput: TextField = TextField(
+    private val secretInput: TextField = TextField(
         posX = 722,
         posY = 825,
         width = 475,
         height = 47,
-        text = "",
-        prompt = "GAME ID",
+        text = "SoFarAway",
+        prompt = "SECRET INPUT",
         font = Font(
             size = 16,
             color = Color(0x3A213E),
             family = "Inter",
             fontWeight = Font.FontWeight.EXTRA_BOLD
-        )    ).apply {
+        )
+    ).apply {
         visual = ColorVisual.TRANSPARENT
 
         val maxNameLength = 15
 
 
         onTextChanged = {
-            if(text.length > maxNameLength){
+            if (text.length > maxNameLength) {
                 text = ""
             }
-            createButton.isDisabled = nameInput.text.isBlank() || sessionIDInput.text.isBlank() || text.isBlank()
+            createButton.isDisabled = nameInput.text.isBlank() || lobbyCodeInput.text.isBlank() || text.isBlank()
         }
 
+    }
+
+    private val serverInput: TextField = TextField(
+        posX = 722,
+        posY = 888,
+        width = 475,
+        height = 47,
+        text = "sopra.cs.tu-dortmund.de:80/bgw-net/connect",
+        prompt = "SERVER INPUT",
+        font = Font(
+            size = 16,
+            color = Color(0x3A213E),
+            family = "Inter",
+            fontWeight = Font.FontWeight.EXTRA_BOLD
+        )
+    ).apply {
+        visual = ColorVisual.TRANSPARENT
+        val maxNameLength = 15
+
+        onTextChanged = {
+            if (text.length > maxNameLength) {
+                text = ""
+            }
+            createButton.isDisabled = nameInput.text.isBlank() || lobbyCodeInput.text.isBlank() || text.isBlank()
+        }
     }
 
     init {
@@ -195,15 +226,36 @@ class CreateHostLobbyScene(
         addComponents(
             mainBackground,
             nameFrame,
-            sessionIDFrame,
-            gameIDFrame,
+            lobbyCodeFrame,
+            secretInputFrame,
+            serverInputFrame,
             nameInput,
-            sessionIDInput,
-            gameIDInput,
+            lobbyCodeInput,
+            secretInput,
+            serverInput,
             createButton,
             backButton
         )
 
     }
+
+    /**
+     * Generates a new 4-character lobby code while avoiding ambiguous characters
+     * and sets it to the lobbyCodeInput field in uppercase.
+     */
+    fun generateNewCode() {
+        val chars = (('0'..'9') + ('a'..'z')).filter { it !in setOf('i', 'l', '0', 'o', 's', '5') }
+        val code = (1..4).map { chars.random() }.joinToString("")
+        lobbyCodeInput.text = code.uppercase()
+    }
+
+    override fun refreshAfterConnectionStateChange(newState: ConnectionState) {
+        if (newState == ConnectionState.WAITING_FOR_GUESTS) {
+            app.lobbyScene.setNetworkMode(LobbyMode.HOST, 1, 0)
+            app.showMenuScene(app.lobbyScene)
+            print("refresh called")
+        }
+    }
+
 
 }

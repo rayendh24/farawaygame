@@ -20,7 +20,7 @@ import tools.aqua.bgw.visual.Visual
  * @param width The width of the component.
  * @param height The height of the component.
  * @param playerId The index of the player this view is for. 0-3.
- * @param app A reference to the primary [SopraApplication].
+ * @param app A reference to the primary [FarawayApplication].
  */
 
 class PlayerSetupView(
@@ -29,7 +29,7 @@ class PlayerSetupView(
     width: Number,
     height: Number,
     val playerId: Int,
-    app: FarawayApplication,
+    private val app: FarawayApplication,
 ) :
     Pane<StaticComponentView<*>>(
         posX = posX,
@@ -156,13 +156,6 @@ class PlayerSetupView(
         visual = ImageVisual(visuals[state])
     ).apply {
         onMouseClicked = {
-            app.playSound(app.clickSfx)
-            state = (state + 1) % visuals.size
-            visual = ImageVisual(visuals[state])
-            updatePlayerCard()
-        }
-    }.apply {
-        onMouseClicked = {
             state = (state + 1) % visuals.size
             visual = ImageVisual(visuals[state])
             updatePlayerCard()
@@ -184,6 +177,7 @@ class PlayerSetupView(
             botName,
             difficultyButton,
         )
+        updatePlayerCard()
     }
 
     private fun updatePlayerCard() {
@@ -192,7 +186,6 @@ class PlayerSetupView(
 
         if (state == 1) botName.text = "Bot #${playerId + 1} easy"
         if (state == 2) botName.text = "Bot #${playerId + 1} hard"
-
 
     }
 

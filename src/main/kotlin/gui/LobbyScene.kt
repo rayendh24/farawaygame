@@ -23,7 +23,7 @@ import tools.aqua.bgw.visual.ImageVisual
 class LobbyScene(
     private val app: FarawayApplication,
     private val root: RootService
-) : MenuScene(background = ImageVisual("MenuBackground.png")), Refreshable {
+) : MenuScene(), Refreshable {
 
     data class PlayerConfig(
         val name: String,
@@ -33,7 +33,6 @@ class LobbyScene(
 
     private var randomPlayerOrder = false
 
-    
 
     /**
      * Currently selected player types.
@@ -49,12 +48,20 @@ class LobbyScene(
     /** Whether this is a hosted game with online players or a fully local game. */
     private var lobbyMode = LobbyMode.LOCAL
 
-    private val networkMode
+    val networkMode
         get() = lobbyMode != LobbyMode.LOCAL
 
     /** If [lobbyMode] is [LobbyMode.HOST] or [LobbyMode.GUEST], this is the index of the local player for this app. */
     private var localPlayerIndex: Int? = null
 
+
+    private val mainBackground = Label(
+        posX = 0,
+        posY = 0,
+        width = 1920,
+        height = 1080,
+        visual = ImageVisual("backgrounds/main_background.png")
+    )
 
     private val startGameButton = Button(
         width = 220,
@@ -128,7 +135,7 @@ class LobbyScene(
         }
     )
 
-    private val lobbyCode = Label(
+    val lobbyCode = Label(
         posX = 1920 / 2 - 150,
         posY = 1040,
         width = 300,
@@ -145,7 +152,7 @@ class LobbyScene(
 
     }
 
-    private val playerSetupViews = List(6) { index ->
+    val playerSetupViews = List(6) { index ->
         val spacing = 30
         val width = 200
         val height = 240
@@ -158,6 +165,7 @@ class LobbyScene(
             playerId = index,
             app = app
         ).apply {
+
             addButton.onMouseClicked = {
                 if (playerCount < 6) {
                     addPlayer()
@@ -167,7 +175,7 @@ class LobbyScene(
             }
 
             removeButton.onMouseClicked = {
-                if (playerCount > 1) {
+                if ((playerCount > 1 && !networkMode) || (playerCount > 0 && networkMode)) {
                     removePlayer()
                     updatePlayerSetupViews()
                     resetToDefault()
@@ -182,8 +190,11 @@ class LobbyScene(
      * Initializes the scene by setting the background color and adding the label.
      */
     init {
-
+        updatePlayerSetupViews()
         for (view in playerSetupViews) {
+            if (networkMode && view.playerId != 1){
+                view.difficultyButton.isVisible = false
+            }
             view.onChanged = { id ->
                 if (id < playerNames.size) {
                     val v = playerSetupViews[id]
@@ -199,6 +210,7 @@ class LobbyScene(
         }
 
         addComponents(
+            mainBackground,
             contentPane,
             randomOrder,
             startGameButton,
@@ -246,11 +258,18 @@ class LobbyScene(
             PlayerType.REMOTE
         }
 
-        val playerName = playerSetupViews[index].nameField.text.trim()
+        var playerName =" "
+
+        if (networkMode) {
+            val client = checkNotNull(root.networkService.currentClient)
+            playerName = client.joinedPlayers[index]
+        }else{
+            playerName = playerSetupViews[index].nameField.text.trim()
+        }
+
+
 
         val botName = playerSetupViews[index].botName.text.trim()
-
-            val botDifficulty = playerSetupViews[index].state
 
         playerTypes.add(playerType)
         if (playerSetupViews[index].state == 0) {
@@ -259,7 +278,7 @@ class LobbyScene(
             playerNames.add(botName)
         }
 
-        botDifficulties.add(botDifficulty)
+        botDifficulties.add(playerSetupViews[index].state)
 
         updatePlayerSetupViews()
     }
@@ -351,7 +370,18 @@ class LobbyScene(
 
             val isLastVisible = (index == playerCount - 1)
 
-            view.addButton.isVisible = isLastVisible && playerCount < playerSetupViews.size
+            if (!networkMode) {
+                view.addButton.isVisible = isLastVisible && playerCount < playerSetupViews.size
+            }else{
+                view.addButton.isVisible = false
+                view.removeButton.isVisible = false
+                if (index > 0){
+                    view.difficultyButton.isVisible = false
+                }
+            }
+
+
+
             view.removeButton.isVisible = isLastVisible && playerCount > 2
 
             if(index < playerNames.size){
@@ -377,6 +407,8 @@ class LobbyScene(
 
         val nullableBotDifficulties = botDifficulties.map { if(it == 0) null else it }
 
+        println("tryStartGame begin")
+
         when (lobbyMode) {
             LobbyMode.LOCAL -> root.gameService.startGame(
                 playerNames,
@@ -385,16 +417,22 @@ class LobbyScene(
                 app.advancedMode
             )
 
-            LobbyMode.HOST -> root.gameService.startGame(
+            LobbyMode.HOST ->
+                root.networkService.startHostedGame(
                 playerNames,
-                nullableBotDifficulties,
                 playerTypes,
+                nullableBotDifficulties,
                 app.advancedMode
             )
 
             LobbyMode.GUEST -> throw IllegalStateException("Cannot start a game in a joined lobby.")
         }
 
+    }
+
+    override fun refreshAfterPlayerAdjustment() {
+        addPlayer()
+        println("refreshAfterPlayerAdjustment")
     }
 }
 

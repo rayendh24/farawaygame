@@ -29,6 +29,11 @@ class NetworkService(private val rootService: RootService): AbstractRefreshingSe
         private set
 
     /**
+     * Map to count the amount of [sendSelectedStartingHand] messages
+     */
+    private val messageCounter = mutableMapOf<String, List<RegionCard>>()
+
+    /**
      *Connects the server and creates a new game session
      *
      * @param server The server address connected to
@@ -47,7 +52,7 @@ class NetworkService(private val rootService: RootService): AbstractRefreshingSe
         setConnectionState(ConnectionState.CONNECTED)
 
         val client = checkNotNull(currentClient)
-        client.createGame("Faraway", sessionId, "Welcome")
+        client.createGame("FarAway", sessionId, "Welcome")
 
         setConnectionState(ConnectionState.WAITING_FOR_HOST_CONFIRMATION)
     }
@@ -90,8 +95,10 @@ class NetworkService(private val rootService: RootService): AbstractRefreshingSe
         {"Can't host a game when already connected to an other game"}
 
         val newClient = NetworkClient(name, server, secret, this)
-
-        return if(newClient.connect()){
+        println("client erstellt: ${newClient.playerName}")
+        val success = newClient.connect()
+        println("client connected: $success")
+        return if(success){
             this.currentClient = newClient
             true
         } else {
@@ -134,6 +141,8 @@ class NetworkService(private val rootService: RootService): AbstractRefreshingSe
                         botDifficulties: List<Int?>,
                         advancedHandCards: Boolean){
 
+        println("startHostedGame begin")
+
         check(connectionState == ConnectionState.WAITING_FOR_GUESTS) {
             "Tried to start Game without being in a lobby." }
 
@@ -169,6 +178,7 @@ class NetworkService(private val rootService: RootService): AbstractRefreshingSe
                 setConnectionState(ConnectionState.PLAYING_WAITING_FOR_OPPONENT)
             }
         }
+        println("startHostedGame end")
     }
 
     /**
@@ -181,12 +191,13 @@ class NetworkService(private val rootService: RootService): AbstractRefreshingSe
      * @throws IllegalStateException if [connectionState] != [ConnectionState.WAITING_FOR_INIT]
      */
     internal fun startJoinedGame(message: InitMessage){
+        println("startJoinedGame begin")
         check(connectionState == ConnectionState.WAITING_FOR_INIT){
             "Tried to start a game without being in a lobby"
         }
         val client = checkNotNull(currentClient) {"Client is null"}
         val clientType = checkNotNull(client.playerTypes) {"Client has no type assigned"}
-        val clientBotDifficulty = checkNotNull(client.botDifficulties)
+        val clientBotDifficulty = checkNotNull(client.botDifficulty)
 
         val game = FarawayGame()
         val cardMapper = idToEntity()
@@ -196,7 +207,7 @@ class NetworkService(private val rootService: RootService): AbstractRefreshingSe
 
         message.players.forEachIndexed { index, (name, cards) ->
             val playerType = clientType[index]
-            val botDifficulty = clientBotDifficulty[index]
+            val botDifficulty = clientBotDifficulty
 
             val player = Player(0, name, botDifficulty, playerType)
 
@@ -231,6 +242,9 @@ class NetworkService(private val rootService: RootService): AbstractRefreshingSe
                 setConnectionState(ConnectionState.PLAYING_WAITING_FOR_OPPONENT)
             }
         }
+        println("startJoinedGame")
+
+        onAllRefreshables { refreshAfterStartGame() }
     }
 
 
@@ -277,11 +291,11 @@ class NetworkService(private val rootService: RootService): AbstractRefreshingSe
 
         rootService.playerActionService.selectStartHand(cards, currentPlayer)
 
-        client.messageCounter[sender] = cards
+        messageCounter[sender] = cards
 
         if(cards.size >= n) {
-            val player = state.players[state.currentPlayer % state.players.size]
-            if (player.name == client.playerName) {
+            val currentPlayer = state.players[state.currentPlayer % state.players.size]
+            if (currentPlayer.name == client.playerName) {
                 setConnectionState(ConnectionState.PLAYING_SELECT_REGION_CARD)
             } else {
                 setConnectionState(ConnectionState.PLAYING_WAITING_FOR_OPPONENT)
@@ -414,6 +428,7 @@ class NetworkService(private val rootService: RootService): AbstractRefreshingSe
      */
     internal fun setConnectionState(newState: ConnectionState) {
         connectionState = newState
+        println("New state $newState")
         onAllRefreshables { refreshAfterConnectionStateChange(newState) }
     }
 
@@ -421,6 +436,7 @@ class NetworkService(private val rootService: RootService): AbstractRefreshingSe
      * Notifies all Refreshables that a player has joined or Left
      */
     internal fun playerJoinedOrLeft(){
+        println("Player joined or left")
         onAllRefreshables { refreshAfterPlayerAdjustment() }
     }
 

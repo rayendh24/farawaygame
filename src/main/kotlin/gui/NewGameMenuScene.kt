@@ -63,7 +63,7 @@ class NewGameMenuScene(
         )
     ).apply {
         onMouseClicked = {
-            //app.createHostLobbyScene.generateNewCode()
+            app.createHostLobbyScene.generateNewCode()
             app.showMenuScene(app.createHostLobbyScene)
         }
     }
