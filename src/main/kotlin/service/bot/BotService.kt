@@ -57,7 +57,7 @@ class BotService(private val rootService: RootService) {
      */
     private fun execute(action: BotAction) {
         val service = rootService.playerActionService
-        println("Bot action: $action")
+        println("[LOG] Bot action: $action")
         val game = checkNotNull(rootService.currentGame) { "Game is not initialized yet!" }
         val currentState = checkNotNull(game.currentState) { "There is no game running!" }
         val player = currentState.players[currentState.currentPlayer % currentState.players.size]
@@ -71,8 +71,8 @@ class BotService(private val rootService: RootService) {
                 is Pass -> rootService.gameService.endTurn()
             }
         } catch (e: Exception) {
-            println("Bot Execution Error: ${e.message}")
-            e.printStackTrace()
+            println("[ERROR] Bot Execution Error: ${e.message}")
+            throw e
         }
     }
 }

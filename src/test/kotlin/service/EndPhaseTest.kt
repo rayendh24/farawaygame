@@ -125,6 +125,7 @@ class EndPhaseTest {
         questPoints = 8,
         regionTime = 4
       )
+      state.availableRegionCards.add(card1)
 
       state.drawPileRegion.addAll(listOf(card1, card2, card3, card4))
       val initialDrawPileSize = state.drawPileRegion.size
@@ -141,8 +142,8 @@ class EndPhaseTest {
       assertEquals(expectedRefillSize, state.availableRegionCards.size,
       "Available region cards should be refilled")
 
-      // Check Draw Pile reduced
-      assertEquals(initialDrawPileSize - expectedRefillSize, state.drawPileRegion.size,
+      // Check Draw Pile reduced +1 card from the availableRegionCards last round
+      assertEquals(initialDrawPileSize - expectedRefillSize +1, state.drawPileRegion.size,
       "Draw pile should decrease")
 
       assertTrue(testRefreshable.refreshAfterEndPhaseCalled)
