@@ -5,8 +5,6 @@ import tools.aqua.bgw.style.BorderRadius
 import tools.aqua.bgw.visual.ColorVisual
 import tools.aqua.bgw.visual.ImageVisual
 import tools.aqua.bgw.visual.Visual
-import java.lang.Exception
-
 
 //TODO: anpassen an die Karten von Faraway - vllt zwei verschiedene ImageLoader für RegionCards und SanctuaryCards
 
@@ -25,7 +23,7 @@ class CardImageLoader {
      * Searches a card through its id and puts the [Visual] as 
      * the front image of it
      * @returns ImageVisual
-     * @throws FileNotFoundException 
+     * @throws IllegalArgumentException
      */
     fun frontImage(card: Card): Visual {
         return try {
@@ -40,7 +38,7 @@ class CardImageLoader {
                     style.borderRadius = BorderRadius.LARGE
                 }
             }
-        } catch (e: Exception) {
+        } catch (e: IllegalArgumentException) {
             println("Failed to load card image: ${e.message}")
             when (card) {
                 is RegionCard -> ColorVisual(255, 200, 0)
@@ -54,7 +52,7 @@ class CardImageLoader {
      * Searches a card through its id and puts the [Visual] as 
      * the back image of it
      * @returns ImageVisual
-     * @throws FileNotFoundException 
+     * @throws IllegalArgumentException
      */
     fun backImage(card: Card): Visual {
        return try {
@@ -65,8 +63,8 @@ class CardImageLoader {
             }else{
                 ColorVisual.RED
             }
-        }catch(e: Exception){
-            e.printStackTrace()
+        }catch(e: IllegalArgumentException){
+            println("Failed to load back image: ${e.message}")
             ColorVisual.RED
         }
     }
