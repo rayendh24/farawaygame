@@ -339,12 +339,12 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         val currentPlayer = state.players[state.currentPlayer % state.players.size]
 
         val message = SelectedRegionCardMessage(regionCard.id)
-
         client.sendGameActionMessage(message)
-
         if (currentPlayer.name != client.playerName || state.phase != Phase.SELECT_CARDS) {
             setConnectionState(ConnectionState.PLAYING_WAITING_FOR_OPPONENT)
+            println("[DEBUG:] ${currentPlayer.name} has connectionState PLAYING_WAITING_FOR_OPPONENT")
         } else if (state.phase == Phase.SELECT_CARDS) {
+            println("[DEBUG:] ${currentPlayer.name} has connectionState PLAYING_PHASE_TWO")
             setConnectionState(ConnectionState.PLAYING_PHASE_TWO)
         }
     }
@@ -352,7 +352,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
     /**
      *  Plays the selected card of the player in the local game using [SelectedRegionCardMessage]
      *
-     *  @param message The receibed [SelectedRegionCardMessage]
+     *  @param message The received [SelectedRegionCardMessage]
      *
      *  @throws IllegalStateException if [connectionState] != [ConnectionState.PLAYING_WAITING_FOR_OPPONENT]
      */
@@ -365,16 +365,19 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         val game = checkNotNull(rootService.currentGame) { "No game is currently running" }
         val currentState = checkNotNull(game.currentState)
         val currentPlayer = currentState.players[currentState.currentPlayer % currentState.players.size]
-
+        println("[DEBUG:] ${client.playerName} calls method receiveSelectedRegionCard")
         val regionCard = currentPlayer.hand.find { it.id == message.selectedCard }
         checkNotNull(regionCard)
 
         rootService.playerActionService.playRegionCard(regionCard)
         val nextPlayer = currentState.players[currentState.currentPlayer % currentState.players.size]
+        println("[DEBUG:] ${nextPlayer.name} is nextPlayer in receiveSelectedRegionCard")
         if (nextPlayer.name == client.playerName && currentState.phase == Phase.SELECT_CARDS) {
+            println("[DEBUG]: Connection state of ${nextPlayer.name} is set to PLAYING_PHASE_TWO")
             setConnectionState(ConnectionState.PLAYING_PHASE_TWO)
         } else if (nextPlayer.name == client.playerName && currentState.phase != Phase.SELECT_CARDS) {
             setConnectionState(ConnectionState.PLAYING_SELECT_REGION_CARD)
+            println("[DEBUG]: Connection state of ${nextPlayer.name} is set to PLAYING_SELECT_REGION_CARD")
         }
     }
 
@@ -424,17 +427,17 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         val cardMapper = idToEntity()
 
         val regionCard = cardMapper[message.selectedRegionCard] as RegionCard
-        rootService.playerActionService.selectRegionCard(regionCard)
 
         if (message.selectedSanctuaryCard != null) {
             val sanctuaryCard = cardMapper[message.selectedSanctuaryCard] as SanctuaryCard
             rootService.playerActionService.selectSanctuaryCard(sanctuaryCard)
         }
+        rootService.playerActionService.selectRegionCard(regionCard)
 
-
-        if (currentPlayer.name == client.playerName && state.phase == Phase.SELECT_CARDS) {
+        val nextPlayer = state.players[state.currentPlayer % state.players.size]
+        if (nextPlayer.name == client.playerName && state.phase == Phase.SELECT_CARDS) {
             setConnectionState(ConnectionState.PLAYING_PHASE_TWO)
-        } else if (currentPlayer.name == client.playerName && state.phase != Phase.SELECT_CARDS) {
+        } else if (nextPlayer.name == client.playerName && state.phase != Phase.SELECT_CARDS) {
             setConnectionState(ConnectionState.PLAYING_SELECT_REGION_CARD)
         }
     }
