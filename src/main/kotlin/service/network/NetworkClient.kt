@@ -109,7 +109,8 @@ class NetworkClient(clientName: String, server: String, secret: String,
                     playerTypes += PlayerType.REMOTE
                 }
                 joinedPlayers.add(playerName)
-                name = response.opponents[0] //ist die 0 richtig wenn wir bis zu 6 spieler haben?
+                // next line makes no sense to me, to overwrite the name in the client
+                // name = response.opponents[0]
                 playerTypes += PlayerType.LOCAL
                 sessionId = response.sessionID
                 networkService.setConnectionState(ConnectionState.WAITING_FOR_INIT)
@@ -134,6 +135,7 @@ class NetworkClient(clientName: String, server: String, secret: String,
             "Received unexpected PlayerJoinedNotification"
         }
         joinedPlayers.add(notification.sender)
+        playerTypes += PlayerType.REMOTE
         networkService.playerJoinedOrLeft()
     }
 
