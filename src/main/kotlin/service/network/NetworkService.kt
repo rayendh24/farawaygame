@@ -332,6 +332,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         require(connectionState == ConnectionState.PLAYING_SELECT_REGION_CARD) {
             "Cant send if it is not your turn."
         }
+        setConnectionState(ConnectionState.PLAYING_WAITING_FOR_OPPONENT)
 
         val client = checkNotNull(currentClient) { "Client was null" }
         val game = checkNotNull(rootService.currentGame)
@@ -340,10 +341,8 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
 
         val message = SelectedRegionCardMessage(regionCard.id)
         client.sendGameActionMessage(message)
-        if (currentPlayer.name != client.playerName || state.phase != Phase.SELECT_CARDS) {
-            setConnectionState(ConnectionState.PLAYING_WAITING_FOR_OPPONENT)
-            println("[DEBUG:] ${currentPlayer.name} has connectionState PLAYING_WAITING_FOR_OPPONENT")
-        } else if (state.phase == Phase.SELECT_CARDS) {
+
+        if (state.phase == Phase.SELECT_CARDS && currentPlayer.name == client.playerName) {
             println("[DEBUG:] ${currentPlayer.name} has connectionState PLAYING_PHASE_TWO")
             setConnectionState(ConnectionState.PLAYING_PHASE_TWO)
         }
@@ -449,7 +448,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
      */
     internal fun setConnectionState(newState: ConnectionState) {
         connectionState = newState
-        println("New state $newState")
+        println("[DEBUG:] New state $newState")
         onAllRefreshables { refreshAfterConnectionStateChange(newState) }
     }
 

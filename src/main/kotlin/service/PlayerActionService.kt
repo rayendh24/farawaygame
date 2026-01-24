@@ -5,6 +5,7 @@ import kotlin.checkNotNull
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.SerializationException
+import service.network.ConnectionState
 import java.io.File
 import java.io.IOException
 
@@ -101,11 +102,12 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
         println("${currentPlayer.name} played a region card.")
 
 
-        if (game == rootService.currentGame && game.isOnlineGame && currentPlayer.type != PlayerType.REMOTE)
-            rootService.networkService.sendSelectedRegionCard(regionCard)
+
 
         onAllRefreshables { refreshAfterPlayCard(regionCard) }
         rootService.gameService.endTurn()
+        if (game == rootService.currentGame && game.isOnlineGame && currentPlayer.type != PlayerType.REMOTE)
+            rootService.networkService.sendSelectedRegionCard(regionCard)
     }
 
     /**
@@ -151,7 +153,7 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
             "Not enough region cards played to fulfill Sanctuary conditions"
         }
 
-        require(sanctuaryCard in currentPlayer.selectableSanctuaryCards) {
+        require(currentPlayer.selectableSanctuaryCards.any { it.id == sanctuaryCard.id } ) {
             "Player does not have this sanctuary card."
         }
 
@@ -204,7 +206,8 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
                 return
             }
 
-        require(regionCard in currentState.availableRegionCards) { "Selected region card should be in game field!" }
+        require(currentState.availableRegionCards.any { it.id == regionCard.id })
+        { "Selected region card should be in game field!" }
 
         val clonedState = currentState.clone()
         game.undoStack.add(clonedState)
