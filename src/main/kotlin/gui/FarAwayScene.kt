@@ -1080,7 +1080,7 @@ class FarAwayScene(
             }
 
             Phase.PLAY_HAND_CARD -> {
-                selectableCardArea.clear()
+                showRegionArea(state.availableRegionCards)
                 selectableAreaText.text = "PLAY HAND CARD"
             }
         }
