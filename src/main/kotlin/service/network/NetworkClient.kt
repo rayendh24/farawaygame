@@ -107,6 +107,7 @@ class NetworkClient(clientName: String, server: String, secret: String,
                 response.opponents.forEach { player ->
                     joinedPlayers.add(player)
                     playerTypes += PlayerType.REMOTE
+                    // TODO: Bot possibility
                 }
                 joinedPlayers.add(playerName)
                 // next line makes no sense to me, to overwrite the name in the client
@@ -136,6 +137,7 @@ class NetworkClient(clientName: String, server: String, secret: String,
         }
         joinedPlayers.add(notification.sender)
         playerTypes += PlayerType.REMOTE
+        // TODO: Bot possibility
         networkService.playerJoinedOrLeft()
     }
 
@@ -162,7 +164,8 @@ class NetworkClient(clientName: String, server: String, secret: String,
      */
     override fun onGameActionResponse(response: GameActionResponse) {
         check(networkService.connectionState == ConnectionState.PLAYING_WAITING_FOR_OPPONENT ||
-        networkService.connectionState == ConnectionState.PLAYING_SELECT_REGION_CARD) { //phase 2 auch?
+        networkService.connectionState == ConnectionState.PLAYING_SELECT_REGION_CARD||
+                networkService.connectionState == ConnectionState.PLAYING_PHASE_TWO) { // TODO: auch advancedCards?
             "Unexpected GameActionResponse"
         }
 

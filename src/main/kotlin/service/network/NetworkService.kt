@@ -116,8 +116,12 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         client.apply {
             if (sessionId != null) {
                 leaveGame("Goodbye")
+                println("disconnect wird aufgerufen 1")
             }
-            if (isOpen) disconnect()
+            if (isOpen) {
+                disconnect()
+                println("disconnect wird aufgerufen 2")
+            }
         }
         currentClient = null
 
@@ -366,10 +370,10 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         checkNotNull(regionCard)
 
         rootService.playerActionService.playRegionCard(regionCard)
-
-        if (currentPlayer.name == client.playerName && currentState.phase == Phase.SELECT_CARDS) {
+        val nextPlayer = currentState.players[currentState.currentPlayer % currentState.players.size]
+        if (nextPlayer.name == client.playerName && currentState.phase == Phase.SELECT_CARDS) {
             setConnectionState(ConnectionState.PLAYING_PHASE_TWO)
-        } else if (currentPlayer.name == client.playerName && currentState.phase != Phase.SELECT_CARDS) {
+        } else if (nextPlayer.name == client.playerName && currentState.phase != Phase.SELECT_CARDS) {
             setConnectionState(ConnectionState.PLAYING_SELECT_REGION_CARD)
         }
     }
