@@ -47,7 +47,7 @@ class NetworkClient(clientName: String, server: String, secret: String,
     /**
      *The difficulty of the player represented by the client. Can be null if no session was started yet
      */
-    var botDifficulty: Int = 0  // gui verändert wenn bot status geändert
+    var botDifficulty: Int? = 0  // gui verändert wenn bot status geändert
 
     /**
      * value to store the selected SanctuaryCard for the Phase 2 Message

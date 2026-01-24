@@ -70,7 +70,7 @@ class BotService(private val rootService: RootService) {
                 is SelectRegionCard -> service.selectRegionCard(action.card)
                 is Pass -> rootService.gameService.endTurn()
             }
-        } catch (e: Exception) {
+        } catch (e: IllegalArgumentException) {
             println("[ERROR] Bot Execution Error: ${e.message}")
             throw e
         }
