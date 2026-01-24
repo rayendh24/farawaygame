@@ -417,13 +417,14 @@ class LobbyScene(
                 app.advancedMode
             )
 
-            LobbyMode.HOST ->
+            LobbyMode.HOST -> {
                 root.networkService.startHostedGame(
-                playerNames,
-                playerTypes,
-                nullableBotDifficulties,
-                app.advancedMode
-            )
+                    playerNames,
+                    playerTypes,
+                    nullableBotDifficulties,
+                    app.advancedMode
+                )
+            }
 
             LobbyMode.GUEST -> throw IllegalStateException("Cannot start a game in a joined lobby.")
         }
@@ -432,7 +433,7 @@ class LobbyScene(
 
     override fun refreshAfterPlayerAdjustment() {
         addPlayer()
-        println("refreshAfterPlayerAdjustment")
+        println("refreshAfterPlayerAdjustment in LobbyScene")
     }
 }
 

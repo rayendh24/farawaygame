@@ -113,7 +113,10 @@ class NetworkClient(clientName: String, server: String, secret: String,
                 sessionId = response.sessionID
                 networkService.setConnectionState(ConnectionState.WAITING_FOR_INIT)
             }
-            else -> disconnectAndError(response.status)
+            else -> {
+                println("Error in onJoinGameResponse")
+                disconnectAndError(response.status)
+            }
         }
     }
 
@@ -162,6 +165,7 @@ class NetworkClient(clientName: String, server: String, secret: String,
 
         if (response.status != GameActionResponseStatus.SUCCESS){
             disconnectAndError(response.status)
+            println("Error in onGameActionResponse")
         }
     }
 
