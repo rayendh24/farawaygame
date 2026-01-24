@@ -163,7 +163,7 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
 
         //move card from Selectable --> played
         currentPlayer.playedSanctuaryCards.add(sanctuaryCard)
-        currentPlayer.selectableSanctuaryCards.remove(sanctuaryCard)
+        currentPlayer.selectableSanctuaryCards.removeAll { it.id == sanctuaryCard.id }
         if(currentPlayer.selectableSanctuaryCards.isNotEmpty()) {
             currentState.drawPileSanctuary.addAll(currentPlayer.selectableSanctuaryCards)
             currentPlayer.selectableSanctuaryCards.clear()
@@ -213,7 +213,7 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
         game.undoStack.add(clonedState)
 
         val currentPlayer = currentState.players[currentState.currentPlayer % currentState.players.size]
-        currentState.availableRegionCards.remove(regionCard)
+        currentState.availableRegionCards.removeAll { it.id == regionCard.id }
         currentPlayer.hand.add(regionCard)
 
         println("${currentPlayer.name} selected the card $regionCard")
