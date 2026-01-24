@@ -78,7 +78,7 @@ class NetworkClient(clientName: String, server: String, secret: String,
         when (response.status) {
             CreateGameResponseStatus.SUCCESS -> {
                 joinedPlayers.add(this.playerName)
-                playerTypes += PlayerType.REMOTE
+                playerTypes += PlayerType.LOCAL
                 networkService.setConnectionState(ConnectionState.WAITING_FOR_GUESTS)
                 sessionId = response.sessionID
             }

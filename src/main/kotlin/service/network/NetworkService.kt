@@ -217,6 +217,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         )
 
         message.players.forEachIndexed { index, (name, cards) ->
+            // select the player types of the other players according to the clientType attribute
             val playerType = clientType[index]
             val botDifficulty = clientBotDifficulty
 
