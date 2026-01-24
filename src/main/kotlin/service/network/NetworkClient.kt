@@ -106,6 +106,7 @@ class NetworkClient(clientName: String, server: String, secret: String,
             JoinGameResponseStatus.SUCCESS -> {
                 response.opponents.forEach { player ->
                     joinedPlayers.add(player)
+                    playerTypes += PlayerType.REMOTE
                 }
                 joinedPlayers.add(playerName)
                 name = response.opponents[0] //ist die 0 richtig wenn wir bis zu 6 spieler haben?
