@@ -169,7 +169,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
             rootService.gameService.startGame(players, botDifficulties, playerTypes, false)
             val game = checkNotNull(rootService.currentGame)
             val state = checkNotNull(game.currentState)
-            val regionCombined = state.drawPileRegion + state.availableRegionCards
+            val regionCombined = state.availableRegionCards + state.drawPileRegion
 
             val message = InitMessage(
                 state.players.map { player -> player.name to player.hand.map { it.id } },
@@ -223,6 +223,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
             val player = Player(0, name, botDifficulty, playerType)
 
             player.hand.addAll(cards.map { cardMapper[it] as RegionCard })
+            state.players.add(player)
         }
 
         state.drawPileRegion.clear()
