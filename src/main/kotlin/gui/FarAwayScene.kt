@@ -1023,7 +1023,7 @@ class FarAwayScene(
     }
 
     private fun showRegionArea(cards: List<RegionCard>) {
-        selectableAreaText.text = "SELECT REGION CARD"
+        selectableAreaText.text = "PHASE: SELECT REGION CARD"
 
         fillAreaWithCards(
             areaPane = selectableCardArea,
@@ -1041,7 +1041,7 @@ class FarAwayScene(
     }
 
     private fun showSanctuaryArea(cards: List<SanctuaryCard>) {
-        selectableAreaText.text = "SELECT SANCTUARY CARD"
+        selectableAreaText.text = "PHASE: SELECT SANCTUARY CARD"
 
         fillAreaWithCards(
             areaPane = selectableCardArea,
@@ -1081,7 +1081,7 @@ class FarAwayScene(
 
             Phase.PLAY_HAND_CARD -> {
                 showRegionArea(state.availableRegionCards)
-                selectableAreaText.text = "PLAY HAND CARD"
+                selectableAreaText.text = "PHASE: PLAY HAND CARD"
             }
         }
     }
