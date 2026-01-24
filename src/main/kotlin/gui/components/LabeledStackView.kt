@@ -18,14 +18,16 @@ import tools.aqua.bgw.visual.TextVisual
  * @param label the label for this stack view; defaults to empty string.
  * @param rotate if true, the label will be rotated 180 degrees
  */
-class LabeledStackView(posX: Number, posY: Number, width: Number, height: Number, label: String = "", rotate: Boolean = false,) :
+class LabeledStackView(posX: Number, posY: Number, width: Number, height: Number, label: String = "",
+                       rotate: Boolean = false,) :
 
     CardStack<CardView>(height = height, width = width, posX = posX, posY = posY) {
 
     init {
 
         visual = CompoundVisual(
-            ColorVisual(Color(255, 255, 255)).apply { style.borderRadius = BorderRadius.LARGE },
+            ColorVisual(Color(255, 255, 255)).apply
+            { style.borderRadius = BorderRadius.LARGE },
             TextVisual(label)
         ).apply {
             if (rotate) rotation = 180.0

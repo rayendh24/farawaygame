@@ -196,6 +196,9 @@ class PlayerSetupView(
 
     }
 
+    /**
+     * Resets the player setup view to its default state.
+     */
     fun resetToDefault() {
         nameField.text = "Player ${playerId + 1}"
         botName.isVisible = false

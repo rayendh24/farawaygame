@@ -802,6 +802,7 @@ class FarAwayScene(
             try {
                 button.visual = ImageVisual("avatar/${index + 1}.png")
             } catch (e: IllegalArgumentException) {
+                e.printStackTrace()
                 button.visual = ColorVisual.RED
             }
             button.onMouseClicked = {
@@ -1362,6 +1363,7 @@ class FarAwayScene(
                     val safeIndex = if (avatarIndex > 0) avatarIndex else 1
                     button.visual = ImageVisual("avatar/${safeIndex}.png")
                 } catch (e: IllegalArgumentException) {
+                    e.printStackTrace()
                     button.visual = ColorVisual.RED
                 }
 

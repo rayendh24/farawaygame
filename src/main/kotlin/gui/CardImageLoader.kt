@@ -7,9 +7,9 @@ import tools.aqua.bgw.visual.ImageVisual
 import tools.aqua.bgw.visual.Visual
 import java.lang.Exception
 
-/**
- * TODO: anpassen an die Karten von Faraway - vllt zwei verschiedene ImageLoader für RegionCards und SanctuaryCards
-*/
+
+//TODO: anpassen an die Karten von Faraway - vllt zwei verschiedene ImageLoader für RegionCards und SanctuaryCards
+
 
 
 /**
@@ -41,6 +41,7 @@ class CardImageLoader {
                 }
             }
         } catch (e: Exception) {
+            println("Failed to load card image: ${e.message}")
             when (card) {
                 is RegionCard -> ColorVisual(255, 200, 0)
                 is SanctuaryCard -> ColorVisual(255, 0, 0)
@@ -65,6 +66,7 @@ class CardImageLoader {
                 ColorVisual.RED
             }
         }catch(e: Exception){
+            e.printStackTrace()
             ColorVisual.RED
         }
     }
