@@ -367,8 +367,15 @@ class LobbyScene(
         playerSetupViews.forEachIndexed { index, view ->
             view.isVisible = index < playerCount
 
+            val type = if(index < playerTypes.size) playerTypes[index] else PlayerType.LOCAL
+
+            view.remotePlayer = (type == PlayerType.REMOTE)
 
             val isLastVisible = (index == playerCount - 1)
+
+            if( index < playerNames.size){
+                view.nameField.text = playerNames[index]
+            }
 
             if (!networkMode) {
                 view.addButton.isVisible = isLastVisible && playerCount < playerSetupViews.size
