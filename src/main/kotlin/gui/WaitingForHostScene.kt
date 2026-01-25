@@ -1,5 +1,6 @@
 package gui
 
+import entity.PlayerType
 import service.Refreshable
 import service.RootService
 import tools.aqua.bgw.core.MenuScene
@@ -71,6 +72,16 @@ class WaitingForHostScene(
             visual = ImageVisual(visuals[state])
             val client = checkNotNull(app.rootService.networkService.currentClient)
             client.botDifficulty = state
+
+            val index = client.joinedPlayers.indexOf(client.playerName)
+            if (state % visuals.size == 1) {
+                if (index != -1 && index < client.playerTypes.size) {
+                    client.playerTypes[index] = PlayerType.BOT
+                }
+            }
+            else{
+                client.playerTypes[index] = PlayerType.LOCAL
+            }
         }
     }
 

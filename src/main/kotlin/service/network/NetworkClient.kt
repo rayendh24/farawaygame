@@ -48,8 +48,8 @@ class NetworkClient(clientName: String, server: String, secret: String,
     /**
      *The type of all players in a list. Can be null if no session was started yet
      */
-    var playerTypes: List<PlayerType> = emptyList()
-        internal set
+    var playerTypes = mutableListOf<PlayerType>()
+
 
     /**
      *The difficulty of the player represented by the client. Can be null if no session was started yet
@@ -85,7 +85,8 @@ class NetworkClient(clientName: String, server: String, secret: String,
         when (response.status) {
             CreateGameResponseStatus.SUCCESS -> {
                 joinedPlayers.add(this.playerName)
-                playerTypes += PlayerType.LOCAL
+                if (botDifficulty != 0 ) playerTypes += PlayerType.BOT
+                else playerTypes += PlayerType.LOCAL
                 networkService.setConnectionState(ConnectionState.WAITING_FOR_GUESTS)
                 sessionId = response.sessionID
                 logger.info(
@@ -121,7 +122,8 @@ class NetworkClient(clientName: String, server: String, secret: String,
                     logger.info("Remote player {} joined the game", player)
                 }
                 joinedPlayers.add(playerName)
-                playerTypes += PlayerType.LOCAL
+                if (botDifficulty != 0) playerTypes += PlayerType.BOT
+                else playerTypes += PlayerType.LOCAL
                 sessionId = response.sessionID
                 networkService.setConnectionState(ConnectionState.WAITING_FOR_INIT)
                 logger.info(

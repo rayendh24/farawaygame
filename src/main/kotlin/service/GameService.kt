@@ -67,7 +67,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         if (playerTypes[i] == PlayerType.BOT) {
           checkNotNull(botDifficulties[i]) { "Bots must have a difficulty > 0" }
         } else {
-          check(botDifficulties[i] == null) { "Human players must have difficulty null" }
+          check(botDifficulties[i] == 0) { "Human players must have difficulty 0" }
         }
       }
 

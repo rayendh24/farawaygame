@@ -254,7 +254,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
       }
       val client = checkNotNull(currentClient) { "Client is null" }
       val clientType = checkNotNull(client.playerTypes) { "Client has no type assigned" }
-      val clientBotDifficulty = checkNotNull(client.botDifficulty)
+      val clientBotDifficulty = client.botDifficulty
 
       val game = FarawayGame()
       val cardMapper = idToEntity()
@@ -266,9 +266,9 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
 
       message.players.forEachIndexed { index, (name, cards) ->
         // select the player types of the other players according to the clientType attribute
-        val playerType = clientType[index]
+        var playerType = clientType[index]
         val botDifficulty = clientBotDifficulty
-
+        if (name == client.playerName) playerType = client.playerTypes[index]
         val player = Player(0, name, botDifficulty, playerType)
 
         player.hand.addAll(cards.map { cardMapper[it] as RegionCard })

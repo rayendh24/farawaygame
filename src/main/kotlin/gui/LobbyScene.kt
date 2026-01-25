@@ -182,7 +182,7 @@ class LobbyScene(
             }
 
             removeButton.onMouseClicked = {
-                val minPlayerLimit = if(networkMode) 0 else 1
+                val minPlayerLimit = if (networkMode) 0 else 1
 
                 if (playerCount > minPlayerLimit) {
                     removePlayer()
@@ -201,18 +201,24 @@ class LobbyScene(
     init {
         updatePlayerSetupViews()
         for (view in playerSetupViews) {
-            if (networkMode && view.playerId != 1){
+            if (networkMode && view.playerId != 1) {
                 view.difficultyButton.isVisible = false
             }
             view.onChanged = { id ->
                 if (id < playerNames.size) {
                     val v = playerSetupViews[id]
-                    playerNames[id] = if (v.state == 0) v.nameField.text.trim() else v.botName.text.trim()
+                    playerNames[id] = if (v.state == 0 || networkMode) v.nameField.text.trim()
+                    else v.botName.text.trim()
+
                     botDifficulties[id] = v.state
-                    if (botDifficulties[id] != 0){
+                    if (botDifficulties[id] != 0) {
                         playerTypes[id] = PlayerType.BOT
-                    }else{
+                        val client = checkNotNull(app.rootService.networkService.currentClient)
+                        client.botDifficulty = botDifficulties[id]
+                    } else {
                         playerTypes[id] = PlayerType.LOCAL
+                        val client = checkNotNull(app.rootService.networkService.currentClient)
+                        client.botDifficulty = null
                     }
                 }
             }
@@ -267,24 +273,28 @@ class LobbyScene(
             PlayerType.REMOTE
         }
 
-        var playerName =" "
+        var playerName = " "
 
         if (networkMode) {
             val client = checkNotNull(root.networkService.currentClient)
             playerName = client.joinedPlayers[index]
-        }else{
+        } else {
             playerName = playerSetupViews[index].nameField.text.trim()
         }
 
-
-
-        val botName = playerSetupViews[index].botName.text.trim()
-
-        playerTypes.add(playerType)
-        if (playerSetupViews[index].state == 0) {
+        // don't change the name to bot # 1 easy in network game
+        if (!networkMode) {
+            val botName = playerSetupViews[index].botName.text.trim()
+            playerTypes.add(playerType)
+            if (playerSetupViews[index].state == 0) {
+                playerNames.add(playerName)
+            } else {
+                playerNames.add(botName)
+            }
+        }
+        else {
+            playerTypes.add(playerType)
             playerNames.add(playerName)
-        }else{
-            playerNames.add(botName)
         }
 
         botDifficulties.add(playerSetupViews[index].state)
@@ -369,29 +379,29 @@ class LobbyScene(
 
     private fun updatePlayerSetupViews() {
 
-        val currentNames = playerNames.map {it.trim()}
+        val currentNames = playerNames.map { it.trim() }
 
         val sortedName = currentNames.filter { it.isNotBlank() }.sorted()
 
         playerSetupViews.forEachIndexed { index, view ->
             view.isVisible = index < playerCount
 
-            val type = if(index < playerTypes.size) playerTypes[index] else PlayerType.LOCAL
+            val type = if (index < playerTypes.size) playerTypes[index] else PlayerType.LOCAL
 
             view.remotePlayer = (type == PlayerType.REMOTE)
 
             val isLastVisible = (index == playerCount - 1)
 
-            if( index < playerNames.size){
+            if (index < playerNames.size) {
                 view.nameField.text = playerNames[index]
             }
 
             if (!networkMode) {
                 view.addButton.isVisible = isLastVisible && playerCount < playerSetupViews.size
-            }else{
+            } else {
                 view.addButton.isVisible = false
                 view.removeButton.isVisible = false
-                if (index > 0){
+                if (index > 0) {
                     view.difficultyButton.isVisible = false
                 }
             }
@@ -400,13 +410,13 @@ class LobbyScene(
 
             view.removeButton.isVisible = isLastVisible && playerCount > 2
 
-            if(index < playerNames.size){
+            if (index < playerNames.size) {
                 val fullName = playerNames[index]
                 val name = fullName.trim()
 
-                val avatarIndex = if(name.isNotBlank()){
+                val avatarIndex = if (name.isNotBlank()) {
                     sortedName.indexOf(name) + 1
-                }else{
+                } else {
                     index + 1
                 }
             }
@@ -421,14 +431,14 @@ class LobbyScene(
 
         if (randomPlayerOrder) randomizePlayerOrder()
 
-        val nullableBotDifficulties = botDifficulties.map { if(it == 0) null else it }
+        // val nullableBotDifficulties = botDifficulties.map { if(it == 0) null else it }
 
         println("tryStartGame begin")
 
         when (lobbyMode) {
             LobbyMode.LOCAL -> root.gameService.startGame(
                 playerNames,
-                nullableBotDifficulties,
+                botDifficulties,
                 playerTypes,
                 app.advancedMode
             )
@@ -437,7 +447,7 @@ class LobbyScene(
                 root.networkService.startHostedGame(
                     playerNames,
                     playerTypes,
-                    nullableBotDifficulties,
+                    botDifficulties,
                     app.advancedMode
                 )
             }
