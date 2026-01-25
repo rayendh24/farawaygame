@@ -230,6 +230,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
           // Change the order of the list of players
           state.players.sortBy { it.playedRegionNr }
           state.currentPlayer = 0
+          refillSelectableSanctuaryCards()
         }
 
         Phase.SELECT_CARDS -> {
@@ -333,6 +334,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
       val playedRegions = player.playedRegionCards
 
       if(playedRegions.size < 2) return
+      if(player.selectableSanctuaryCards.isNotEmpty()) return
 
       val currentCard = playedRegions[playedRegions.size - 1]
       val previousCard = playedRegions[playedRegions.size - 2]
