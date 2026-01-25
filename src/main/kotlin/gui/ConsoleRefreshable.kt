@@ -107,7 +107,8 @@ class ConsoleRefreshable(private val root: RootService) : Refreshable {
       val game = checkNotNull(root.currentGame) { "No game is currently loaded." }
       val gameState = checkNotNull(game.currentState) { "No state available."}
 
-      println("[LOG] ${gameState.players[gameState.currentPlayer % gameState.players.size].name} has played the card with time ${regionCard.regionTime}.")
+      println("[LOG] ${gameState.players[gameState.currentPlayer % gameState.players.size].name} " +
+              "has played the card with time ${regionCard.regionTime}.")
       println()
     }
 

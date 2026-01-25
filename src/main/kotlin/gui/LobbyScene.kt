@@ -25,6 +25,13 @@ class LobbyScene(
     private val root: RootService
 ) : MenuScene(), Refreshable {
 
+    /**
+     * A temporary data holder representing the configuration of a single player.
+     *
+     * @property name The display name of the player or bot.
+     * @property type The [PlayerType] (e.g., LOCAL, REMOTE, or BOT).
+     * @property botDifficulty The difficulty level of the bot (nullable).
+     */
     data class PlayerConfig(
         val name: String,
         val type: PlayerType,
@@ -175,7 +182,9 @@ class LobbyScene(
             }
 
             removeButton.onMouseClicked = {
-                if ((playerCount > 1 && !networkMode) || (playerCount > 0 && networkMode)) {
+                val minPlayerLimit = if(networkMode) 0 else 1
+
+                if (playerCount > minPlayerLimit) {
                     removePlayer()
                     updatePlayerSetupViews()
                     resetToDefault()
@@ -367,8 +376,15 @@ class LobbyScene(
         playerSetupViews.forEachIndexed { index, view ->
             view.isVisible = index < playerCount
 
+            val type = if(index < playerTypes.size) playerTypes[index] else PlayerType.LOCAL
+
+            view.remotePlayer = (type == PlayerType.REMOTE)
 
             val isLastVisible = (index == playerCount - 1)
+
+            if( index < playerNames.size){
+                view.nameField.text = playerNames[index]
+            }
 
             if (!networkMode) {
                 view.addButton.isVisible = isLastVisible && playerCount < playerSetupViews.size

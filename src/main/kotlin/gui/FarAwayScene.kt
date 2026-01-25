@@ -802,6 +802,7 @@ class FarAwayScene(
             try {
                 button.visual = ImageVisual("avatar/${index + 1}.png")
             } catch (e: IllegalArgumentException) {
+                e.printStackTrace()
                 button.visual = ColorVisual.RED
             }
             button.onMouseClicked = {
@@ -1023,7 +1024,7 @@ class FarAwayScene(
     }
 
     private fun showRegionArea(cards: List<RegionCard>) {
-        selectableAreaText.text = "SELECT REGION CARD"
+        selectableAreaText.text = "PHASE: SELECT REGION CARD"
 
         fillAreaWithCards(
             areaPane = selectableCardArea,
@@ -1041,7 +1042,7 @@ class FarAwayScene(
     }
 
     private fun showSanctuaryArea(cards: List<SanctuaryCard>) {
-        selectableAreaText.text = "SELECT SANCTUARY CARD"
+        selectableAreaText.text = "PHASE: SELECT SANCTUARY CARD"
 
         fillAreaWithCards(
             areaPane = selectableCardArea,
@@ -1081,7 +1082,7 @@ class FarAwayScene(
 
             Phase.PLAY_HAND_CARD -> {
                 showRegionArea(state.availableRegionCards)
-                selectableAreaText.text = "PLAY HAND CARD"
+                selectableAreaText.text = "PHASE: PLAY HAND CARD"
             }
         }
     }
@@ -1362,6 +1363,7 @@ class FarAwayScene(
                     val safeIndex = if (avatarIndex > 0) avatarIndex else 1
                     button.visual = ImageVisual("avatar/${safeIndex}.png")
                 } catch (e: IllegalArgumentException) {
+                    e.printStackTrace()
                     button.visual = ColorVisual.RED
                 }
 
