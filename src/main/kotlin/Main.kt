@@ -1,4 +1,3 @@
-//import gui.SopraApplication
 import gui.FarawayApplication
 import service.bot.ConsoleBotSimulation
 
@@ -7,18 +6,16 @@ import service.bot.ConsoleBotSimulation
  *
  * Once the application is closed, it prints a message indicating the end of the application.
  */
-fun main() {
+fun main(args: Array<String>) {
+  if(args.isEmpty()) {
     FarawayApplication().show()
-    println("Application ended. Goodbye")
-    //testBotWithConsole()
-}
-
-/**
- * Run a game with bots using the same difficulty. Log each action to the console.
- *
- * @see ConsoleBotSimulation
- */
-@Suppress("unused")
-private fun testBotWithConsole() {
-    ConsoleBotSimulation().test2playerAdvCards()
+    return
+  }
+  when(args[0]) {
+    "2" -> ConsoleBotSimulation().test2playerAdvCards()
+    "3" -> ConsoleBotSimulation().test3playerAdvCards()
+    "4" -> ConsoleBotSimulation().test4playerNoAdvCards()
+    "5" -> ConsoleBotSimulation().test5playerNoAdvCards()
+    "6" -> ConsoleBotSimulation().test6playerAdvCards()
+  }
 }

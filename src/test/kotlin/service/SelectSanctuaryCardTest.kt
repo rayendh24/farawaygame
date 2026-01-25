@@ -38,6 +38,7 @@ class SelectSanctuaryCardTest {
             phase = Phase.SELECT_CARDS
         )
         testSanctuaryCard1 = SanctuaryCard(
+            id = 70,
             clue = true,
             questPoints = 10,
             night = true,
@@ -45,18 +46,21 @@ class SelectSanctuaryCardTest {
             symbol = listOf(Symbol.PLANT, Symbol.ANIMAL)
         )
         testSanctuaryCard2 = SanctuaryCard(
+            id = 72,
             clue = false,
             questPoints = 9,
             night = false,
             biome = Biome.RED
         )
         testRegionCard1 = RegionCard(
+            id = 1,
             clue = true,
             night = false,
             questPoints = 10,
             regionTime = 1
         )
         testRegionCard2 = RegionCard(
+            id = 2,
             clue = false,
             night = true,
             questPoints = 0,
@@ -67,7 +71,6 @@ class SelectSanctuaryCardTest {
             type = PlayerType.LOCAL,
         )
         state.players.add(player1)
-        game.currentState = state
         player1.selectableSanctuaryCards.add(testSanctuaryCard1)
 
         rootService = RootService()
@@ -75,6 +78,7 @@ class SelectSanctuaryCardTest {
         rootService.addRefreshable(testRefreshable)
         rootServiceWithOutGame = RootService()
         rootService.currentGame = game
+        game.currentState = state
     }
 
     /**
@@ -144,6 +148,7 @@ class SelectSanctuaryCardTest {
         player1.playedRegionCards.add(testRegionCard2)
         player1.selectableSanctuaryCards.add(testSanctuaryCard2)
 
+        assertEquals(0,state.drawPileSanctuary.size)
         rootService.playerActionService.selectSanctuaryCard(testSanctuaryCard1)
 
         assertTrue(testSanctuaryCard1 in player1.playedSanctuaryCards)

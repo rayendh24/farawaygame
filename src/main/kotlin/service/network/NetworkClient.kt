@@ -11,6 +11,8 @@ import tools.aqua.bgw.net.client.NetworkLogging
 import tools.aqua.bgw.net.common.notification.*
 import tools.aqua.bgw.net.common.response.*
 import tools.aqua.bgw.net.common.annotations.GameActionReceiver
+import org.slf4j.Logger
+import org.slf4j.LoggerFactory
 
 /**
  * [BoardGameClient] implementation for network communication.
@@ -24,6 +26,11 @@ import tools.aqua.bgw.net.common.annotations.GameActionReceiver
  */
 class NetworkClient(clientName: String, server: String, secret: String,
     var networkService: NetworkService) : BoardGameClient(clientName, server, secret, NetworkLogging.INFO) {
+
+  /**
+   * Our logger for info and debugging
+   */
+  private val logger = LoggerFactory.getLogger(NetworkClient::class.java)
 
     var joinedPlayers = mutableListOf<String>()
 
@@ -41,8 +48,8 @@ class NetworkClient(clientName: String, server: String, secret: String,
     /**
      *The type of all players in a list. Can be null if no session was started yet
      */
-    var playerTypes: List<PlayerType> = emptyList()
-        internal set
+    var playerTypes = mutableListOf<PlayerType>()
+
 
     /**
      *The difficulty of the player represented by the client. Can be null if no session was started yet
@@ -78,13 +85,18 @@ class NetworkClient(clientName: String, server: String, secret: String,
         when (response.status) {
             CreateGameResponseStatus.SUCCESS -> {
                 joinedPlayers.add(this.playerName)
-                playerTypes += PlayerType.LOCAL
+                if (botDifficulty != 0 ) playerTypes += PlayerType.BOT
+                else playerTypes += PlayerType.LOCAL
                 networkService.setConnectionState(ConnectionState.WAITING_FOR_GUESTS)
                 sessionId = response.sessionID
+                logger.info(
+                  "CreateGameResponse SUCCESS: player {} joined, sessionId={}",
+                  this.playerName,
+                  sessionId
+                )
             }
             else -> disconnectAndError(response.status)
         }
-        println("onGameResponse: ${response.status}")
     }
 
     /**
@@ -107,17 +119,23 @@ class NetworkClient(clientName: String, server: String, secret: String,
                 response.opponents.forEach { player ->
                     joinedPlayers.add(player)
                     playerTypes += PlayerType.REMOTE
+                    logger.info("Remote player {} joined the game", player)
                 }
                 joinedPlayers.add(playerName)
-                // next line makes no sense to me, to overwrite the name in the client
-                // name = response.opponents[0]
-                playerTypes += PlayerType.LOCAL
+                if (botDifficulty != 0) playerTypes += PlayerType.BOT
+                else playerTypes += PlayerType.LOCAL
                 sessionId = response.sessionID
                 networkService.setConnectionState(ConnectionState.WAITING_FOR_INIT)
+                logger.info(
+                  "JoinGameResponse SUCCESS: local player {} joined, sessionId={}, total players={}",
+                  playerName,
+                  sessionId,
+                  joinedPlayers.size
+                )
             }
             else -> {
-                println("Error in onJoinGameResponse")
-                disconnectAndError(response.status)
+              logger.error("JoinGameResponse received with status {}. Disconnecting.", response.status)
+              disconnectAndError(response.status)
             }
         }
     }
@@ -136,6 +154,8 @@ class NetworkClient(clientName: String, server: String, secret: String,
         }
         joinedPlayers.add(notification.sender)
         playerTypes += PlayerType.REMOTE
+        logger.info("Player joined: {}. Total players now: {}", 
+        notification.sender, joinedPlayers.size)
         networkService.playerJoinedOrLeft()
     }
 
@@ -146,6 +166,8 @@ class NetworkClient(clientName: String, server: String, secret: String,
      */
     override fun onPlayerLeft(notification: PlayerLeftNotification) {
         joinedPlayers.remove(notification.sender)
+        logger.info("Player left: {}. Remaining players: {}", notification.sender, joinedPlayers.size)
+
         networkService.disconnect()
         networkService.playerJoinedOrLeft()
     }
@@ -162,7 +184,9 @@ class NetworkClient(clientName: String, server: String, secret: String,
      */
     override fun onGameActionResponse(response: GameActionResponse) {
         check(networkService.connectionState == ConnectionState.PLAYING_WAITING_FOR_OPPONENT ||
-        networkService.connectionState == ConnectionState.PLAYING_SELECT_REGION_CARD) { //phase 2 auch?
+        networkService.connectionState == ConnectionState.PLAYING_SELECT_REGION_CARD||
+                networkService.connectionState == ConnectionState.PLAYING_PHASE_TWO ||
+                networkService.connectionState == ConnectionState.SELECT_ADVANCED_MODE_CARDS) {
             "Unexpected GameActionResponse"
         }
 
@@ -182,8 +206,8 @@ class NetworkClient(clientName: String, server: String, secret: String,
     @Suppress("UNUSED_PARAMETER", "unused")
     @GameActionReceiver
     fun onInitReceived(message: InitMessage, sender: String){
-        println("onInitReceived ")
-        networkService.startJoinedGame(message)
+      logger.info("InitMessage received from server. Advanced mode: {}", message.isAdvanced)
+      networkService.startJoinedGame(message)
     }
 
     /**
@@ -196,7 +220,8 @@ class NetworkClient(clientName: String, server: String, secret: String,
     @Suppress("UNUSED_PARAMETER", "unused")
     @GameActionReceiver
     fun onSelectedStartingHandCardsReceived(message: SelectedStartingHandMessage, sender: String){
-        networkService.receiveSelectedStartingHand(message, sender)
+      logger.info("SelectedStartingHandMessage received from {}", sender)
+      networkService.receiveSelectedStartingHand(message, sender)
     }
 
     /**
@@ -209,7 +234,8 @@ class NetworkClient(clientName: String, server: String, secret: String,
     @Suppress("UNUSED_PARAMETER", "unused")
     @GameActionReceiver
     fun onSelectedRegionCardReceived(message: SelectedRegionCardMessage, sender: String){
-        networkService.receiveSelectedRegionCard(message)
+      logger.info("SelectedRegionCardMessage received from {}", sender)
+      networkService.receiveSelectedRegionCard(message)
     }
 
     /**
@@ -222,7 +248,8 @@ class NetworkClient(clientName: String, server: String, secret: String,
     @Suppress("UNUSED_PARAMETER", "unused")
     @GameActionReceiver
     fun onOnPhaseTwoReceived(message: PhaseTwoMessage, sender: String){
-        networkService.receiveOnPhaseTwo(message)
+      logger.info("PhaseTwoMessage received from {}", sender)
+      networkService.receiveOnPhaseTwo(message)
     }
 
     /**
@@ -231,6 +258,7 @@ class NetworkClient(clientName: String, server: String, secret: String,
      * @see NetworkService.disconnect
      */
     private fun disconnectAndError(message: Any){
+        logger.error("Disconnecting due to error: {}", message)
         networkService.disconnect()
         error(message)
     }

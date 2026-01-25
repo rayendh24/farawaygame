@@ -36,6 +36,8 @@ class FarAwayScene(
 
     private val selectedCards = mutableListOf<Card>()
 
+    private var isBotMoveScheduled = false
+
 
     val openInventorySfx = listOf(
         "sounds.UI/OpenPlayerInventory.mp3"
@@ -690,6 +692,9 @@ class FarAwayScene(
         val currentPlayer = state.players[state.currentPlayer % state.players.size]
 
         if (currentPlayer.type == PlayerType.BOT) {
+            // just having one bot move scheduled
+            if (isBotMoveScheduled) return
+
             if (simulationSpeed == 0.0) {
                 performBotMoveOnUnpause = true
                 actionButton.text = "PAUSE"
@@ -702,8 +707,11 @@ class FarAwayScene(
             actionButton.isDisabled = false
             actionButton.text = "BOT MOVE"
 
+            isBotMoveScheduled = true
+
             val delay = tools.aqua.bgw.animation.DelayAnimation(duration = endTurnDelay).apply {
                 onFinished = {
+                    isBotMoveScheduled = false
                     if (simulationSpeed > 0.0) {
                         rootService.botService.processBotAction()
                     } else {

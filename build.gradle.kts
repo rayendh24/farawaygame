@@ -38,6 +38,8 @@ dependencies {
     implementation(group = "tools.aqua", name = "bgw-net-client", version = bgwVersion)
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.6.3")
     implementation(group = "edu.udo.cs.sopra", name = "ntf", version = "25D.1.0")
+    implementation("org.slf4j:slf4j-api:2.0.13")
+    runtimeOnly("ch.qos.logback:logback-classic:1.5.6")
 }
 
 /* This is how you can add the HowToPlay.pdf to the distribution zip file */

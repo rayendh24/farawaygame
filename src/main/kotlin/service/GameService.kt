@@ -3,6 +3,8 @@ package service
 import entity.*
 import kotlinx.serialization.json.Json
 import kotlin.checkNotNull
+import org.slf4j.Logger
+import org.slf4j.LoggerFactory
 /**
  * Service layer class providing the logic for actions that are not directly related to
  * a player's actions
@@ -10,119 +12,135 @@ import kotlin.checkNotNull
  * @param rootService The [RootService] instance to access other service methods or the entity layer
  */
 class GameService(private val rootService: RootService) : AbstractRefreshingService() {
+  /**
+   * Logger object we use to log info, debug and errors
+   */ 
+  private val logger = LoggerFactory.getLogger(GameService::class.java)
 
-    /**
-     * Starts the game with all values that the player input during the menu.
-     *
-     * Preconditions:
-     * - There can't be another game running if this method is called.
-     * - All parameters have to be filled in so the game can start correctly.
-     *
-     * Postconditions:
-     * - The gamestate changes to active and the game is initialized and started.
-     * - `refreshAfterStartGame` is called so the GUI knows the game has started.
-     *
-     * @param players A list of all the players. Can not be empty and has to be in order of the first turns (or random).
-     * @param botDifficulties A list of all the difficulties for each bot. Is null if it is a human player.
-     * @param playerTypes A list of the type of player (LOCAL,REMOTE,BOT). Can not be empty.
-     * @param advancedHandCards Decides the game mode that is played in. True if it is in advanced mode, false if not.
-     *
-     * @returns This method has no return value
-     *
-     * @throws IllegalStateException If [RootService.currentGame] is not null
-     * @throws IllegalArgumentException If any parameter is empty or not initialized.
-     */
+  /**
+   * Starts the game with all values that the player input during the menu.
+   *
+   * Preconditions:
+   * - There can't be another game running if this method is called.
+   * - All parameters have to be filled in so the game can start correctly.
+   *
+   * Postconditions:
+   * - The gamestate changes to active and the game is initialized and started.
+   * - `refreshAfterStartGame` is called so the GUI knows the game has started.
+   *
+   * @param players A list of all the players. Can not be empty and has to be in order of the first turns (or random).
+   * @param botDifficulties A list of all the difficulties for each bot. Is null if it is a human player.
+   * @param playerTypes A list of the type of player (LOCAL,REMOTE,BOT). Can not be empty.
+   * @param advancedHandCards Decides the game mode that is played in. True if it is in advanced mode, false if not.
+   *
+   * @returns This method has no return value
+   *
+   * @throws IllegalStateException If [RootService.currentGame] is not null
+   * @throws IllegalArgumentException If any parameter is empty or not initialized.
+   */
     fun startGame(
-        players: List<String>,
-        botDifficulties: List<Int?>, // Since players' botDifficulty are null, list elements should be nullable
-        playerTypes: List<PlayerType>,
-        advancedHandCards: Boolean
+      players: List<String>,
+      botDifficulties: List<Int?>, // Since players' botDifficulty are null, list elements should be nullable
+      playerTypes: List<PlayerType>,
+      advancedHandCards: Boolean
     ) {
-        // Having a notNull check is detrimental here, 
-        // since we want our currentGame and currentState to be null at start
-        check(rootService.currentGame == null) { "There should be no active game!" }
-        require(players.isNotEmpty()) { "players cannot be empty" }
-        require(botDifficulties.isNotEmpty()) { "botDifficulties cannot be empty" }
-        require(playerTypes.isNotEmpty()) { "playerTypes cannot be empty" }
 
-        require(players.size == playerTypes.size &&
-                players.size == botDifficulties.size) {
-            "players, playerTypes and botDifficulties must have the same size"
+      logger.info(
+        "Starting game: players={}, types={}, advanced={}",
+        players,
+        playerTypes,
+        advancedHandCards
+      )
+      // Having a notNull check is detrimental here, 
+      // since we want our currentGame and currentState to be null at start
+      check(rootService.currentGame == null) { "There should be no active game!" }
+      require(players.isNotEmpty()) { "players cannot be empty" }
+      require(botDifficulties.isNotEmpty()) { "botDifficulties cannot be empty" }
+      require(playerTypes.isNotEmpty()) { "playerTypes cannot be empty" }
+
+      require(players.size == playerTypes.size &&
+      players.size == botDifficulties.size) {
+        "players, playerTypes and botDifficulties must have the same size"
+      }
+
+      for (i in players.indices) {
+        if (playerTypes[i] == PlayerType.BOT) {
+          checkNotNull(botDifficulties[i]) { "Bots must have a difficulty > 0" }
+        } else {
+          check(botDifficulties[i] == 0) { "Human players must have difficulty 0" }
         }
+      }
 
-        for (i in players.indices) {
-            if (playerTypes[i] == PlayerType.BOT) {
-                checkNotNull(botDifficulties[i]) { "Bots must have a difficulty > 0" }
-            } else {
-                check(botDifficulties[i] == null) { "Human players must have difficulty null" }
-            }
-        }
+      // create fresh game state
+      val newGame = FarawayGame()
+      val newState = GameState(
+        currentPlayer = 0,
+        currentRound = 1,
+        phase = Phase.PLAY_HAND_CARD
+      )
 
-        // create fresh game state
-        val newGame = FarawayGame()
-        val newState = GameState(
-            currentPlayer = 0,
-            currentRound = 1,
-            phase = Phase.PLAY_HAND_CARD
+
+
+      newGame.currentState = newState
+      rootService.currentGame = newGame
+      // fill draw piles (these methods must fill state.drawPileRegion / state.drawPileSanctuary)
+      createRegionDrawStack()
+      createSanctuaryDrawStack()
+
+      // create and add players to state
+      for (i in players.indices) {
+        val type = playerTypes[i]
+        val diff: Int? = if (type == PlayerType.BOT) botDifficulties[i] else null
+
+        newState.players.add(
+          Player(
+            name = players[i],
+            type = type,
+            botDifficulty = diff
+          )
         )
+      }
 
+      // deal start hands from region draw pile
+      val cardsPerPlayer = if (advancedHandCards) 5 else 3
 
-
-        newGame.currentState = newState
-        rootService.currentGame = newGame
-        // fill draw piles (these methods must fill state.drawPileRegion / state.drawPileSanctuary)
-        createRegionDrawStack()
-        createSanctuaryDrawStack()
-
-        // create and add players to state
-        for (i in players.indices) {
-            val type = playerTypes[i]
-            val diff: Int? = if (type == PlayerType.BOT) botDifficulties[i] else null
-
-            newState.players.add(
-                Player(
-                    name = players[i],
-                    type = type,
-                    botDifficulty = diff
-                )
-            )
+      repeat(cardsPerPlayer) {
+        for (player in newState.players) {
+          check(newState.drawPileRegion.isNotEmpty()) {
+            "Region draw pile empty while dealing start hands"
+          }
+          player.hand.add(newState.drawPileRegion.removeAt(0))
         }
+      }
 
-        // deal start hands from region draw pile
-        val cardsPerPlayer = if (advancedHandCards) 5 else 3
-
-        repeat(cardsPerPlayer) {
-            for (player in newState.players) {
-                check(newState.drawPileRegion.isNotEmpty()) {
-                    "Region draw pile empty while dealing start hands"
-                }
-                player.hand.add(newState.drawPileRegion.removeAt(0))
-            }
-        }
-
-        newState.availableRegionCards.clear()
-        val middleSize = newState.players.size + 1
-        repeat(middleSize) {
-            check(newState.drawPileRegion.isNotEmpty()) { "Region draw pile empty while filling middle." }
-            newState.availableRegionCards.add(newState.drawPileRegion.removeAt(0))
-        }
+      newState.availableRegionCards.clear()
+      val middleSize = newState.players.size + 1
+      repeat(middleSize) {
+        check(newState.drawPileRegion.isNotEmpty()) { "Region draw pile empty while filling middle." }
+        newState.availableRegionCards.add(newState.drawPileRegion.removeAt(0))
+      }
 
 
-        // Decide which phase you want right after dealing:
-        // - If advanced: players must now pick 3 out of 5 (your selectStartHand() should handle that)
-        // - If normal: you can begin with PLAY_HAND_CARD immediately
-        newState.phase = if (advancedHandCards) Phase.SELECT_STARTING_HAND else Phase.PLAY_HAND_CARD
+      // Decide which phase you want right after dealing:
+      // - If advanced: players must now pick 3 out of 5 (your selectStartHand() should handle that)
+      // - If normal: you can begin with PLAY_HAND_CARD immediately
+      newState.phase = if (advancedHandCards) Phase.SELECT_STARTING_HAND else Phase.PLAY_HAND_CARD
 
-        newGame.currentState = newState
-        rootService.currentGame = newGame
+      newGame.currentState = newState
+      rootService.currentGame = newGame
 
-        onAllRefreshables { refreshAfterStartGame() }
+      logger.info(
+        "Game successfully started: players={}, phase={}",
+        newState.players.size,
+        newState.phase
+      )
+      onAllRefreshables { refreshAfterStartGame() }
     }
 
 
     /**
      * Ends the turn active player's turn. The game then immediately switches to the next
-    player. If all players were active in the phase, endPhase() is called.
+     player. If all players were active in the phase, endPhase() is called.
      * Additionally, refillSelectableSanctuaryCards() is called if:
      * - during PLAY_HAND_CARD, the player is the last one on their turn
      * - during SELECT_CARDS, the player is not the last one on their turn
@@ -142,35 +160,35 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
      * @returns This method has no return value
      */
     fun endTurn() {
-        val game = checkNotNull(rootService.currentGame) { "Game is not initialized yet!" }
-        val state = checkNotNull(game.currentState) { "There is no game running!" }
-        require(state.players.isNotEmpty()) { "There are no players in the game!" }
+      val game = checkNotNull(rootService.currentGame) { "Game is not initialized yet!" }
+      val state = checkNotNull(game.currentState) { "There is no game running!" }
+      require(state.players.isNotEmpty()) { "There are no players in the game!" }
 
-        val players = state.players
-        // Get the index of the current player in the list, to deduce later if he was the last player
-        val previousIndex = state.currentPlayer % players.size
-        val wasLastOnTurn = previousIndex == players.lastIndex
+      val players = state.players
+      // Get the index of the current player in the list, to deduce later if he was the last player
+      val previousIndex = state.currentPlayer % players.size
+      val wasLastOnTurn = previousIndex == players.lastIndex
 
-        // Set next player
-        state.currentPlayer += 1
+      // Set next player
+      state.currentPlayer += 1
 
-        // Call refillSelectableSanctuaryCards according to the rules
-        when (state.phase) {
-            Phase.PLAY_HAND_CARD -> if (wasLastOnTurn) refillSelectableSanctuaryCards()
-            Phase.SELECT_CARDS -> if (!wasLastOnTurn) refillSelectableSanctuaryCards()
-            else -> {}
-        }
+      // Call refillSelectableSanctuaryCards according to the rules
+      when (state.phase) {
+        Phase.PLAY_HAND_CARD -> if (wasLastOnTurn) refillSelectableSanctuaryCards()
+        Phase.SELECT_CARDS -> if (!wasLastOnTurn) refillSelectableSanctuaryCards()
+        else -> {}
+      }
 
-        onAllRefreshables {refreshAfterEndTurn()}
+      onAllRefreshables {refreshAfterEndTurn()}
 
-        // The redoStack needs to be cleared, when a move has been done
-        game.redoStack.clear()
+      // The redoStack needs to be cleared, when a move has been done
+      game.redoStack.clear()
 
-        // End phase, if all players did their action
-        if (wasLastOnTurn) {
-            endPhase()
-            return
-        }
+      // End phase, if all players did their action
+      if (wasLastOnTurn) {
+        endPhase()
+        return
+      }
 
 
     }
@@ -194,49 +212,51 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
      * @returns This method has no return value
      */
     fun endPhase() {
-        val game = checkNotNull(rootService.currentGame) { "Game is not initialized yet!" }
-        val state = checkNotNull(game.currentState) { "There is no game running!" }
-        require(state.players.isNotEmpty()) { "There are no players in the game!" }
-        val currentPlayerIndex = state.currentPlayer % state.players.size
-        require(currentPlayerIndex == 0) { "Not all players did their action" }
+      val game = checkNotNull(rootService.currentGame) { "Game is not initialized yet!" }
+      val state = checkNotNull(game.currentState) { "There is no game running!" }
+      require(state.players.isNotEmpty()) { "There are no players in the game!" }
+      val currentPlayerIndex = state.currentPlayer % state.players.size
+      require(currentPlayerIndex == 0) { "Not all players did their action" }
 
-        if (state.players.all { it.playedRegionCards.size == 8 } && state.phase == Phase.SELECT_CARDS) {
-            endGame()
-            return
+      if (state.players.all { it.playedRegionCards.size == 8 } && state.phase == Phase.SELECT_CARDS) {
+        endGame()
+        return
+      }
+
+      when (state.phase) {
+        Phase.PLAY_HAND_CARD -> {
+          state.phase = Phase.SELECT_CARDS
+
+          // Change the order of the list of players
+          state.players.sortBy { it.playedRegionNr }
+          state.currentPlayer = 0
+          refillSelectableSanctuaryCards()
         }
 
-        when (state.phase) {
-            Phase.PLAY_HAND_CARD -> {
-                state.phase = Phase.SELECT_CARDS
+        Phase.SELECT_CARDS -> {
+          // End of SELECT_CARDS-Phase:
+          // Prepare new round with the region cards in center
+          state.currentRound += 1
+          state.phase = Phase.PLAY_HAND_CARD
+          state.currentPlayer = 0
 
-                // Change the order of the list of players
-                state.players.sortBy { it.playedRegionNr }
-                state.currentPlayer = 0
-            }
-
-            Phase.SELECT_CARDS -> {
-                // End of SELECT_CARDS-Phase:
-                // Prepare new round with the region cards in center
-                state.currentRound += 1
-                state.phase = Phase.PLAY_HAND_CARD
-                state.currentPlayer = 0
-
-                state.drawPileRegion.add(state.availableRegionCards.removeLast())
-                val middleSize = state.players.size + 1
-                repeat(middleSize) {
-                    state.availableRegionCards.add(state.drawPileRegion.removeAt(0))
-                }
-            }
-
-            else -> {
-                // End of SELECT_START_HAND-Phase:
-                state.phase = Phase.PLAY_HAND_CARD
-                state.currentPlayer = 0
-            }
+          state.drawPileRegion.add(state.availableRegionCards.removeLast())
+          val middleSize = state.players.size + 1
+          repeat(middleSize) {
+            state.availableRegionCards.add(state.drawPileRegion.removeAt(0))
+          }
         }
 
-        // Refresh UI
-        onAllRefreshables { refreshAfterEndPhase(state.phase) }
+        else -> {
+          // End of SELECT_START_HAND-Phase:
+          state.phase = Phase.PLAY_HAND_CARD
+          state.currentPlayer = 0
+        }
+      }
+
+      logger.info("Phase ended, transitioning from {}", state.phase)
+      // Refresh UI
+      onAllRefreshables { refreshAfterEndPhase(state.phase) }
     }
 
 
@@ -254,6 +274,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
       onAllRefreshables { refreshAfterEndGame(winner) }
       //Reset current game to null after refreshing
       rootService.currentGame = null
+      logger.info("Game finished")
 
 
     }
@@ -263,42 +284,42 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
      * loads the sanctuary cards from a JSON file and fills the drawPileSanctuary.
      */
     private fun createSanctuaryDrawStack() {
-        val game = checkNotNull(rootService.currentGame) { "Game is not initialized yet!" }
-        val state = checkNotNull(game.currentState) { "There is no game running!" }
+      val game = checkNotNull(rootService.currentGame) { "Game is not initialized yet!" }
+      val state = checkNotNull(game.currentState) { "There is no game running!" }
 
-        val resource = checkNotNull(javaClass.getResource("/faraway_cards_v2.json")){
-            "Could not find faraway_cards_v2.json in resources"
-        }
-        val jsonContent = resource.readText()
+      val resource = checkNotNull(javaClass.getResource("/faraway_cards_v2.json")){
+        "Could not find faraway_cards_v2.json in resources"
+      }
+      val jsonContent = resource.readText()
 
-        val cardDtos = Json.decodeFromString<List<CardDTO>>(jsonContent)
+      val cardDtos = Json.decodeFromString<List<CardDTO>>(jsonContent)
 
-        val sanctuaryCards : List<SanctuaryCard> = cardDtos
-        .filter { it.sanctuary }
-        .mapNotNull { it.toEntity() as SanctuaryCard }
-        .shuffled()
+      val sanctuaryCards : List<SanctuaryCard> = cardDtos
+      .filter { it.sanctuary }
+      .mapNotNull { it.toEntity() as SanctuaryCard }
+      .shuffled()
 
-        state.drawPileSanctuary.addAll(sanctuaryCards)
+      state.drawPileSanctuary.addAll(sanctuaryCards)
 
     }
 
     private fun createRegionDrawStack() {
-        val game = checkNotNull(rootService.currentGame) { "Game is not initialized yet!" }
-        val state = checkNotNull(game.currentState) { "There is no game running!" }
+      val game = checkNotNull(rootService.currentGame) { "Game is not initialized yet!" }
+      val state = checkNotNull(game.currentState) { "There is no game running!" }
 
-        val resource = checkNotNull(javaClass.getResource("/faraway_cards_v2.json")){
-            "Could not find faraway_cards_v2.json in resources"
-        }
-        val jsonContent = resource.readText()
+      val resource = checkNotNull(javaClass.getResource("/faraway_cards_v2.json")){
+        "Could not find faraway_cards_v2.json in resources"
+      }
+      val jsonContent = resource.readText()
 
-        val cardDtos = Json.decodeFromString<List<CardDTO>>(jsonContent)
+      val cardDtos = Json.decodeFromString<List<CardDTO>>(jsonContent)
 
-        val regionCards : List<RegionCard> = cardDtos
-        .filter { !it.sanctuary }
-        .mapNotNull { it.toEntity() as RegionCard }
-        .shuffled()
+      val regionCards : List<RegionCard> = cardDtos
+      .filter { !it.sanctuary }
+      .mapNotNull { it.toEntity() as RegionCard }
+      .shuffled()
 
-        state.drawPileRegion.addAll(regionCards)
+      state.drawPileRegion.addAll(regionCards)
 
     }
 
@@ -306,30 +327,31 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
      * Fills the selectableSanctuaryCards pile of the player for him to choose sanctuary cards
      */
     private fun refillSelectableSanctuaryCards() {
-        val game = checkNotNull(rootService.currentGame) { "Game is not initialized yet!" }
-        val state = checkNotNull(game.currentState) { "There is no game running!" }
+      val game = checkNotNull(rootService.currentGame) { "Game is not initialized yet!" }
+      val state = checkNotNull(game.currentState) { "There is no game running!" }
 
-        val player = state.players[state.currentPlayer % state.players.size]
-        val playedRegions = player.playedRegionCards
+      val player = state.players[state.currentPlayer % state.players.size]
+      val playedRegions = player.playedRegionCards
 
-        if(playedRegions.size < 2) return
+      if(playedRegions.size < 2) return
+      if(player.selectableSanctuaryCards.isNotEmpty()) return
 
-        val currentCard = playedRegions[playedRegions.size - 1]
-        val previousCard = playedRegions[playedRegions.size - 2]
+      val currentCard = playedRegions[playedRegions.size - 1]
+      val previousCard = playedRegions[playedRegions.size - 2]
 
-        if(currentCard.regionTime > previousCard.regionTime){
+      if(currentCard.regionTime > previousCard.regionTime){
 
-            var cardsToDraw = 1
+        var cardsToDraw = 1
 
-            cardsToDraw += player.playedRegionCards.count {it.clue}
-            cardsToDraw += player.playedSanctuaryCards.count {it.clue}
+        cardsToDraw += player.playedRegionCards.count {it.clue}
+        cardsToDraw += player.playedSanctuaryCards.count {it.clue}
 
-            repeat(cardsToDraw) {
-                if (state.drawPileSanctuary.isNotEmpty()){
-                    player.selectableSanctuaryCards.add(state.drawPileSanctuary.removeAt(0))
-                }
-            }
+        repeat(cardsToDraw) {
+          if (state.drawPileSanctuary.isNotEmpty()){
+            player.selectableSanctuaryCards.add(state.drawPileSanctuary.removeAt(0))
+          }
         }
+      }
 
     }
 
@@ -338,18 +360,18 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
      * It uses [calculateScoreBreakdown] to get the detailed list, then sums it up.
      */
     private fun calculatePoints() {
-        val game = checkNotNull(rootService.currentGame) { "Game not initialized" }
-        val state = checkNotNull(game.currentState) { "No game running" }
-        for (player in state.players) {
+      val game = checkNotNull(rootService.currentGame) { "Game not initialized" }
+      val state = checkNotNull(game.currentState) { "No game running" }
+      for (player in state.players) {
 
-            require(player.playedRegionCards.size == 8) {
-                "Player ${player.name} must have exactly 8 region cards"
-            }
-
-            val scoreList = calculateScoreBreakdown(player)
-
-            player.score = scoreList.sum()
+        require(player.playedRegionCards.size == 8) {
+          "Player ${player.name} must have exactly 8 region cards"
         }
+
+        val scoreList = calculateScoreBreakdown(player)
+
+        player.score = scoreList.sum()
+      }
     }
     /**
      * Calculates the individual score for every card played by the player.
@@ -361,144 +383,144 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
      * @return A List<Int> containing the points for each card in calculation order.
      */
     internal fun calculateScoreBreakdown(player: Player): List<Int> {
-        val scoreList = mutableListOf<Int>()
-        val regions = player.playedRegionCards
-        val sanctuaries = player.playedSanctuaryCards
-            // 1. Score Region Cards (Reverse Order 8 downTo 1)
-            for (i in 7 downTo 0) {
+      val scoreList = mutableListOf<Int>()
+      val regions = player.playedRegionCards
+      val sanctuaries = player.playedSanctuaryCards
+      // 1. Score Region Cards (Reverse Order 8 downTo 1)
+      for (i in 7 downTo 0) {
 
-                val card = regions[i]
+        val card = regions[i]
 
-                // Only RegionCards played after the current one are used for calculating points
-                // The window contains these cards and all SanctuaryCards.
-                val window = mutableListOf<Card>()
-                for (j in i..7) window.add(regions[j])
-                window.addAll(sanctuaries)
+        // Only RegionCards played after the current one are used for calculating points
+        // The window contains these cards and all SanctuaryCards.
+        val window = mutableListOf<Card>()
+        for (j in i..7) window.add(regions[j])
+        window.addAll(sanctuaries)
 
-                //Gather resources from visible cards
-                val resources = countResources(window)
+        //Gather resources from visible cards
+        val resources = countResources(window)
 
-                var points = 0
-                if(areConditionsMet(card.conditions, resources.symbols)){
-                    points += evaluateQuest(card, resources)
-                }
-                scoreList.add(points)
-            }
-
-            // 2. Score Sanctuary Cards
-            // Visibility: All region cards + All sanctuaries
-            val allCards = mutableListOf<Card>()
-            allCards.addAll(regions)
-            allCards.addAll(sanctuaries)
-
-            val totalResources = countResources(allCards)
-
-            var points = 0
-            for (sanctuary in sanctuaries) {
-
-                // Sanctuaries usually have no conditions, but the helper handles empty lists
-                if (areConditionsMet(sanctuary.symbol, totalResources.symbols)){
-                    points += evaluateQuest(sanctuary, totalResources)
-                }
-            }
-            // Since we only have one spot for sanctuaries, we add the sum of it to the scoreList
-           scoreList.add(points)
-           return scoreList
+        var points = 0
+        if(areConditionsMet(card.conditions, resources.symbols)){
+          points += evaluateQuest(card, resources)
         }
-    }
+        scoreList.add(points)
+      }
 
-    /**
-     * Data class to hold aggregated counts of resources to avoid passing multiple maps.
-     */
+      // 2. Score Sanctuary Cards
+      // Visibility: All region cards + All sanctuaries
+      val allCards = mutableListOf<Card>()
+      allCards.addAll(regions)
+      allCards.addAll(sanctuaries)
+
+      val totalResources = countResources(allCards)
+
+      var points = 0
+      for (sanctuary in sanctuaries) {
+
+        // Sanctuaries usually have no conditions, but the helper handles empty lists
+        if (areConditionsMet(sanctuary.symbol, totalResources.symbols)){
+          points += evaluateQuest(sanctuary, totalResources)
+        }
+      }
+      // Since we only have one spot for sanctuaries, we add the sum of it to the scoreList
+      scoreList.add(points)
+      return scoreList
+    }
+  }
+
+  /**
+   * Data class to hold aggregated counts of resources to avoid passing multiple maps.
+   */
     private data class ResourceCounts(
-        val biomes: Map<Biome, Int>,
-        val symbols: Map<Symbol, Int>,
-        val nightCount: Int,
-        val clueCount: Int
+      val biomes: Map<Biome, Int>,
+      val symbols: Map<Symbol, Int>,
+      val nightCount: Int,
+      val clueCount: Int
     )
 
     /**
      * Iterates through a list of cards and counts all relevant resources.
      */
     private fun countResources(cards: List<Card>): ResourceCounts {
-        val biomeCounts = mutableMapOf<Biome, Int>()
-        val symbolCounts = mutableMapOf<Symbol, Int>()
-        var night = 0
-        var clue = 0
+      val biomeCounts = mutableMapOf<Biome, Int>()
+      val symbolCounts = mutableMapOf<Symbol, Int>()
+      var night = 0
+      var clue = 0
 
-        for (card in cards) {
-            if (card.night) night++
-            if (card.clue) clue++
+      for (card in cards) {
+        if (card.night) night++
+        if (card.clue) clue++
 
-            // Count Biome
-            biomeCounts[card.biome] = biomeCounts.getOrDefault(card.biome, 0) + 1
+        // Count Biome
+        biomeCounts[card.biome] = biomeCounts.getOrDefault(card.biome, 0) + 1
 
-            // Count Symbols (a card can have multiple symbols)
-            for (symbol in card.symbol) {
-                symbolCounts[symbol] = symbolCounts.getOrDefault(symbol, 0) + 1
-            }
+        // Count Symbols (a card can have multiple symbols)
+        for (symbol in card.symbol) {
+          symbolCounts[symbol] = symbolCounts.getOrDefault(symbol, 0) + 1
         }
+      }
 
-        return ResourceCounts(biomeCounts, symbolCounts, night, clue)
+      return ResourceCounts(biomeCounts, symbolCounts, night, clue)
     }
 
     /**
      * Helper: Verifies if the available symbols meet the required conditions.
      */
     private fun areConditionsMet(conditions: List<Symbol>, availableSymbols: Map<Symbol, Int>): Boolean {
-        if (conditions.isEmpty()) return true
+      if (conditions.isEmpty()) return true
 
-        // Map the conditions list to a count map (e.g. [MINERAL, MINERAL] -> {MINERAL=2})
-        val requiredCounts = mutableMapOf<Symbol, Int>()
-        for (sym in conditions) {
-            requiredCounts[sym] = requiredCounts.getOrDefault(sym, 0) + 1
-        }
+      // Map the conditions list to a count map (e.g. [MINERAL, MINERAL] -> {MINERAL=2})
+      val requiredCounts = mutableMapOf<Symbol, Int>()
+      for (sym in conditions) {
+        requiredCounts[sym] = requiredCounts.getOrDefault(sym, 0) + 1
+      }
 
-        // Check if available symbols are sufficient
-        return requiredCounts.all { (symbol, amountNeeded) ->
-            availableSymbols.getOrDefault(symbol, 0) >= amountNeeded
-        }
+      // Check if available symbols are sufficient
+      return requiredCounts.all { (symbol, amountNeeded) ->
+        availableSymbols.getOrDefault(symbol, 0) >= amountNeeded
+      }
     }
 
     /**
      * Helper: Calculates points for a specific card based on its QuestType.
      */
     private fun evaluateQuest(card: Card, resources: ResourceCounts): Int {
-        return when (card.quest) {
-            QuestType.NONE -> card.questPoints
+      return when (card.quest) {
+        QuestType.NONE -> card.questPoints
 
-            QuestType.NIGHT -> card.questPoints * resources.nightCount
+        QuestType.NIGHT -> card.questPoints * resources.nightCount
 
-            QuestType.CLUE -> card.questPoints * resources.clueCount
+        QuestType.CLUE -> card.questPoints * resources.clueCount
 
-            QuestType.COLOR -> {
-                // Support for multi-biome quests (e.g. Green AND Blue).
-                // If questBiomes is empty, fall back to the card's own biome.
-                val biomesToCount = if (card.questBiomes.isNotEmpty()) card.questBiomes else listOf(card.biome)
+        QuestType.COLOR -> {
+          // Support for multi-biome quests (e.g. Green AND Blue).
+          // If questBiomes is empty, fall back to the card's own biome.
+          val biomesToCount = if (card.questBiomes.isNotEmpty()) card.questBiomes else listOf(card.biome)
 
 
-                var sum = 0
-                for (b in biomesToCount) {
-                    sum += resources.biomes.getOrDefault(b, 0)
-                }
-                card.questPoints * sum
-            }
-
-            QuestType.COLORSET -> {
-                // Find the minimum count among all biomes (excluding NONE)
-                val sets = Biome.entries
-                    .filter { it != Biome.NONE }
-                    .minOf { biome -> resources.biomes.getOrDefault(biome, 0) }
-                card.questPoints * sets
-            }
-
-            QuestType.SYMBOL -> {
-                var symbolSum = 0
-                for (targetSymbol in card.questSymbol) {
-                    symbolSum += resources.symbols.getOrDefault(targetSymbol, 0)
-                }
-                card.questPoints * symbolSum
-            }
+          var sum = 0
+          for (b in biomesToCount) {
+            sum += resources.biomes.getOrDefault(b, 0)
+          }
+          card.questPoints * sum
         }
+
+        QuestType.COLORSET -> {
+          // Find the minimum count among all biomes (excluding NONE)
+          val sets = Biome.entries
+          .filter { it != Biome.NONE }
+          .minOf { biome -> resources.biomes.getOrDefault(biome, 0) }
+          card.questPoints * sets
+        }
+
+        QuestType.SYMBOL -> {
+          var symbolSum = 0
+          for (targetSymbol in card.questSymbol) {
+            symbolSum += resources.symbols.getOrDefault(targetSymbol, 0)
+          }
+          card.questPoints * symbolSum
+        }
+      }
     }
 

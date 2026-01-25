@@ -36,7 +36,7 @@ class ConsoleRefreshable(private val root: RootService) : Refreshable {
       val gameState = checkNotNull(game.currentState) { "No state available."}
 
       println("[LOG] ${gameState.players[gameState.currentPlayer% gameState.players.size].name} " +
-              "is now the current player")
+              "is now the current player, if not by phase change the player order changes.")
       println()
     }
 
@@ -52,7 +52,7 @@ class ConsoleRefreshable(private val root: RootService) : Refreshable {
 
       println("[LOG] This is round ${gameState.currentRound}")
       println("[LOG] This is phase ${gameState.phase}")
-      println("[LOG] Player to move ${gameState.players[gameState.currentPlayer % gameState.players.size]}")
+      println("[LOG] Player to move ${gameState.players[gameState.currentPlayer % gameState.players.size].name}")
       println("-------------------------------------------------------------------------------------")
     }
 
