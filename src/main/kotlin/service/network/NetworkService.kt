@@ -9,6 +9,7 @@ import kotlinx.serialization.json.Json
 import service.*
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
+import kotlin.coroutines.Continuation
 
 /**
  * Service layer that realizes the necessary logic for synchronization between online games.
@@ -338,6 +339,8 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
 
       client.sendGameActionMessage(message)
       logger.info("Selected starting hand sent to server")
+
+        updateAfterSelectHand()
     }
 
     /**
@@ -372,31 +375,13 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
 
       rootService.playerActionService.selectStartHand(cards, actualPlayer)
 
-      messageCounter[sender] = cards
-
       logger.info(
         "Selected starting hand from {} applied to player {}",
         sender,
         actualPlayer.name
       )
 
-      if (messageCounter.size == state.players.size) {
-          val stateAfter = game.currentState
-          checkNotNull(stateAfter)
-        val currentPlayerAfter = stateAfter.players[stateAfter.currentPlayer % state.players.size]
-        if (currentPlayerAfter.name == client.playerName) {
-            logger.info("Sync Check: CurrentPlayerIndex={}, PlayerName={}, MyName={}",
-                stateAfter.currentPlayer, currentPlayerAfter.name, client.playerName)
-          setConnectionState(ConnectionState.PLAYING_SELECT_REGION_CARD)
-        } else {
-          setConnectionState(ConnectionState.PLAYING_WAITING_FOR_OPPONENT)
-        }
-        logger.info(
-          "Connection state updated: {}, currentPlayer={}",
-          connectionState,
-          currentPlayerAfter.name
-        )
-      }
+        updateAfterSelectHand()
     }
 
     /**
@@ -608,6 +593,24 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
       val cardDtos = Json.decodeFromString<List<CardDTO>>(jsonContent)
 
       return cardDtos.associate { it.id to it.toEntity() }
+    }
+
+    private fun updateAfterSelectHand(){
+        val game = checkNotNull(rootService.currentGame)
+        val state = checkNotNull(game.currentState)
+        val client = checkNotNull(rootService.networkService.currentClient)
+
+        val allPlayers = state.players.all {it.hand.size == 3}
+
+        if(allPlayers){
+            val currentPlayer = state.players[state.currentPlayer % state.players.size]
+
+            if(client.playerName == currentPlayer.name){
+                setConnectionState(ConnectionState.PLAYING_SELECT_REGION_CARD)
+            } else {
+                setConnectionState(ConnectionState.PLAYING_WAITING_FOR_OPPONENT)
+            }
+        }
     }
 
   }

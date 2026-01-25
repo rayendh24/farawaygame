@@ -62,14 +62,15 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
 
 
 
+        rootService.gameService.endTurn()
       if (game == rootService.currentGame && game.isOnlineGame && currentPlayer.type != PlayerType.REMOTE){
         rootService.networkService.sendSelectedStartingHand(handCards)
       }
 
       logger.info("Player {} has selected the following handCards with IDs: {} as starting hand",
       currentPlayer.name, handCards.map { it.id })
-      rootService.gameService.endTurn()
       onAllRefreshables { refreshAfterSelectRegionCard(handCards.first()) }
+
     }
 
 
