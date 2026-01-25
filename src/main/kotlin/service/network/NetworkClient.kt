@@ -187,7 +187,8 @@ class NetworkClient(clientName: String, server: String, secret: String,
     override fun onGameActionResponse(response: GameActionResponse) {
         check(networkService.connectionState == ConnectionState.PLAYING_WAITING_FOR_OPPONENT ||
         networkService.connectionState == ConnectionState.PLAYING_SELECT_REGION_CARD||
-                networkService.connectionState == ConnectionState.PLAYING_PHASE_TWO) { // TODO: auch advancedCards?
+                networkService.connectionState == ConnectionState.PLAYING_PHASE_TWO ||
+                networkService.connectionState == ConnectionState.SELECT_ADVANCED_MODE_CARDS) { // TODO: auch advancedCards?
             "Unexpected GameActionResponse"
         }
 

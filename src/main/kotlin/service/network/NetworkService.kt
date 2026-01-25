@@ -201,7 +201,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         )
         client.sendGameActionMessage(message)
         setConnectionState(ConnectionState.SELECT_ADVANCED_MODE_CARDS)
-        logger.info("Advanced mode game started; state set to {}", 
+        logger.info("Advanced mode game started; state set to {}",
         ConnectionState.SELECT_ADVANCED_MODE_CARDS)
       } else {
         rootService.gameService.startGame(players, botDifficulties, playerTypes, false)
@@ -282,18 +282,18 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
 
       state.availableRegionCards.clear()
       val availableCards = state.players.size + 1
-      repeat(availableCards) {
-        if (state.drawPileRegion.isNotEmpty()) {
-          state.availableRegionCards.add(state.drawPileRegion.removeFirst())
+        repeat(availableCards) {
+            if (state.drawPileRegion.isNotEmpty()) {
+                state.availableRegionCards.add(state.drawPileRegion.removeFirst())
+            }
         }
-      }
 
       game.currentState = state
       rootService.currentGame = game
 
       if (message.isAdvanced) {
         setConnectionState(ConnectionState.SELECT_ADVANCED_MODE_CARDS)
-        logger.info("Advanced mode game started; state set to {}", 
+        logger.info("Advanced mode game started; state set to {}",
         ConnectionState.SELECT_ADVANCED_MODE_CARDS)
       } else {
         val currentPlayer = state.players[state.currentPlayer % state.players.size].name
@@ -361,31 +361,36 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
 
       val game = checkNotNull(rootService.currentGame)
       val state = checkNotNull(game.currentState)
-      val currentPlayer = state.players[state.currentPlayer % state.players.size]
-      val n = state.players.size - 1
+
+      val actualPlayer = state.players.find { it.name == sender}
+        checkNotNull(actualPlayer)
 
       val cardMapper = idToEntity()
-      val cards = message.selectedCards.map { cardMapper[it] as RegionCard }
+      val cards = message.selectedCards.mapNotNull { id -> actualPlayer.hand.find {it.id == id} }
 
       logger.debug("Mapped selected cards: {}", cards.map { it.id })
 
-      rootService.playerActionService.selectStartHand(cards, currentPlayer)
+      rootService.playerActionService.selectStartHand(cards, actualPlayer)
 
       messageCounter[sender] = cards
 
       logger.info(
         "Selected starting hand from {} applied to player {}",
         sender,
-        currentPlayer.name
+        actualPlayer.name
       )
 
-      if (cards.size >= n) {
-        val currentPlayerAfter = state.players[state.currentPlayer % state.players.size]
+      if (messageCounter.size == state.players.size) {
+          val stateAfter = game.currentState
+          checkNotNull(stateAfter)
+        val currentPlayerAfter = stateAfter.players[stateAfter.currentPlayer % state.players.size]
         if (currentPlayerAfter.name == client.playerName) {
+            logger.info("Sync Check: CurrentPlayerIndex={}, PlayerName={}, MyName={}",
+                stateAfter.currentPlayer, currentPlayerAfter.name, client.playerName)
           setConnectionState(ConnectionState.PLAYING_SELECT_REGION_CARD)
         } else {
           setConnectionState(ConnectionState.PLAYING_WAITING_FOR_OPPONENT)
-        } 
+        }
         logger.info(
           "Connection state updated: {}, currentPlayer={}",
           connectionState,
