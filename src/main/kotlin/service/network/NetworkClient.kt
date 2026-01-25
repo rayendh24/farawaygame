@@ -119,11 +119,8 @@ class NetworkClient(clientName: String, server: String, secret: String,
                     joinedPlayers.add(player)
                     playerTypes += PlayerType.REMOTE
                     logger.info("Remote player {} joined the game", player)
-                    // TODO: Bot possibility
                 }
                 joinedPlayers.add(playerName)
-                // next line makes no sense to me, to overwrite the name in the client
-                // name = response.opponents[0]
                 playerTypes += PlayerType.LOCAL
                 sessionId = response.sessionID
                 networkService.setConnectionState(ConnectionState.WAITING_FOR_INIT)
@@ -155,7 +152,6 @@ class NetworkClient(clientName: String, server: String, secret: String,
         }
         joinedPlayers.add(notification.sender)
         playerTypes += PlayerType.REMOTE
-        // TODO: Bot possibility
         logger.info("Player joined: {}. Total players now: {}", 
         notification.sender, joinedPlayers.size)
         networkService.playerJoinedOrLeft()
@@ -188,7 +184,7 @@ class NetworkClient(clientName: String, server: String, secret: String,
         check(networkService.connectionState == ConnectionState.PLAYING_WAITING_FOR_OPPONENT ||
         networkService.connectionState == ConnectionState.PLAYING_SELECT_REGION_CARD||
                 networkService.connectionState == ConnectionState.PLAYING_PHASE_TWO ||
-                networkService.connectionState == ConnectionState.SELECT_ADVANCED_MODE_CARDS) { // TODO: auch advancedCards?
+                networkService.connectionState == ConnectionState.SELECT_ADVANCED_MODE_CARDS) {
             "Unexpected GameActionResponse"
         }
 
