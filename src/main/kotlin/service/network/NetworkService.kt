@@ -212,6 +212,8 @@ class NetworkService(private val rootService: RootService): AbstractRefreshingSe
             val player = Player(0, name, botDifficulty, playerType)
 
             player.hand.addAll(cards.map {cardMapper[it] as RegionCard })
+
+            state.players.add(player) // not sure if this is needed or not
         }
 
         state.drawPileRegion.clear()
@@ -358,7 +360,7 @@ class NetworkService(private val rootService: RootService): AbstractRefreshingSe
         } else if (currentPlayer.name == client.playerName && currentState.phase != Phase.SELECT_CARDS){
             setConnectionState(ConnectionState.PLAYING_SELECT_REGION_CARD)
         }
-        }
+    }
 
     /**
      *  Sends the message that phase 2 begins locally to the connected clients using [PhaseTwoMessage]

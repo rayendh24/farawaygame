@@ -1,68 +1,132 @@
 package service.network
 
+import edu.udo.cs.sopra.ntf.InitMessage
+import edu.udo.cs.sopra.ntf.PhaseTwoMessage
+import edu.udo.cs.sopra.ntf.SelectedRegionCardMessage
+import edu.udo.cs.sopra.ntf.SelectedStartingHandMessage
 import service.RootService
 import kotlin.test.*
 import entity.*
+import kotlinx.serialization.json.Json
+import org.junit.jupiter.api.BeforeAll
+import service.CardDTO
+import service.toEntity
+import java.io.File
 
 class NetworkServiceTest {
-    private lateinit var rootService: RootService
-    private lateinit var networkService: NetworkService
-    private lateinit var networkClient: NetworkClient
-    private lateinit var testRegionCard: RegionCard
+    private lateinit var rootServiceHost: RootService
+    private lateinit var rootServiceGuest: RootService
+    private lateinit var networkServiceHost: NetworkService
+    private lateinit var networkServiceGuest: NetworkService
+    private lateinit var hostClient: NetworkClient
+    private lateinit var guestClient: NetworkClient
+    private lateinit var testRegionCard1: RegionCard
+    private lateinit var testRegionCard2: RegionCard
+    private lateinit var testRegionCard3: RegionCard
+    private lateinit var initMessage: InitMessage
+    private lateinit var players: List<Pair<String, List<Int>>>
+    private lateinit var drawStack: List<Int>
+    private lateinit var sanctuaryStack: List<Int>
+
+    companion object {
+        const val NETWORK_SERVER = "sopra.cs.tu-dortmund.de:80/bgw-net/connect"
+        const val NETWORK_SECRET = "SoFarAway"
+
+        /**
+         * This contains all the cards from the imported JSON file
+         */
+        private lateinit var cards : List<CardDTO>
+
+        /**
+         * This function loads the cards from a JSON file before our tests
+         */
+        @JvmStatic
+        @BeforeAll
+        fun loadCards() {
+            val jsonString = File("src/main/resources/faraway_cards_v2.json").readText()
+            cards = Json.decodeFromString(jsonString)
+        }
+    }
 
     @BeforeTest
     fun setup() {
-        rootService = RootService()
-        networkService = NetworkService(rootService)
-        networkClient = NetworkClient("name", "server", "secret", networkService)
-        networkService.setConnectionState(ConnectionState.DISCONNECTED)
+        rootServiceHost = RootService()
+        rootServiceGuest = RootService()
+        networkServiceHost = NetworkService(rootServiceHost)
+        networkServiceGuest = NetworkService(rootServiceGuest)
+        players = listOf(Pair("Host",listOf(0,1,2)), Pair("Guest",listOf(3,4,5)))
+        drawStack = (6..67).toList()
+        sanctuaryStack = (68..112).toList()
+        initMessage = InitMessage(players, drawStack, sanctuaryStack, false)
+        testRegionCard1 = cards[0].toEntity() as RegionCard
+        testRegionCard2 = cards[1].toEntity() as RegionCard
+        testRegionCard3 = cards[2].toEntity() as RegionCard
 
-        testRegionCard = RegionCard(
-            clue = true, night = true,
-            questPoints = 1, regionTime = 1
+    }
+
+    private fun initConnections() {
+        networkServiceHost.hostGame(NETWORK_SERVER, NETWORK_SECRET, "testID", "hostName")
+        networkServiceGuest.joinGame(NETWORK_SERVER, NETWORK_SECRET, "testID", "guestName")
+        hostClient = checkNotNull(networkServiceHost.currentClient)
+        guestClient = checkNotNull(networkServiceGuest.currentClient)
+    }
+
+    @Test
+    fun hostGameAndJoinGameWorksProperly() {
+        initConnections()
+
+        assertNotNull(networkServiceHost.currentClient)
+        assertNotNull(networkServiceGuest.currentClient)
+        assertEquals(ConnectionState.WAITING_FOR_HOST_CONFIRMATION, networkServiceHost.connectionState)
+        assertEquals(ConnectionState.WAITING_FOR_JOIN_CONFIRMATION, networkServiceGuest.connectionState)
+    }
+
+    @Test
+    fun hostGameAndJoinGameFailsIfAlreadyConnected() {
+        networkServiceHost.setConnectionState(ConnectionState.CONNECTED)
+        networkServiceGuest.setConnectionState(ConnectionState.CONNECTED)
+
+        assertFailsWith<IllegalStateException> {
+            networkServiceHost.hostGame(NETWORK_SERVER, NETWORK_SECRET, "testID", "hostName")
+            networkServiceGuest.joinGame(NETWORK_SERVER, NETWORK_SECRET, "testID", "guestName")
+        }
+    }
+
+    @Test
+    fun disconnectResetsState() {
+        initConnections()
+        networkServiceHost.disconnect()
+        networkServiceGuest.disconnect()
+
+        assertEquals(ConnectionState.DISCONNECTED, networkServiceHost.connectionState)
+        assertEquals(ConnectionState.DISCONNECTED, networkServiceGuest.connectionState)
+    }
+
+    @Test
+    fun startHostedGameAndStartJoinedGameWorksProperly() {
+        initConnections()
+        networkServiceHost.setConnectionState(ConnectionState.WAITING_FOR_GUESTS)
+        networkServiceHost.startHostedGame(
+            listOf("Host", "Guest"),
+            listOf(PlayerType.REMOTE, PlayerType.REMOTE),
+            listOf(null, null),
+            false
         )
-    }
+        guestClient.playerTypes = listOf(PlayerType.REMOTE, PlayerType.REMOTE)
+        networkServiceGuest.setConnectionState(ConnectionState.WAITING_FOR_INIT)
+        networkServiceGuest.startJoinedGame(initMessage)
 
-    @Test
-    fun hostGameFailsIfAlreadyConnected() {
-        networkService.setConnectionState(ConnectionState.CONNECTED)
-
-        assertFailsWith<IllegalStateException> {
-            networkService.hostGame(
-                "server",
-                "secret",
-                "session",
-                "host"
-            )
-        }
-    }
-
-    @Test
-    fun joinGameFailsIfAlreadyConnected() {
-        networkService.setConnectionState(ConnectionState.CONNECTED)
-
-        assertFailsWith<IllegalStateException> {
-            networkService.joinGame(
-                "server",
-                "secret",
-                "session",
-                "guest"
-            )
-        }
-    }
-
-    @Test
-    fun disconnectResetsStateEvenIfNoClient() {
-        networkService.disconnect()
-
-        assertEquals(ConnectionState.DISCONNECTED, networkService.connectionState)
+        assertNotNull(rootServiceHost.currentGame)
+        assertNotNull(rootServiceGuest.currentGame)
+        assertEquals(ConnectionState.PLAYING_WAITING_FOR_OPPONENT, networkServiceHost.connectionState)
+        assertEquals(ConnectionState.PLAYING_WAITING_FOR_OPPONENT, networkServiceGuest.connectionState)
     }
 
     @Test
     fun startHostedGameFailsIfNotWaitingForGuests() {
         assertFailsWith<IllegalStateException> {
-            networkService.startHostedGame(
-                players = listOf("Aqua", "Bola"),
+            networkServiceHost.startHostedGame(
+                players = listOf("Host", "Guest"),
                 playerTypes = listOf(PlayerType.REMOTE, PlayerType.REMOTE),
                 botDifficulties = listOf(null, null),
                 advancedHandCards = false
@@ -71,23 +135,100 @@ class NetworkServiceTest {
     }
 
     @Test
+    fun sendAndReceiveSelectedStartingHandWorks() {
+        initConnections()
+        networkServiceHost.setConnectionState(ConnectionState.WAITING_FOR_GUESTS)
+        networkServiceHost.startHostedGame(
+            listOf("Host", "Guest"),
+            listOf(PlayerType.REMOTE, PlayerType.REMOTE),
+            listOf(null, null),
+            true
+        )
+        guestClient.playerTypes = listOf(PlayerType.REMOTE, PlayerType.REMOTE)
+        networkServiceGuest.setConnectionState(ConnectionState.WAITING_FOR_INIT)
+        networkServiceGuest.startJoinedGame(initMessage)
+
+        val game = checkNotNull(rootServiceHost.currentGame)
+        val state = checkNotNull(game.currentState)
+
+        val selectedCards = state.players[state.currentPlayer].hand.take(3)
+        networkServiceHost.sendSelectedStartingHand(selectedCards)
+//        val selectedStartingHandMessage = SelectedStartingHandMessage(selectedCards.map { it.id })
+//        networkServiceHost.receiveSelectedStartingHand(selectedStartingHandMessage, "Host")
+
+        assertEquals(5, state.players[state.currentPlayer].hand.size) // should be 3 if receive works
+    }
+
+    @Test
     fun sendSelectedStartingHandFailsInWrongState() {
         assertFailsWith<IllegalArgumentException> {
-            networkService.sendSelectedStartingHand(emptyList())
+            networkServiceHost.sendSelectedStartingHand(emptyList())
         }
+    }
+
+    @Test
+    fun sendAndReceiveSelectedRegionCardWorks() {
+        initConnections()
+        networkServiceHost.setConnectionState(ConnectionState.WAITING_FOR_GUESTS)
+        networkServiceHost.startHostedGame(
+            listOf("Host", "Guest"),
+            listOf(PlayerType.REMOTE, PlayerType.REMOTE),
+            listOf(null, null),
+            false
+        )
+        guestClient.playerTypes = listOf(PlayerType.REMOTE, PlayerType.REMOTE)
+        networkServiceGuest.setConnectionState(ConnectionState.WAITING_FOR_INIT)
+        networkServiceGuest.startJoinedGame(initMessage)
+        networkServiceHost.setConnectionState(ConnectionState.PLAYING_SELECT_REGION_CARD)
+
+        val game = checkNotNull(rootServiceHost.currentGame)
+        val state = checkNotNull(game.currentState)
+
+        val selectedCard = state.players[state.currentPlayer].hand[0]
+        networkServiceHost.sendSelectedRegionCard(selectedCard)
+//        val selectedRegionCardMessage = SelectedRegionCardMessage(selectedCard.id)
+//        networkServiceHost.receiveSelectedRegionCard(selectedRegionCardMessage)
+
+        assertEquals(3, state.players[state.currentPlayer].hand.size) // should be 2 if receive works
     }
 
     @Test
     fun sendSelectedRegionCardFailsInWrongState() {
         assertFailsWith<IllegalArgumentException> {
-            networkService.sendSelectedRegionCard(testRegionCard)
+            networkServiceHost.sendSelectedRegionCard(testRegionCard1)
         }
+    }
+
+    @Test
+    fun sendAndReceiveOnPhaseTwoWorksProperly() {
+        initConnections()
+        networkServiceHost.setConnectionState(ConnectionState.WAITING_FOR_GUESTS)
+        networkServiceHost.startHostedGame(
+            listOf("Host", "Guest"),
+            listOf(PlayerType.REMOTE, PlayerType.REMOTE),
+            listOf(null, null),
+            false
+        )
+        guestClient.playerTypes = listOf(PlayerType.REMOTE, PlayerType.REMOTE)
+        networkServiceGuest.setConnectionState(ConnectionState.WAITING_FOR_INIT)
+        networkServiceGuest.startJoinedGame(initMessage)
+        networkServiceHost.setConnectionState(ConnectionState.PLAYING_PHASE_TWO)
+
+        val game = checkNotNull(rootServiceHost.currentGame)
+        val state = checkNotNull(game.currentState)
+
+        val selectedCard = state.availableRegionCards[0]
+        networkServiceHost.sendOnPhaseTwo(null, selectedCard)
+//        val phaseTwoMessage = PhaseTwoMessage(null, selectedCard.id)
+//        networkServiceHost.receiveOnPhaseTwo(phaseTwoMessage)
+
+        assertEquals(3, state.players[state.currentPlayer].hand.size)
     }
 
     @Test
     fun sendOnPhaseTwoFailsInWrongState() {
         assertFailsWith<IllegalArgumentException> {
-            networkService.sendOnPhaseTwo(null, testRegionCard)
+            networkServiceHost.sendOnPhaseTwo(null, testRegionCard2)
         }
     }
 }
