@@ -92,7 +92,8 @@ class ConsoleBotSimulation {
             "Bot4","Bot5","Bot6"),
             playerTypes = listOf(PlayerType.BOT,PlayerType.BOT,PlayerType.BOT,
             PlayerType.BOT, PlayerType.BOT, PlayerType.BOT),
-            botDifficulties = listOf(botDifficulty,botDifficulty,botDifficulty,botDifficulty, botDifficulty, botDifficulty),
+            botDifficulties =
+                listOf(botDifficulty,botDifficulty,botDifficulty,botDifficulty, botDifficulty, botDifficulty),
             advancedHandCards = false
         )
         runGame()
@@ -110,7 +111,8 @@ class ConsoleBotSimulation {
         val game = checkNotNull(root.currentGame) { "No game is currently running." }
         val gameState = checkNotNull(game.currentState) { "No state available."}
 
-        check(gameState.players.all { it.type == PlayerType.BOT }) { "Tried to run a game with a non-bot player." }
+        check(gameState.players.all { it.type == PlayerType.BOT })
+        { "Tried to run a game with a non-bot player." }
 
         // Call the bots until the game is over.
         while (root.currentGame != null) {

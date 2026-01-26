@@ -159,6 +159,14 @@ class PlayerPointsView(
         addAll(playerAllScores)
     }
 
+    /**
+     * Updates the score labels in the view based on the provided list of scores.
+     *
+     * @param scoreList A list of integers representing the scores.
+     * The list must contain 9 elements: indices 0-7 correspond to the scores for the 8 rounds,
+     * and index 8 corresponds to the score for sanctuaries.
+     * The method calculates the total sum automatically.
+     */
     fun setScores(scoreList: List<Int>){
         scoreRound1.text = scoreList[0].toString()
         scoreRound2.text = scoreList[1].toString()

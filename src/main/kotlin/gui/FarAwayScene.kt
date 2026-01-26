@@ -36,6 +36,8 @@ class FarAwayScene(
 
     private val selectedCards = mutableListOf<Card>()
 
+    private var isBotMoveScheduled = false
+
 
     val openInventorySfx = listOf(
         "sounds.UI/OpenPlayerInventory.mp3"
@@ -690,6 +692,9 @@ class FarAwayScene(
         val currentPlayer = state.players[state.currentPlayer % state.players.size]
 
         if (currentPlayer.type == PlayerType.BOT) {
+            // just having one bot move scheduled
+            if (isBotMoveScheduled) return
+
             if (simulationSpeed == 0.0) {
                 performBotMoveOnUnpause = true
                 actionButton.text = "PAUSE"
@@ -702,8 +707,11 @@ class FarAwayScene(
             actionButton.isDisabled = false
             actionButton.text = "BOT MOVE"
 
+            isBotMoveScheduled = true
+
             val delay = tools.aqua.bgw.animation.DelayAnimation(duration = endTurnDelay).apply {
                 onFinished = {
+                    isBotMoveScheduled = false
                     if (simulationSpeed > 0.0) {
                         rootService.botService.processBotAction()
                     } else {
@@ -802,6 +810,7 @@ class FarAwayScene(
             try {
                 button.visual = ImageVisual("avatar/${index + 1}.png")
             } catch (e: IllegalArgumentException) {
+                e.printStackTrace()
                 button.visual = ColorVisual.RED
             }
             button.onMouseClicked = {
@@ -1023,7 +1032,7 @@ class FarAwayScene(
     }
 
     private fun showRegionArea(cards: List<RegionCard>) {
-        selectableAreaText.text = "SELECT REGION CARD"
+        selectableAreaText.text = "PHASE: SELECT REGION CARD"
 
         fillAreaWithCards(
             areaPane = selectableCardArea,
@@ -1041,7 +1050,7 @@ class FarAwayScene(
     }
 
     private fun showSanctuaryArea(cards: List<SanctuaryCard>) {
-        selectableAreaText.text = "SELECT SANCTUARY CARD"
+        selectableAreaText.text = "PHASE: SELECT SANCTUARY CARD"
 
         fillAreaWithCards(
             areaPane = selectableCardArea,
@@ -1080,8 +1089,8 @@ class FarAwayScene(
             }
 
             Phase.PLAY_HAND_CARD -> {
-                selectableCardArea.clear()
-                selectableAreaText.text = "PLAY HAND CARD"
+                showRegionArea(state.availableRegionCards)
+                selectableAreaText.text = "PHASE: PLAY HAND CARD"
             }
         }
     }
@@ -1362,6 +1371,7 @@ class FarAwayScene(
                     val safeIndex = if (avatarIndex > 0) avatarIndex else 1
                     button.visual = ImageVisual("avatar/${safeIndex}.png")
                 } catch (e: IllegalArgumentException) {
+                    e.printStackTrace()
                     button.visual = ColorVisual.RED
                 }
 

@@ -46,6 +46,10 @@ class PlayerSetupView(
     val cardHeight = 240
 
     var remotePlayer = false
+        set(value){
+            field = value
+            updatePlayerCard()
+        }
 
     private val playerCard = Label(
         posX = this.width / 2 - cardWidth / 2,
@@ -89,6 +93,7 @@ class PlayerSetupView(
         visual = ColorVisual(
             color = Color(0xEACC38)
         ).apply {
+            isDisabled = false
             style.borderRadius = BorderRadius.MEDIUM
         },
         text = "Player ${playerId + 1}"
@@ -187,8 +192,13 @@ class PlayerSetupView(
         if (state == 1) botName.text = "Bot #${playerId + 1} easy"
         if (state == 2) botName.text = "Bot #${playerId + 1} hard"
 
+        nameField.isDisabled = remotePlayer
+
     }
 
+    /**
+     * Resets the player setup view to its default state.
+     */
     fun resetToDefault() {
         nameField.text = "Player ${playerId + 1}"
         botName.isVisible = false
