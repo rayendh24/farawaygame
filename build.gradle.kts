@@ -37,7 +37,7 @@ dependencies {
     implementation(group = "tools.aqua", name = "bgw-net-common", version = bgwVersion)
     implementation(group = "tools.aqua", name = "bgw-net-client", version = bgwVersion)
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.6.3")
-    implementation(group = "edu.udo.cs.sopra", name = "ntf", version = "25D.1.0")
+    implementation(group = "edu.udo.cs.sopra", name = "ntf", version = "25D.1.1")
     implementation("org.slf4j:slf4j-api:2.0.13")
     runtimeOnly("ch.qos.logback:logback-classic:1.5.6")
 }
