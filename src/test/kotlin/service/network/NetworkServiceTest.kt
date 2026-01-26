@@ -165,17 +165,28 @@ class NetworkServiceTest {
         val guestGame = assertNotNull(rootServiceGuest.currentGame)
         val guestState = checkNotNull(guestGame.currentState)
 
-        val selectedCards = hostState.players[0].hand.take(3)
-        networkServiceHost.sendSelectedStartingHand(selectedCards)
-        networkServiceGuest.sendSelectedStartingHand(selectedCards)
-        val selectedStartingHandMessage = SelectedStartingHandMessage(selectedCards.map { it.id })
-        networkServiceHost.receiveSelectedStartingHand(selectedStartingHandMessage, "Host")
-        networkServiceGuest.receiveSelectedStartingHand(selectedStartingHandMessage, "Host")
+        val hostSelectedCards = hostState.players[0].hand.take(3)
+        networkServiceHost.sendSelectedStartingHand(hostSelectedCards)
+        networkServiceGuest.sendSelectedStartingHand(hostSelectedCards)
+        val selectedStartingHandMessage1 = SelectedStartingHandMessage(hostSelectedCards.map { it.id })
+        networkServiceHost.receiveSelectedStartingHand(selectedStartingHandMessage1, "Host")
+        networkServiceGuest.receiveSelectedStartingHand(selectedStartingHandMessage1, "Host")
+
+        val guestSelectedCards = guestState.players[1].hand.take(3)
+        networkServiceGuest.sendSelectedStartingHand(guestSelectedCards)
+        networkServiceHost.sendSelectedStartingHand(guestSelectedCards)
+        val selectedStartingHandMessage2 = SelectedStartingHandMessage(guestSelectedCards.map { it.id })
+        networkServiceGuest.receiveSelectedStartingHand(selectedStartingHandMessage2, "Guest")
+        networkServiceHost.receiveSelectedStartingHand(selectedStartingHandMessage2, "Guest")
 
         assertEquals(3, hostState.players[0].hand.size)
-        val hostStateHand = hostState.players[0].hand.map { it.id }.toList()
-        val guestStateHand = guestState.players[0].hand.map { it.id }.toList()
-        assertEquals(hostStateHand, guestStateHand)
+        val hostP1Hand = hostState.players[0].hand.map { it.id }.toList()
+        val guestP1Hand = guestState.players[0].hand.map { it.id }.toList()
+        assertEquals(hostP1Hand, guestP1Hand)
+        assertEquals(3, hostState.players[1].hand.size)
+        val hostP2Hand = hostState.players[1].hand.map { it.id }.toList()
+        val guestP2Hand = guestState.players[1].hand.map { it.id }.toList()
+        assertEquals(hostP2Hand, guestP2Hand)
     }
 
     /**
