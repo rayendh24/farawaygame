@@ -12,6 +12,7 @@ import org.junit.jupiter.api.BeforeAll
 import service.CardDTO
 import service.toEntity
 import java.io.File
+import java.util.UUID
 
 class NetworkServiceTest {
     private lateinit var rootServiceHost: RootService
@@ -65,8 +66,19 @@ class NetworkServiceTest {
     }
 
     private fun initConnections() {
-        networkServiceHost.hostGame(NETWORK_SERVER, NETWORK_SECRET, "testID", "hostName")
-        networkServiceGuest.joinGame(NETWORK_SERVER, NETWORK_SECRET, "testID", "guestName")
+        val sessionID = "testID-${UUID.randomUUID()}"
+        networkServiceHost.hostGame(
+            NETWORK_SERVER,
+            NETWORK_SECRET,
+            sessionID,
+            "Host"
+        )
+        networkServiceGuest.joinGame(
+            NETWORK_SERVER,
+            NETWORK_SECRET,
+            sessionID,
+            "Guest"
+        )
         hostClient = checkNotNull(networkServiceHost.currentClient)
         guestClient = checkNotNull(networkServiceGuest.currentClient)
     }
@@ -87,16 +99,16 @@ class NetworkServiceTest {
         networkServiceGuest.setConnectionState(ConnectionState.CONNECTED)
 
         assertFailsWith<IllegalStateException> {
-            networkServiceHost.hostGame(NETWORK_SERVER, NETWORK_SECRET, "testID", "hostName")
-            networkServiceGuest.joinGame(NETWORK_SERVER, NETWORK_SECRET, "testID", "guestName")
+            networkServiceHost.hostGame(NETWORK_SERVER, NETWORK_SECRET, "testID", "Host")
+            networkServiceGuest.joinGame(NETWORK_SERVER, NETWORK_SECRET, "testID", "Guest")
         }
     }
 
     @Test
     fun disconnectResetsState() {
         initConnections()
-        networkServiceHost.disconnect()
         networkServiceGuest.disconnect()
+        networkServiceHost.disconnect()
 
         assertEquals(ConnectionState.DISCONNECTED, networkServiceHost.connectionState)
         assertEquals(ConnectionState.DISCONNECTED, networkServiceGuest.connectionState)
@@ -118,7 +130,7 @@ class NetworkServiceTest {
 
         assertNotNull(rootServiceHost.currentGame)
         assertNotNull(rootServiceGuest.currentGame)
-        assertEquals(ConnectionState.PLAYING_WAITING_FOR_OPPONENT, networkServiceHost.connectionState)
+        assertEquals(ConnectionState.PLAYING_SELECT_REGION_CARD, networkServiceHost.connectionState)
         assertEquals(ConnectionState.PLAYING_WAITING_FOR_OPPONENT, networkServiceGuest.connectionState)
     }
 
@@ -151,12 +163,12 @@ class NetworkServiceTest {
         val game = checkNotNull(rootServiceHost.currentGame)
         val state = checkNotNull(game.currentState)
 
-        val selectedCards = state.players[state.currentPlayer].hand.take(3)
+        val selectedCards = state.players[0].hand.take(3)
         networkServiceHost.sendSelectedStartingHand(selectedCards)
-//        val selectedStartingHandMessage = SelectedStartingHandMessage(selectedCards.map { it.id })
-//        networkServiceHost.receiveSelectedStartingHand(selectedStartingHandMessage, "Host")
+        val selectedStartingHandMessage = SelectedStartingHandMessage(selectedCards.map { it.id })
+        networkServiceHost.receiveSelectedStartingHand(selectedStartingHandMessage, "Host")
 
-        assertEquals(5, state.players[state.currentPlayer].hand.size) // should be 3 if receive works
+        assertEquals(3, state.players[0].hand.size)
     }
 
     @Test
@@ -184,12 +196,12 @@ class NetworkServiceTest {
         val game = checkNotNull(rootServiceHost.currentGame)
         val state = checkNotNull(game.currentState)
 
-        val selectedCard = state.players[state.currentPlayer].hand[0]
+        val selectedCard = state.players[0].hand[0]
         networkServiceHost.sendSelectedRegionCard(selectedCard)
-//        val selectedRegionCardMessage = SelectedRegionCardMessage(selectedCard.id)
-//        networkServiceHost.receiveSelectedRegionCard(selectedRegionCardMessage)
+        val selectedRegionCardMessage = SelectedRegionCardMessage(selectedCard.id)
+        networkServiceHost.receiveSelectedRegionCard(selectedRegionCardMessage)
 
-        assertEquals(3, state.players[state.currentPlayer].hand.size) // should be 2 if receive works
+        assertEquals(2, state.players[0].hand.size)
     }
 
     @Test
@@ -219,8 +231,8 @@ class NetworkServiceTest {
 
         val selectedCard = state.availableRegionCards[0]
         networkServiceHost.sendOnPhaseTwo(null, selectedCard)
-//        val phaseTwoMessage = PhaseTwoMessage(null, selectedCard.id)
-//        networkServiceHost.receiveOnPhaseTwo(phaseTwoMessage)
+        val phaseTwoMessage = PhaseTwoMessage(null, selectedCard.id)
+        networkServiceHost.receiveOnPhaseTwo(phaseTwoMessage)
 
         assertEquals(3, state.players[state.currentPlayer].hand.size)
     }
