@@ -229,6 +229,10 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
       if (game == rootService.currentGame && game.isOnlineGame && currentPlayer.type != PlayerType.REMOTE) {
         val client = checkNotNull(rootService.networkService.currentClient)
 
+          client.regionForMessage = regionCard
+
+          val regionCardForMessage = client.regionForMessage
+
         val sanctuaryCard = client.sanctuaryForMessage
         rootService.networkService.sendOnPhaseTwo(sanctuaryCard, regionCard)
 
