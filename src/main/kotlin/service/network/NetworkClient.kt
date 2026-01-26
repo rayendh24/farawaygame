@@ -63,6 +63,12 @@ class NetworkClient(clientName: String, server: String, secret: String,
         internal set
 
     /**
+     * value to store the selected RegionCard for the Phase 2 Message
+     */
+    var regionForMessage: RegionCard? = null
+        internal set
+
+    /**
      * Map to count the amount of sendSelectedStartingHand messages
      */
     internal val messageCounter = mutableMapOf<String, List<RegionCard>>()

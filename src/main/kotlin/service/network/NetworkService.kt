@@ -285,7 +285,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
       val availableCards = state.players.size + 1
         repeat(availableCards) {
             if (state.drawPileRegion.isNotEmpty()) {
-                state.availableRegionCards.add(state.drawPileRegion.removeFirst())
+                state.availableRegionCards.add(state.drawPileRegion.removeAt(0))
             }
         }
 
