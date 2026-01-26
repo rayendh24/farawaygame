@@ -112,7 +112,7 @@ class NetworkServiceTest {
             listOf(null, null),
             false
         )
-        guestClient.playerTypes = listOf(PlayerType.REMOTE, PlayerType.REMOTE)
+        guestClient.playerTypes = mutableListOf(PlayerType.REMOTE, PlayerType.REMOTE)
         networkServiceGuest.setConnectionState(ConnectionState.WAITING_FOR_INIT)
         networkServiceGuest.startJoinedGame(initMessage)
 
@@ -144,7 +144,7 @@ class NetworkServiceTest {
             listOf(null, null),
             true
         )
-        guestClient.playerTypes = listOf(PlayerType.REMOTE, PlayerType.REMOTE)
+        guestClient.playerTypes = mutableListOf(PlayerType.REMOTE, PlayerType.REMOTE)
         networkServiceGuest.setConnectionState(ConnectionState.WAITING_FOR_INIT)
         networkServiceGuest.startJoinedGame(initMessage)
 
@@ -176,7 +176,7 @@ class NetworkServiceTest {
             listOf(null, null),
             false
         )
-        guestClient.playerTypes = listOf(PlayerType.REMOTE, PlayerType.REMOTE)
+        guestClient.playerTypes = mutableListOf(PlayerType.REMOTE, PlayerType.REMOTE)
         networkServiceGuest.setConnectionState(ConnectionState.WAITING_FOR_INIT)
         networkServiceGuest.startJoinedGame(initMessage)
         networkServiceHost.setConnectionState(ConnectionState.PLAYING_SELECT_REGION_CARD)
@@ -209,7 +209,7 @@ class NetworkServiceTest {
             listOf(null, null),
             false
         )
-        guestClient.playerTypes = listOf(PlayerType.REMOTE, PlayerType.REMOTE)
+        guestClient.playerTypes = mutableListOf(PlayerType.REMOTE, PlayerType.REMOTE)
         networkServiceGuest.setConnectionState(ConnectionState.WAITING_FOR_INIT)
         networkServiceGuest.startJoinedGame(initMessage)
         networkServiceHost.setConnectionState(ConnectionState.PLAYING_PHASE_TWO)
