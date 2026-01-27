@@ -217,7 +217,7 @@ class FarAwayScene(
     /**
      * The GridPane containing all sanctuary Cards.
      */
-    private var sanctuaryGrid = GridPane<CardView>(
+    private val sanctuaryGrid = GridPane<CardView>(
         posX = 70,
         posY = 274,
         rows = 0,
@@ -260,7 +260,7 @@ class FarAwayScene(
     /**
      * The GridPane containing all region Cards.
      */
-    private var regionGrid = GridPane<CardView>(
+    private val regionGrid = GridPane<CardView>(
         posX = 70,
         posY = 274,
         rows = 0,
@@ -606,15 +606,7 @@ class FarAwayScene(
         height = 206,
     )
 
-    /**
-     * Function to highlight the selected Player and blur all others
-     */
-    private fun highlightSelectedPlayer(activeButton: Button) {
-        playerButtons.forEach { it.opacity = 0.3 }
 
-        activeButton.opacity = 1.0
-
-    }
 
 
     private val playerButtons = listOf(
@@ -684,72 +676,6 @@ class FarAwayScene(
             setSpeed(2.0)
         }
     }
-
-
-    private fun performNextMove() {
-        val game = checkNotNull(rootService.currentGame)
-        val state = checkNotNull(game.currentState)
-        val currentPlayer = state.players[state.currentPlayer % state.players.size]
-
-        if (currentPlayer.type == PlayerType.BOT) {
-            // just having one bot move scheduled
-            if (isBotMoveScheduled) return
-
-            if (simulationSpeed == 0.0) {
-                performBotMoveOnUnpause = true
-                actionButton.text = "PAUSE"
-                actionButton.isDisabled = true
-                return
-            }
-
-            performBotMoveOnUnpause = false
-
-            actionButton.isDisabled = false
-            actionButton.text = "BOT MOVE"
-
-            isBotMoveScheduled = true
-
-            val delay = tools.aqua.bgw.animation.DelayAnimation(duration = endTurnDelay).apply {
-                onFinished = {
-                    isBotMoveScheduled = false
-                    if (simulationSpeed > 0.0) {
-                        rootService.botService.processBotAction()
-                    } else {
-                        performBotMoveOnUnpause = true
-                    }
-                }
-            }
-
-            playAnimation(delay)
-
-        }
-    }
-
-    private fun setSpeed(speedValues: Double) {
-        val game = checkNotNull(rootService.currentGame)
-        val state = checkNotNull(game.currentState)
-
-        simulationSpeed = speedValues
-
-        val currentPlayer = state.players[state.currentPlayer % state.players.size]
-
-        if(currentPlayer.type == PlayerType.BOT){
-            if(simulationSpeed == 0.0){
-                actionButton.text = "PAUSED (BOT TURN)"
-                actionButton.isDisabled = true
-            }
-            else{
-                actionButton.text = "BOT MOVE"
-            }
-        }
-
-        if (simulationSpeed > 0.0 && performBotMoveOnUnpause) {
-            performBotMoveOnUnpause = false
-            performNextMove()
-        }
-
-    }
-
 
     init {
         opacity = 0.7
@@ -924,6 +850,83 @@ class FarAwayScene(
 
 
     }
+
+    /**
+     * Function to highlight the selected Player and blur all others
+     */
+    private fun highlightSelectedPlayer(activeButton: Button) {
+        playerButtons.forEach { it.opacity = 0.3 }
+
+        activeButton.opacity = 1.0
+
+    }
+
+    private fun performNextMove() {
+        val game = checkNotNull(rootService.currentGame)
+        val state = checkNotNull(game.currentState)
+        val currentPlayer = state.players[state.currentPlayer % state.players.size]
+
+        if (currentPlayer.type == PlayerType.BOT) {
+            // just having one bot move scheduled
+            if (isBotMoveScheduled) return
+
+            if (simulationSpeed == 0.0) {
+                performBotMoveOnUnpause = true
+                actionButton.text = "PAUSE"
+                actionButton.isDisabled = true
+                return
+            }
+
+            performBotMoveOnUnpause = false
+
+            actionButton.isDisabled = false
+            actionButton.text = "BOT MOVE"
+
+            isBotMoveScheduled = true
+
+            val delay = tools.aqua.bgw.animation.DelayAnimation(duration = endTurnDelay).apply {
+                onFinished = {
+                    isBotMoveScheduled = false
+                    if (simulationSpeed > 0.0) {
+                        rootService.botService.processBotAction()
+                    } else {
+                        performBotMoveOnUnpause = true
+                    }
+                }
+            }
+
+            playAnimation(delay)
+
+        }
+    }
+
+    private fun setSpeed(speedValues: Double) {
+        val game = checkNotNull(rootService.currentGame)
+        val state = checkNotNull(game.currentState)
+
+        simulationSpeed = speedValues
+
+        val currentPlayer = state.players[state.currentPlayer % state.players.size]
+
+        if(currentPlayer.type == PlayerType.BOT){
+            if(simulationSpeed == 0.0){
+                actionButton.text = "PAUSED (BOT TURN)"
+                actionButton.isDisabled = true
+            }
+            else{
+                actionButton.text = "BOT MOVE"
+            }
+        }
+
+        if (simulationSpeed > 0.0 && performBotMoveOnUnpause) {
+            performBotMoveOnUnpause = false
+            performNextMove()
+        }
+
+    }
+
+
+
 
     private fun openStackOverlay(
         title: String,
@@ -1634,7 +1637,7 @@ class FarAwayScene(
     private fun loadCompleteUI() {
         val game = checkNotNull(rootService.currentGame)
         val state = checkNotNull(game.currentState)
-        val currentPlayer = state.players[state.currentPlayer % state.players.size]
+        // val currentPlayer = state.players[state.currentPlayer % state.players.size]
 
         selectedCards.clear()
         actionButton.isDisabled = true
