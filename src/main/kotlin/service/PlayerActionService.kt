@@ -209,7 +209,7 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
       val game = checkNotNull(rootService.currentGame) { "Game is not initialized yet!" }
       val currentState = checkNotNull(game.currentState) { "There is no game running!" }
       // check, this is not the last round:
-      if (currentState.currentRound == 8) {
+      if (currentState.currentRound == 8 && !game.isOnlineGame) {
         rootService.gameService.endTurn()
         return
       }
@@ -234,7 +234,7 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
           val regionCardForMessage = client.regionForMessage
 
         val sanctuaryCard = client.sanctuaryForMessage
-        rootService.networkService.sendOnPhaseTwo(sanctuaryCard, regionCard)
+        rootService.networkService.sendOnPhaseTwo(sanctuaryCard, regionCardForMessage)
 
         client.sanctuaryForMessage = null
       }

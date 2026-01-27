@@ -487,30 +487,43 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
      *
      *  @throws IllegalStateException if [connectionState] != [ConnectionState.PLAYING_PHASE_TWO]
      */
-    fun sendOnPhaseTwo(sanctuaryCard: SanctuaryCard?, regionCard: RegionCard) {
+    fun sendOnPhaseTwo(sanctuaryCard: SanctuaryCard?, regionCard: RegionCard?) {
       logger.info(
         "sendOnPhaseTwo called by player={}, sanctuaryCardId={}, regionCardId={}",
         currentClient?.playerName,
         sanctuaryCard?.id,
-        regionCard.id
+        regionCard?.id
       )
       require(connectionState == ConnectionState.PLAYING_PHASE_TWO) {
         "Cant send if it is not your turn."
       }
 
+        val game = checkNotNull(rootService.currentGame)
+        val state = checkNotNull(game.currentState)
       val client = checkNotNull(currentClient) { "Client was null" }
+        val last = state.players.all {it.playedRegionCards.size == 8}
 
       if (sanctuaryCard != null) {
-        val message = PhaseTwoMessage(sanctuaryCard.id, regionCard.id)
-        client.sendGameActionMessage(message)
-      } else {
-        val message = PhaseTwoMessage(null, regionCard.id)
+          if (regionCard == null && last){
+              val message = PhaseTwoMessage(sanctuaryCard.id, null)
+              client.sendGameActionMessage(message)
+          } else {
+              val message = PhaseTwoMessage(sanctuaryCard.id, regionCard?.id)
+              client.sendGameActionMessage(message)
+          }
+      } else if(regionCard != null) {
+          val message = PhaseTwoMessage(null, regionCard.id)
+          client.sendGameActionMessage(message)
+      } else{
+          if (last) {
+              val message = PhaseTwoMessage(null, null)
+              client.sendGameActionMessage(message)
+          }
         logger.debug(
           "Sending PhaseTwoMessage: sanctuaryCardId={}, regionCardId={}",
           sanctuaryCard?.id,
-          regionCard.id
+          regionCard?.id
         )
-        client.sendGameActionMessage(message)
       }
       setConnectionState(ConnectionState.PLAYING_WAITING_FOR_OPPONENT)
       logger.info(
@@ -541,16 +554,27 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
       val game = checkNotNull(rootService.currentGame)
       val state = checkNotNull(game.currentState)
       val currentPlayer = state.players[state.currentPlayer % state.players.size]
+        val last = state.players.all {it.playedRegionCards.size == 8}
 
-      val cardMapper = idToEntity()
-
-      val regionCard = cardMapper[message.selectedRegionCard] as RegionCard
+        val cardMapper = idToEntity()
 
       if (message.selectedSanctuaryCard != null) {
         val sanctuaryCard = cardMapper[message.selectedSanctuaryCard] as SanctuaryCard
         rootService.playerActionService.selectSanctuaryCard(sanctuaryCard)
       }
-      rootService.playerActionService.selectRegionCard(regionCard)
+
+        if (message.selectedRegionCard != null) {
+            val regionCard = cardMapper[message.selectedRegionCard] as RegionCard
+            rootService.playerActionService.selectRegionCard(regionCard)
+        } else if(last){
+            rootService.gameService.endTurn()
+        }
+
+        if (rootService.currentGame == null) {
+            client.disconnect()
+            setConnectionState(ConnectionState.DISCONNECTED)
+            return
+        }
 
       val nextPlayer = state.players[state.currentPlayer % state.players.size]
       if (nextPlayer.name == client.playerName && state.phase == Phase.SELECT_CARDS) {
