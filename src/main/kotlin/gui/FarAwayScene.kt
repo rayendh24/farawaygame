@@ -334,7 +334,7 @@ class FarAwayScene(
     private val selectableAreaText = Label(
         posX = 500,
         posY = 217,
-        width = 263,
+        width = 300,
         height = 24,
         text = "",
         font = Font(
@@ -818,62 +818,72 @@ class FarAwayScene(
                 val state = checkNotNull(game.currentState)
                 val currentPlayerIndex = state.currentPlayer % state.players.size
 
-                if (index < state.players.size && index != currentPlayerIndex) {
+                if (index < state.players.size) {
 
-                    val selectedPlayer = state.players[index]
+                    val clickedPlayer = state.players[index]
 
-                    playerInventoryOverlay.isVisible = true
-                    playerStoryText.isVisible = true
-                    playerSanctuariesText.isVisible = true
-                    playerHandCardsText.isVisible = true
-                    highlightSelectedPlayer(button)
-
-                    val visibleCardsInView = getVisiblePlayedCard(selectedPlayer, state)
-
-                    fillAreaWithCards(
-                        overlayStoryView,
-                        visibleCardsInView,
-                        186,
-                        186,
-                        27,
-                        0,
-                        0,
-                        0,
-                        8
-                    ) { _, _ ->
+                    val isClickable = if(game.isOnlineGame){
+                        clickedPlayer.type == PlayerType.REMOTE
+                    }else{
+                        index != currentPlayerIndex
                     }
 
-                    fillAreaWithCards(
-                        overlaySanctuaryView,
-                        selectedPlayer.playedSanctuaryCards,
-                        125,
-                        192,
-                        27,
-                        0,
-                        0,
-                        0,
-                        8
-                    ) { _, _ ->
-                    }
+                    if(isClickable){
 
-                    val advanceModeCards = if (state.phase == Phase.SELECT_STARTING_HAND) {
-                        emptyList()
-                    } else {
-                        getVisibleHandCards(selectedPlayer, state)
-                    }
+                        val selectedPlayer = state.players[index]
+                        playerInventoryOverlay.isVisible = true
+                        playerStoryText.isVisible = true
+                        playerSanctuariesText.isVisible = true
+                        playerHandCardsText.isVisible = true
+                        highlightSelectedPlayer(button)
+
+                        val visibleCardsInView = getVisiblePlayedCard(selectedPlayer, state)
+
+                        fillAreaWithCards(
+                            overlayStoryView,
+                            visibleCardsInView,
+                            186,
+                            186,
+                            27,
+                            0,
+                            0,
+                            0,
+                            8
+                        ) { _, _ ->
+                        }
+
+                        fillAreaWithCards(
+                            overlaySanctuaryView,
+                            selectedPlayer.playedSanctuaryCards,
+                            125,
+                            192,
+                            27,
+                            0,
+                            0,
+                            0,
+                            8
+                        ) { _, _ ->
+                        }
+
+                        val advanceModeCards = if (state.phase == Phase.SELECT_STARTING_HAND) {
+                            emptyList()
+                        } else {
+                            getVisibleHandCards(selectedPlayer, state)
+                        }
 
 
-                    fillAreaWithCards(
-                        overlayPlayerHandView,
-                        advanceModeCards,
-                        186,
-                        186,
-                        27,
-                        0,
-                        0,
-                        0,
-                        3
-                    ) { _, _ ->
+                        fillAreaWithCards(
+                            overlayPlayerHandView,
+                            advanceModeCards,
+                            186,
+                            186,
+                            27,
+                            0,
+                            0,
+                            0,
+                            3
+                        ) { _, _ ->
+                        }
                     }
                 }
             }
@@ -1009,6 +1019,24 @@ class FarAwayScene(
             areaPane.add(cardView)
         }
     }
+
+
+    private fun getLocalBotPlayer(state: GameState): Player{
+        val game = checkNotNull(rootService.currentGame)
+        if(game.isOnlineGame){
+            for(player in state.players){
+                if(player.type == PlayerType.LOCAL){
+                    return player
+                }
+                if(player.type == PlayerType.BOT){
+                    return player
+                }
+            }
+        }
+
+        return state.players[state.currentPlayer % state.players.size]
+    }
+
 
     private fun getVisiblePlayedCard(player: Player, state: GameState): List<RegionCard> {
         val playedCard = player.playedRegionCards
@@ -1299,8 +1327,7 @@ class FarAwayScene(
         val game = checkNotNull(rootService.currentGame)
         val state = checkNotNull(game.currentState)
 
-        val currentPlayer =
-            state.players[state.currentPlayer % state.players.size]
+        val currentPlayer = getLocalBotPlayer(state)
 
         fillAreaWithCards(
             handCardsView,
@@ -1321,8 +1348,7 @@ class FarAwayScene(
         val game = checkNotNull(rootService.currentGame)
         val state = checkNotNull(game.currentState)
 
-        val currentPlayer =
-            state.players[state.currentPlayer % state.players.size]
+        val currentPlayer = getLocalBotPlayer(state)
 
         fillAreaWithCards(
             storyView,
@@ -1364,6 +1390,12 @@ class FarAwayScene(
                 label.posY = button.posY + 105
 
                 label.text = player.name
+
+                if(game.isOnlineGame && (player.type == PlayerType.LOCAL || player.type == PlayerType.BOT)){
+                    label.text = "YOU"
+                }else{
+                    label.text = player.name
+                }
 
                 val avatarIndex = sortedNames.indexOf(player.name.trim()) + 1
 
@@ -1460,7 +1492,7 @@ class FarAwayScene(
         val state = checkNotNull(game.currentState)
 
         val currentPlayer = state.players[state.currentPlayer % state.players.size]
-        return currentPlayer.type == PlayerType.LOCAL
+        return currentPlayer.type == PlayerType.LOCAL || currentPlayer.type == PlayerType.BOT
     }
 
 
@@ -1504,8 +1536,6 @@ class FarAwayScene(
     override fun refreshAfterEndTurn() {
         val game = checkNotNull(rootService.currentGame)
         val state = checkNotNull(game.currentState)
-        val currentPlayer =
-            state.players[state.currentPlayer % state.players.size]
 
         selectedCards.clear()
 
@@ -1518,19 +1548,25 @@ class FarAwayScene(
             updateMiddleSection()
             actionButton.isDisabled = false
         } else {
-            handCardsView.clear()
-            selectableCardArea.clear()
+            if(game.isOnlineGame && state.phase != Phase.SELECT_STARTING_HAND){
+                updateHandcards()
+            }else{
+                handCardsView.clear()
+            }
+
+            updateMiddleSection()
+
             selectableAreaText.text = "WAITING FOR OTHER PLAYERS"
             actionButton.isDisabled = true
         }
 
         updateStory()
 
-        showPlayerSanctuaryArea(currentPlayer.playedSanctuaryCards)
+        val viewingPlayer = getLocalBotPlayer(state)
+
+        showPlayerSanctuaryArea(viewingPlayer.playedSanctuaryCards)
 
         updateButtons()
-
-        updateMiddleSection()
 
         updatePlayerHead()
 
@@ -1610,7 +1646,10 @@ class FarAwayScene(
         updatePlayerHead()
 
         updateStory()
-        showPlayerSanctuaryArea(currentPlayer.playedSanctuaryCards)
+
+        val viewingPlayer = getLocalBotPlayer(state)
+
+        showPlayerSanctuaryArea(viewingPlayer.playedSanctuaryCards)
 
         if (state.phase != Phase.SELECT_STARTING_HAND) {
             updateHandcards()
@@ -1682,14 +1721,15 @@ class FarAwayScene(
     override fun refreshAfterSelectSanctuaryCard(sanctuaryCard: SanctuaryCard) {
         val game = checkNotNull(rootService.currentGame)
         val state = checkNotNull(game.currentState)
-        val currentPlayer =
-            state.players[state.currentPlayer % state.players.size]
+
 
         selectedCards.clear()
         actionButton.isDisabled = true
         updateButtons()
 
-        showPlayerSanctuaryArea(currentPlayer.playedSanctuaryCards)
+        val viewingPlayer = getLocalBotPlayer(state)
+
+        showPlayerSanctuaryArea(viewingPlayer.playedSanctuaryCards)
 
         updateSanctuaryStackView(state.drawPileSanctuary, sanctuaryStack)
 
