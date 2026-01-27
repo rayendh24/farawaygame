@@ -253,7 +253,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         "Tried to start a game without being in a lobby"
       }
       val client = checkNotNull(currentClient) { "Client is null" }
-      val clientType = checkNotNull(client.playerTypes) { "Client has no type assigned" }
+      val clientType = client.playerTypes
       val clientBotDifficulty = client.botDifficulty
 
       val game = FarawayGame()
@@ -622,7 +622,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
     private fun updateAfterSelectHand(){
         val game = checkNotNull(rootService.currentGame)
         val state = checkNotNull(game.currentState)
-        val client = checkNotNull(rootService.networkService.currentClient)
+        val client = checkNotNull(currentClient)
 
         val allPlayers = state.players.all {it.hand.size == 3}
 

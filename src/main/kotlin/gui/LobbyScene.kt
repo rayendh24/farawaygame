@@ -213,12 +213,17 @@ class LobbyScene(
                     botDifficulties[id] = v.state
                     if (botDifficulties[id] != 0) {
                         playerTypes[id] = PlayerType.BOT
-                        val client = checkNotNull(app.rootService.networkService.currentClient)
-                        client.botDifficulty = botDifficulties[id]
-                    } else {
+                        if(networkMode){
+                            val client = checkNotNull(app.rootService.networkService.currentClient)
+                            client.botDifficulty = botDifficulties[id]
+                        }
+                    }else{
                         playerTypes[id] = PlayerType.LOCAL
-                        val client = checkNotNull(app.rootService.networkService.currentClient)
-                        client.botDifficulty = null
+
+                        if(networkMode){
+                            val client = checkNotNull(app.rootService.networkService.currentClient)
+                            client.botDifficulty = null
+                        }
                     }
                 }
             }
@@ -381,7 +386,7 @@ class LobbyScene(
 
         val currentNames = playerNames.map { it.trim() }
 
-        val sortedName = currentNames.filter { it.isNotBlank() }.sorted()
+        // val sortedName = currentNames.filter { it.isNotBlank() }.sorted()
 
         playerSetupViews.forEachIndexed { index, view ->
             view.isVisible = index < playerCount
@@ -414,11 +419,11 @@ class LobbyScene(
                 val fullName = playerNames[index]
                 val name = fullName.trim()
 
-                val avatarIndex = if (name.isNotBlank()) {
-                    sortedName.indexOf(name) + 1
-                } else {
-                    index + 1
-                }
+//                val avatarIndex = if (name.isNotBlank()) {
+//                    sortedName.indexOf(name) + 1
+//                } else {
+//                    index + 1
+//                }
             }
         }
     }

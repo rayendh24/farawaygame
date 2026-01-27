@@ -28,7 +28,7 @@ class ExclusiveButtonGroup(
     spacing: Number,
     val imagePaths: List<String>,
     initialSelectedIndex: Int,
-    app: FarawayApplication
+    // app: FarawayApplication
 ) :
     Pane<Label>(
         posX = posX,

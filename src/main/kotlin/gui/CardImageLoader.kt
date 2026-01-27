@@ -6,10 +6,6 @@ import tools.aqua.bgw.visual.ColorVisual
 import tools.aqua.bgw.visual.ImageVisual
 import tools.aqua.bgw.visual.Visual
 
-//TODO: anpassen an die Karten von Faraway - vllt zwei verschiedene ImageLoader für RegionCards und SanctuaryCards
-
-
-
 /**
  * This class handles loading the images of [RegionCard]s and [SanctuaryCard]s
  */

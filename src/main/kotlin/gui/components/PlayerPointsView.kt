@@ -32,6 +32,17 @@ class PlayerPointsView(
         height = 890,
     ) {
 
+     val playerName = Label(
+        posX = -89,
+        posY = 0,
+        width = width,
+        height = 89,
+        text = "name",
+        font = Font(size = 52, color = Color(0x664282), fontWeight = Font.FontWeight.BOLD),
+    ).apply {
+        isVisible = false
+    }
+
     private val scoreRound1 = Label(
         posX = 0,
         posY = 0,
@@ -122,7 +133,7 @@ class PlayerPointsView(
 
     private val totalScore = Label(
         posX = 0,
-        posY = 8*89,
+        posY = 9*89,
         width = width,
         height = 89,
         text = "0",
@@ -133,7 +144,7 @@ class PlayerPointsView(
 
     private val scoreSanctuary = Label(
         posX = 0,
-        posY = 9*89,
+        posY = 8*89,
         width = width,
         height = 89,
         text = "0",

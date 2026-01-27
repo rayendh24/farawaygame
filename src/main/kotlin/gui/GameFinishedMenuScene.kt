@@ -23,15 +23,73 @@ class GameFinishedMenuScene(
     private val app: FarawayApplication, private val rootService: RootService
 ) : MenuScene(background = ColorVisual(255, 255, 255)), Refreshable {
 
+    private val rowColorDark = Color(0xEB5C20)
+    private val rowColorLight = Color(0xF6C6A5)
 
-    private val paneWidth = 572
+    private val columns = 6
+    private val columnWidth = 90
+    private val headerHeight = 15
+    private val rowHeight = 86
+    private val spacing = 8
+
+    private val rowLabels = listOf(
+        "1", "2", "3", "4", "5", "6", "7", "8"
+    )
     private val paneHeight = 890
+
+    private val playerNameLabels = List(6) { index ->
+        Label(
+            posX = index * (columnWidth + spacing),
+            posY = -25,
+            width = columnWidth,
+            height = headerHeight +25,
+            font = Font(size = 16, color = Color.WHITE, fontWeight = Font.FontWeight.BOLD),
+            visual = ColorVisual(Color(0xEB5C20)).apply {
+                style.borderRadius = BorderRadius.SMALL
+            }
+        )
+    }
+
+    private val scoreColumnBackgrounds = List(6) { index ->
+        Label(
+            posX = index * (columnWidth + spacing),
+            posY = headerHeight + spacing,
+            width = columnWidth,
+            height = paneHeight - headerHeight,
+            visual = ColorVisual(Color(0xF6C6A5)).apply {
+                style.borderRadius = BorderRadius.MEDIUM
+                transparency = 0.85
+            }
+        )
+    }
+
+    private val roundLabels = rowLabels.mapIndexed { index, text ->
+        Label(
+            posX = -60,
+            posY = headerHeight + spacing + index * 90,
+            width = 50,
+            height = rowHeight,
+            font = Font(size = 52, color = (Color(0xEB5C20)), fontWeight = Font.FontWeight.BOLD),
+            text = text
+        )
+    }
 
     private val contentPane = Pane<StaticComponentView<*>>(
         posX = 704,
         posY = 141,
-        width = paneWidth,
-        height = paneHeight,
+        width = columns * (columnWidth + spacing),
+        height = paneHeight
+    )
+
+    private val tableBackground = Label(
+        posX = -70,
+        posY = -80,
+        width = columns * (columnWidth + spacing) + 140,
+        height = paneHeight + 100,
+        visual = ColorVisual(Color(0x4E2A5A)).apply {   // purple
+            style.borderRadius = BorderRadius.LARGE
+            transparency = 0.85
+        }
     )
 
     private val backgroundImage = Label(
@@ -111,39 +169,21 @@ class GameFinishedMenuScene(
         ).apply {
             style.borderRadius = BorderRadius.MEDIUM
         },
-    )
+    ).apply {
+        onMouseClicked = {
+            app.showMenuScene(app.newGameMenuScene)
+        }
+    }
 
 
-    private val scoreSheetBackground = Label(
-        width = 632,
-        height = 992,
-        posX = 654,
-        posY = 49,
-        visual = ColorVisual(Color(0x664282))
-            .apply {
-                style.borderRadius = BorderRadius.LARGE
-                transparency = 0.9
-            },
-    )
 
-    private val scoreSheet = Label(
-        width = 612,
-        height = 972,
-        posX = 664,
-        posY = 59,
-        visual = ImageVisual("scoreSheet.png")
-    )
 
 
     private val allTotalScores = List(6) { index ->
-        val spacing = 8
-        val width = 89
-        val distance = width + spacing
-
         PlayerPointsView(
-            posX = distance * index,
-            posY = 0,
-            width = 89,
+            posX = index * (columnWidth + spacing),
+            posY = headerHeight + spacing,
+            width = columnWidth,
             playerId = index,
             app = app
         )
@@ -153,37 +193,40 @@ class GameFinishedMenuScene(
     init {
         addComponents(
             backgroundImage,
-            scoreSheetBackground,
             backToMenuButton,
             winnerLabelLeft,
             winnerLabelRight,
             winnerTextLeft,
             winnerTextRight,
-            winnerPlayerRight,
             winnerPlayerLeft,
-            scoreSheet,
-
-            contentPane,
+            winnerPlayerRight,
+            contentPane
         )
-        contentPane.addAll(allTotalScores)
-    }
 
+        contentPane.add(tableBackground)
+        contentPane.addAll(scoreColumnBackgrounds)
+        contentPane.addAll(playerNameLabels)
+        contentPane.addAll(allTotalScores)
+        contentPane.addAll(roundLabels)
+    }
 
     /**
      * Refreshes the according to the winner
      * @param winner the [Player] with the highest points
      */
     override fun refreshAfterEndGame(winner: Player?) {
-        val game = checkNotNull(rootService.currentGame)
-        val state = checkNotNull(game.currentState)
+        val state = checkNotNull(rootService.currentGame?.currentState)
 
         state.players.forEachIndexed { index, player ->
-            val scoreList = rootService.gameService.calculateScoreBreakdown(player)
-            allTotalScores[index].setScores(scoreList)
+            playerNameLabels[index].text = player.name
+            allTotalScores[index].setScores(
+                rootService.gameService.calculateScoreBreakdown(player)
+            )
         }
-        if (winner != null) {
-            winnerPlayerLeft.text = winner.name
-            winnerPlayerRight.text = winner.name
+
+        winner?.let {
+            winnerPlayerLeft.text = it.name
+            winnerPlayerRight.text = it.name
         }
     }
 
