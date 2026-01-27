@@ -386,7 +386,7 @@ class LobbyScene(
 
         val currentNames = playerNames.map { it.trim() }
 
-        val sortedName = currentNames.filter { it.isNotBlank() }.sorted()
+        // val sortedName = currentNames.filter { it.isNotBlank() }.sorted()
 
         playerSetupViews.forEachIndexed { index, view ->
             view.isVisible = index < playerCount
@@ -419,11 +419,11 @@ class LobbyScene(
                 val fullName = playerNames[index]
                 val name = fullName.trim()
 
-                val avatarIndex = if (name.isNotBlank()) {
-                    sortedName.indexOf(name) + 1
-                } else {
-                    index + 1
-                }
+//                val avatarIndex = if (name.isNotBlank()) {
+//                    sortedName.indexOf(name) + 1
+//                } else {
+//                    index + 1
+//                }
             }
         }
     }
