@@ -169,7 +169,11 @@ class GameFinishedMenuScene(
         ).apply {
             style.borderRadius = BorderRadius.MEDIUM
         },
-    )
+    ).apply {
+        onMouseClicked = {
+            app.showMenuScene(app.newGameMenuScene)
+        }
+    }
 
 
 
