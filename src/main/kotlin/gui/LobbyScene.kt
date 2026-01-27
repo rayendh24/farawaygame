@@ -384,7 +384,7 @@ class LobbyScene(
 
     private fun updatePlayerSetupViews() {
 
-        val currentNames = playerNames.map { it.trim() }
+//        val currentNames = playerNames.map { it.trim() }
 
         // val sortedName = currentNames.filter { it.isNotBlank() }.sorted()
 

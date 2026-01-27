@@ -23,8 +23,8 @@ class GameFinishedMenuScene(
     private val app: FarawayApplication, private val rootService: RootService
 ) : MenuScene(background = ColorVisual(255, 255, 255)), Refreshable {
 
-    private val rowColorDark = Color(0xEB5C20)
-    private val rowColorLight = Color(0xF6C6A5)
+//    private val rowColorDark = Color(0xEB5C20)
+//    private val rowColorLight = Color(0xF6C6A5)
 
     private val columns = 6
     private val columnWidth = 90
