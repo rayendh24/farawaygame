@@ -1,12 +1,13 @@
 package service.network
 
+import edu.udo.cs.sopra.ntf.*
 import service.RootService
 import kotlin.test.*
 import entity.*
 import java.util.UUID
 
 /**
- * Class that provides test cases for [NetworkService]. It will connect to SoPra BGW-Net server twice
+ * Class that provides test cases for [NetworkService]. It will connect to Sopra BGW-Net server twice
  * and send messages through that server.
  */
 class NetworkServiceTest {
@@ -50,9 +51,6 @@ class NetworkServiceTest {
             sessionID,
             "Guest"
         )
-        waitForCondition(5000) {
-            networkServiceHost.currentClient != null && networkServiceGuest.currentClient != null
-        }
         hostClient = checkNotNull(networkServiceHost.currentClient)
         guestClient = checkNotNull(networkServiceGuest.currentClient)
     }
@@ -62,15 +60,25 @@ class NetworkServiceTest {
      */
     private fun initGames(isAdvanced: Boolean) {
         initConnections()
-        waitForCondition { networkServiceHost.connectionState == ConnectionState.WAITING_FOR_GUESTS }
+        networkServiceHost.setConnectionState(ConnectionState.WAITING_FOR_GUESTS)
         networkServiceHost.startHostedGame(
             listOf("Host", "Guest"),
-            listOf(PlayerType.LOCAL, PlayerType.REMOTE),
+            listOf(PlayerType.REMOTE, PlayerType.REMOTE),
             listOf(null, null),
             isAdvanced
         )
-        waitForCondition { networkServiceGuest.connectionState == ConnectionState.WAITING_FOR_INIT }
-        waitForCondition { rootServiceGuest.currentGame != null }
+        val game = checkNotNull(rootServiceHost.currentGame)
+        val state = checkNotNull(game.currentState)
+
+        guestClient.playerTypes = mutableListOf(PlayerType.REMOTE, PlayerType.REMOTE)
+        networkServiceGuest.setConnectionState(ConnectionState.WAITING_FOR_INIT)
+        val initMessage = InitMessage(
+            players = state.players.map { player -> player.name to player.hand.map { it.id } },
+            drawStack = state.availableRegionCards.map { it.id } + state.drawPileRegion.map { it.id },
+            sanctuaryStack = state.drawPileSanctuary.map { it.id },
+            isAdvanced
+        )
+        networkServiceGuest.startJoinedGame(initMessage)
     }
 
     /**
@@ -83,8 +91,22 @@ class NetworkServiceTest {
         assertNotNull(hostClient)
         assertNotNull(guestClient)
         assertNotEquals(hostClient, guestClient)
-        assertEquals(ConnectionState.WAITING_FOR_HOST_CONFIRMATION, networkServiceHost.connectionState)
         assertEquals(ConnectionState.WAITING_FOR_JOIN_CONFIRMATION, networkServiceGuest.connectionState)
+        assertEquals(ConnectionState.WAITING_FOR_GUESTS, networkServiceHost.connectionState)
+    }
+
+    /**
+     * Tests if [NetworkService.hostGame] and [NetworkService.joinGame] fails if they are already connected to a game
+     */
+    @Test
+    fun hostGameAndJoinGameFailsIfAlreadyConnected() {
+        networkServiceHost.setConnectionState(ConnectionState.CONNECTED)
+        networkServiceGuest.setConnectionState(ConnectionState.CONNECTED)
+
+        assertFailsWith<IllegalStateException> {
+            networkServiceHost.hostGame(NETWORK_SERVER, NETWORK_SECRET, "testID", "Host")
+            networkServiceGuest.joinGame(NETWORK_SERVER, NETWORK_SECRET, "testID", "Guest")
+        }
     }
 
     /**
@@ -126,20 +148,50 @@ class NetworkServiceTest {
         val guestGame = assertNotNull(rootServiceGuest.currentGame)
         val guestState = checkNotNull(guestGame.currentState)
 
-        hostState.players[0].hand.removeAt(4)
-        hostState.players[0].hand.removeAt(3)
-        guestState.players[1].hand.removeAt(4)
-        guestState.players[1].hand.removeAt(3)
-        networkServiceHost.sendSelectedStartingHand(hostState.players[0].hand)
-        networkServiceGuest.sendSelectedStartingHand(guestState.players[1].hand)
-        waitForCondition { guestState.players[0].hand.size == 3 && hostState.players[1].hand.size == 3 }
+        val hostSelectedCards = hostState.players[0].hand.take(3)
+        networkServiceHost.sendSelectedStartingHand(hostSelectedCards)
+        networkServiceGuest.sendSelectedStartingHand(hostSelectedCards)
+        val selectedStartingHandMessage1 = SelectedStartingHandMessage(hostSelectedCards.map { it.id })
+        networkServiceHost.receiveSelectedStartingHand(selectedStartingHandMessage1, "Host")
+        networkServiceGuest.receiveSelectedStartingHand(selectedStartingHandMessage1, "Host")
 
+        val guestSelectedCards = guestState.players[1].hand.take(3)
+        networkServiceGuest.sendSelectedStartingHand(guestSelectedCards)
+        networkServiceHost.sendSelectedStartingHand(guestSelectedCards)
+        val selectedStartingHandMessage2 = SelectedStartingHandMessage(guestSelectedCards.map { it.id })
+        networkServiceGuest.receiveSelectedStartingHand(selectedStartingHandMessage2, "Guest")
+        networkServiceHost.receiveSelectedStartingHand(selectedStartingHandMessage2, "Guest")
+
+        assertEquals(3, hostState.players[0].hand.size)
         val hostP1Hand = hostState.players[0].hand.map { it.id }.toList()
         val guestP1Hand = guestState.players[0].hand.map { it.id }.toList()
         assertEquals(hostP1Hand, guestP1Hand)
+        assertEquals(3, hostState.players[1].hand.size)
         val hostP2Hand = hostState.players[1].hand.map { it.id }.toList()
         val guestP2Hand = guestState.players[1].hand.map { it.id }.toList()
         assertEquals(hostP2Hand, guestP2Hand)
+    }
+
+    /**
+     * Tests if [NetworkService.sendSelectedStartingHand] fails when in the wrong state
+     */
+    @Test
+    fun sendSelectedStartingHandFailsInWrongState() {
+        initGames(true)
+
+        val hostGame = checkNotNull(rootServiceHost.currentGame)
+        val hostState = checkNotNull(hostGame.currentState)
+        val guestGame = assertNotNull(rootServiceGuest.currentGame)
+        val guestState = checkNotNull(guestGame.currentState)
+
+        networkServiceHost.setConnectionState(ConnectionState.PLAYING_SELECT_REGION_CARD)
+        val selectedCards = hostState.players[0].hand.take(3)
+        assertFailsWith<IllegalArgumentException> {
+            networkServiceHost.sendSelectedStartingHand(selectedCards)
+            networkServiceGuest.sendSelectedStartingHand(selectedCards)
+        }
+        assertEquals(5, hostState.players[0].hand.size)
+        assertEquals(5, guestState.players[0].hand.size)
     }
 
     /**
@@ -154,19 +206,43 @@ class NetworkServiceTest {
         val guestGame = assertNotNull(rootServiceGuest.currentGame)
         val guestState = checkNotNull(guestGame.currentState)
 
-        val hostSelectedCard = hostState.players[0].hand.removeFirst()
-        val guestSelectedCard = guestState.players[1].hand.removeFirst()
-        networkServiceHost.sendSelectedRegionCard(hostSelectedCard)
-        waitForCondition { networkServiceGuest.connectionState == ConnectionState.PLAYING_SELECT_REGION_CARD }
-        hostState.currentPlayer = 1
-        guestState.phase = Phase.SELECT_CARDS
-        networkServiceGuest.sendSelectedRegionCard(guestSelectedCard)
-        waitForCondition { networkServiceGuest.connectionState == ConnectionState.PLAYING_PHASE_TWO }
+        networkServiceHost.setConnectionState(ConnectionState.PLAYING_SELECT_REGION_CARD)
+        networkServiceGuest.setConnectionState(ConnectionState.PLAYING_SELECT_REGION_CARD)
+        val selectedCard = hostState.players[0].hand[0]
+        networkServiceHost.sendSelectedRegionCard(selectedCard)
+        networkServiceGuest.sendSelectedRegionCard(selectedCard)
+        val selectedRegionCardMessage = SelectedRegionCardMessage(selectedCard.id)
+        networkServiceHost.receiveSelectedRegionCard(selectedRegionCardMessage)
+        networkServiceGuest.receiveSelectedRegionCard(selectedRegionCardMessage)
 
         assertEquals(2, hostState.players[0].hand.size)
         val hostStateHand = hostState.players[0].hand.map { it.id }.toList()
         val guestStateHand = guestState.players[0].hand.map { it.id }.toList()
         assertEquals(hostStateHand, guestStateHand)
+    }
+
+    /**
+     * Tests if [NetworkService.sendSelectedRegionCard] fails when in the wrong state
+     */
+    @Test
+    fun sendSelectedRegionCardFailsInWrongState() {
+        initGames(false)
+
+        val hostGame = checkNotNull(rootServiceHost.currentGame)
+        val hostState = checkNotNull(hostGame.currentState)
+        val guestGame = assertNotNull(rootServiceGuest.currentGame)
+        val guestState = checkNotNull(guestGame.currentState)
+
+        // wrong state
+        networkServiceHost.setConnectionState(ConnectionState.PLAYING_WAITING_FOR_OPPONENT)
+        networkServiceGuest.setConnectionState(ConnectionState.PLAYING_WAITING_FOR_OPPONENT)
+        val selectedCard = hostState.players[0].hand[0]
+        assertFailsWith<IllegalArgumentException> {
+            networkServiceHost.sendSelectedRegionCard(selectedCard)
+            networkServiceGuest.sendSelectedRegionCard(selectedCard)
+        }
+        assertEquals(3, hostState.players[0].hand.size)
+        assertEquals(3, guestState.players[0].hand.size)
     }
 
     /**
@@ -181,61 +257,43 @@ class NetworkServiceTest {
         val guestGame = assertNotNull(rootServiceGuest.currentGame)
         val guestState = checkNotNull(guestGame.currentState)
 
-        // fake setup
         hostState.players[0].hand.removeFirst()
-        hostState.players[1].hand.removeFirst()
-        hostState.phase = Phase.SELECT_CARDS
         guestState.players[0].hand.removeFirst()
-        guestState.players[1].hand.removeFirst()
-        guestState.phase = Phase.SELECT_CARDS
-
         networkServiceHost.setConnectionState(ConnectionState.PLAYING_PHASE_TWO)
-        val hostSelectedCard = hostState.availableRegionCards[0]
-        networkServiceHost.sendOnPhaseTwo(null, hostSelectedCard)
-        hostState.players[0].hand.add(hostSelectedCard)
-        waitForCondition { networkServiceGuest.connectionState == ConnectionState.PLAYING_PHASE_TWO }
-        hostState.currentPlayer = 1
-        val guestSelectedCard = guestState.availableRegionCards[0]
-        networkServiceGuest.sendOnPhaseTwo(null, guestSelectedCard)
-        guestState.players[1].hand.add(guestSelectedCard)
-        waitForCondition { networkServiceHost.connectionState == ConnectionState.PLAYING_WAITING_FOR_OPPONENT }
+        networkServiceGuest.setConnectionState(ConnectionState.PLAYING_PHASE_TWO)
+        val selectedCard = hostState.availableRegionCards[0]
+        networkServiceHost.sendOnPhaseTwo(null, selectedCard)
+        networkServiceGuest.sendOnPhaseTwo(null, selectedCard)
+        val phaseTwoMessage = PhaseTwoMessage(null, selectedCard.id)
+        networkServiceHost.receiveOnPhaseTwo(phaseTwoMessage)
+        networkServiceGuest.receiveOnPhaseTwo(phaseTwoMessage)
 
         assertEquals(3, hostState.players[0].hand.size)
-        val hostP1Hand = hostState.players[0].hand.map { it.id }.toList()
-        val guestP1Hand = guestState.players[0].hand.map { it.id }.toList()
-        assertEquals(hostP1Hand, guestP1Hand)
+        val hostStateHand = hostState.players[0].hand.map { it.id }.toList()
+        val guestStateHand = guestState.players[0].hand.map { it.id }.toList()
+        assertEquals(hostStateHand, guestStateHand)
     }
 
-
     /**
-     * Busy waiting for the game represented by this function to reach the desired condition.
-     * Polls the desired state every 100 ms until the [timeout] is reached.
-     *
-     * This is a simplification hack for testing purposes, so that tests can be linearized on
-     * a single thread.
-     *
-     * @param timeout maximum milliseconds to wait (default: 30000)
-     * @param condition the desired condition to reach
-     *
-     * @throws IllegalStateException if condition is not reached within the [timeout]
+     * Tests if [NetworkService.sendOnPhaseTwo] fails when in the wrong state
      */
-    private fun waitForCondition(timeout: Int = 10000, condition: () -> Boolean) {
-        var timePassed = 0
-        while (timePassed < timeout) {
-            if (condition())
-                return
-            else {
-                Thread.sleep(100)
-                timePassed += 100
-            }
+    @Test
+    fun sendOnPhaseTwoFailsInWrongState() {
+        initGames(false)
+
+        val hostGame = checkNotNull(rootServiceHost.currentGame)
+        val hostState = checkNotNull(hostGame.currentState)
+        val guestGame = assertNotNull(rootServiceGuest.currentGame)
+        val guestState = checkNotNull(guestGame.currentState)
+
+        hostState.players[0].hand.removeFirst()
+        guestState.players[0].hand.removeFirst()
+        val selectedCard = hostState.availableRegionCards[0]
+        assertFailsWith<IllegalArgumentException> {
+            networkServiceHost.sendOnPhaseTwo(null, selectedCard)
+            networkServiceGuest.sendOnPhaseTwo(null, selectedCard)
         }
-        // helpful snapshot:
-        val snapshot = """
-        timeout $timeout ms: host state = ${networkServiceHost.connectionState},
-        guest state = ${networkServiceGuest.connectionState},
-        host client = ${networkServiceHost.currentClient},
-        guest client = ${networkServiceGuest.currentClient}
-        """.trimIndent()
-        error("Condition is not achieved after waiting $timeout ms\n$snapshot")
+        assertEquals(2, hostState.players[0].hand.size)
+        assertEquals(2, guestState.players[0].hand.size)
     }
 }
