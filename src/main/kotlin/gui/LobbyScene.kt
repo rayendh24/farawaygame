@@ -345,6 +345,8 @@ class LobbyScene(
             playerTypes[i] = playerPackage[i].type
             botDifficulties[i] = playerPackage[i].botDifficulty
         }
+
+        updatePlayerSetupViews()
     }
 
     /**
