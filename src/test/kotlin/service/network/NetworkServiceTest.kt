@@ -18,11 +18,6 @@ class NetworkServiceTest {
     private lateinit var hostClient: NetworkClient
     private lateinit var guestClient: NetworkClient
 
-    companion object {
-        const val NETWORK_SERVER = "sopra.cs.tu-dortmund.de:80/bgw-net/connect"
-        const val NETWORK_SECRET = "SoFarAway"
-    }
-
     /** This function sets up the necessary objects to use in tests. This function runs before
      * every single test, hence the @BeforeTest tag
      */
@@ -139,19 +134,19 @@ class NetworkServiceTest {
     /**
      * Tests if [NetworkService.startHostedGame] fails if host is not in correct state
      */
-//    @Test
-//    fun startHostedGameFailsIfNotWaitingForGuests() {
-//        initConnections()
-//        assertFailsWith<IllegalStateException> {
-//            networkServiceHost.startHostedGame(
-//                players = listOf("Host", "Guest"),
-//                playerTypes = listOf(PlayerType.LOCAL, PlayerType.REMOTE),
-//                botDifficulties = listOf(null, null),
-//                advancedHandCards = false
-//            )
-//        }
-//        assertNull(rootServiceHost.currentGame)
-//    }
+    @Test
+    fun startHostedGameFailsIfNotWaitingForGuests() {
+        initConnections()
+        assertFailsWith<IllegalStateException> {
+            networkServiceHost.startHostedGame(
+                players = listOf("Host", "Guest"),
+                playerTypes = listOf(PlayerType.LOCAL, PlayerType.REMOTE),
+                botDifficulties = listOf(null, null),
+                advancedHandCards = false
+            )
+        }
+        assertNull(rootServiceHost.currentGame)
+    }
 
     /**
      * Tests if sending and receiving selected starting hand between clients work properly
@@ -312,5 +307,13 @@ class NetworkServiceTest {
         }
         assertEquals(2, hostState.players[0].hand.size)
         assertEquals(2, guestState.players[0].hand.size)
+    }
+
+    /**
+     * Network server and secret used by clients
+     */
+    companion object {
+        const val NETWORK_SERVER = "sopra.cs.tu-dortmund.de:80/bgw-net/connect"
+        const val NETWORK_SECRET = "SoFarAway"
     }
 }
