@@ -598,7 +598,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
     private fun updateAfterSelectHand(){
         val game = checkNotNull(rootService.currentGame)
         val state = checkNotNull(game.currentState)
-        val client = checkNotNull(rootService.networkService.currentClient)
+        val client = checkNotNull(currentClient)
 
         val allPlayers = state.players.all {it.hand.size == 3}
 
