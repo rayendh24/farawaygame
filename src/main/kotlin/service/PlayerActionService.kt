@@ -5,10 +5,8 @@ import kotlin.checkNotNull
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.SerializationException
-import service.network.ConnectionState
 import java.io.File
 import java.io.IOException
-import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 
 /**
@@ -209,7 +207,7 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
       val game = checkNotNull(rootService.currentGame) { "Game is not initialized yet!" }
       val currentState = checkNotNull(game.currentState) { "There is no game running!" }
       // check, this is not the last round:
-      if (currentState.currentRound == 8) {
+      if (currentState.currentRound == 8 && !game.isOnlineGame) {
         rootService.gameService.endTurn()
         return
       }
@@ -229,8 +227,12 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
       if (game == rootService.currentGame && game.isOnlineGame && currentPlayer.type != PlayerType.REMOTE) {
         val client = checkNotNull(rootService.networkService.currentClient)
 
+          client.regionForMessage = regionCard
+
+          val regionCardForMessage = client.regionForMessage
+
         val sanctuaryCard = client.sanctuaryForMessage
-        rootService.networkService.sendOnPhaseTwo(sanctuaryCard, regionCard)
+        rootService.networkService.sendOnPhaseTwo(sanctuaryCard, regionCardForMessage)
 
         client.sanctuaryForMessage = null
       }
