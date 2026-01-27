@@ -91,8 +91,8 @@ class NetworkServiceTest {
         assertNotNull(hostClient)
         assertNotNull(guestClient)
         assertNotEquals(hostClient, guestClient)
-        assertEquals(ConnectionState.WAITING_FOR_GUESTS, networkServiceHost.connectionState)
         assertEquals(ConnectionState.WAITING_FOR_JOIN_CONFIRMATION, networkServiceGuest.connectionState)
+        assertEquals(ConnectionState.WAITING_FOR_GUESTS, networkServiceHost.connectionState)
     }
 
     /**
