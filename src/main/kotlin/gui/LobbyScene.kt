@@ -213,12 +213,17 @@ class LobbyScene(
                     botDifficulties[id] = v.state
                     if (botDifficulties[id] != 0) {
                         playerTypes[id] = PlayerType.BOT
-                        val client = checkNotNull(app.rootService.networkService.currentClient)
-                        client.botDifficulty = botDifficulties[id]
-                    } else {
+                        if(networkMode){
+                            val client = checkNotNull(app.rootService.networkService.currentClient)
+                            client.botDifficulty = botDifficulties[id]
+                        }
+                    }else{
                         playerTypes[id] = PlayerType.LOCAL
-                        val client = checkNotNull(app.rootService.networkService.currentClient)
-                        client.botDifficulty = null
+
+                        if(networkMode){
+                            val client = checkNotNull(app.rootService.networkService.currentClient)
+                            client.botDifficulty = null
+                        }
                     }
                 }
             }
