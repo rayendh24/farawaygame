@@ -264,9 +264,10 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
 
     message.players.forEachIndexed { index, (name, cards) ->
       // select the player types of the other players according to the clientType attribute
-      var playerType = clientType[index]
+        var playerIndex = client.joinedPlayers.indexOf(name)
+      var playerType = clientType[playerIndex]
       val botDifficulty = clientBotDifficulty
-      if (name == client.playerName) playerType = client.playerTypes[index]
+      if (name == client.playerName) playerType = client.playerTypes[playerIndex]
       val player = Player(0, name, botDifficulty, playerType)
 
       player.hand.addAll(cards.map { cardMapper[it] as RegionCard })
