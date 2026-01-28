@@ -23,9 +23,6 @@ class GameFinishedMenuScene(
     private val app: FarawayApplication, private val rootService: RootService
 ) : MenuScene(background = ColorVisual(255, 255, 255)), Refreshable {
 
-//    private val rowColorDark = Color(0xEB5C20)
-//    private val rowColorLight = Color(0xF6C6A5)
-
     private val columns = 6
     private val columnWidth = 90
     private val headerHeight = 15
@@ -83,9 +80,9 @@ class GameFinishedMenuScene(
 
     private val tableBackground = Label(
         posX = -70,
-        posY = -80,
+        posY = -125,
         width = columns * (columnWidth + spacing) + 140,
-        height = paneHeight + 100,
+        height = paneHeight + 145,
         visual = ColorVisual(Color(0x4E2A5A)).apply {   // purple
             style.borderRadius = BorderRadius.LARGE
             transparency = 0.85
@@ -189,6 +186,24 @@ class GameFinishedMenuScene(
         )
     }
 
+    private fun setWinnerFace(label: Label, winner: Player, players: List<Player>) {
+        val sortedNames = players.map { it.name.trim() }.sorted()
+        val avatarIndex = sortedNames.indexOf(winner.name.trim()) + 1
+        val safeIndex = if (avatarIndex > 0) avatarIndex else 1
+
+        label.visual = ImageVisual("avatar/$safeIndex.png")
+    }
+
+    private val playerFaces = List(6) { index ->
+        Label(
+            posX = index * (columnWidth + spacing),
+            posY = -120,
+            width = columnWidth,
+            height = columnWidth,
+            visual = ColorVisual(Color.TRANSPARENT)
+        )
+    }
+
 
     init {
         addComponents(
@@ -205,6 +220,7 @@ class GameFinishedMenuScene(
 
         contentPane.add(tableBackground)
         contentPane.addAll(scoreColumnBackgrounds)
+        contentPane.addAll(playerFaces)
         contentPane.addAll(playerNameLabels)
         contentPane.addAll(allTotalScores)
         contentPane.addAll(roundLabels)
@@ -216,17 +232,28 @@ class GameFinishedMenuScene(
      */
     override fun refreshAfterEndGame(winner: Player?) {
         val state = checkNotNull(rootService.currentGame?.currentState)
+        val players = state.players
+        val sortedNames = players.map { it.name.trim() }.sorted()
 
         state.players.forEachIndexed { index, player ->
             playerNameLabels[index].text = player.name
             allTotalScores[index].setScores(
                 rootService.gameService.calculateScoreBreakdown(player)
             )
+
+            val avatarIndex = sortedNames.indexOf(player.name.trim()) + 1
+            val safeIndex = if (avatarIndex > 0) avatarIndex else 1
+
+            playerFaces[index].visual =
+                ImageVisual("avatar/$safeIndex.png")
         }
+
 
         winner?.let {
             winnerPlayerLeft.text = it.name
             winnerPlayerRight.text = it.name
+            setWinnerFace(winnerLabelLeft, it, state.players)
+            setWinnerFace(winnerLabelRight, it, state.players)
         }
     }
 
