@@ -17,9 +17,7 @@ class BotService(private val rootService: RootService) {
      */
     private val strategies: Map<Int, BotStrategy> = mapOf(
         1 to RandomBot(),
-        2 to StrategyBot(),
-        3 to SmartBot
-
+        2 to StrategyBot()
         // we can add more Bot hier as different difficulties later
     )
 
