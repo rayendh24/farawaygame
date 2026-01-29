@@ -11,7 +11,6 @@ import tools.aqua.bgw.net.client.NetworkLogging
 import tools.aqua.bgw.net.common.notification.*
 import tools.aqua.bgw.net.common.response.*
 import tools.aqua.bgw.net.common.annotations.GameActionReceiver
-import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 
 /**
@@ -41,11 +40,6 @@ class NetworkClient(clientName: String, server: String, secret: String,
         private set
 
     /**
-     * The name of the player. Can be null if no session was started yet
-     */
-    private var name: String? = playerName
-
-    /**
      *The type of all players in a list. Can be null if no session was started yet
      */
     var playerTypes = mutableListOf<PlayerType>()
@@ -67,11 +61,6 @@ class NetworkClient(clientName: String, server: String, secret: String,
      */
     var regionForMessage: RegionCard? = null
         internal set
-
-    /**
-     * Map to count the amount of sendSelectedStartingHand messages
-     */
-    internal val messageCounter = mutableMapOf<String, List<RegionCard>>()
 
     /**
      *Handle a [CreateGameResponse] sent by the server.

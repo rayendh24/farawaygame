@@ -7,9 +7,7 @@ import edu.udo.cs.sopra.ntf.SelectedStartingHandMessage
 import entity.*
 import kotlinx.serialization.json.Json
 import service.*
-import org.slf4j.Logger
 import org.slf4j.LoggerFactory
-import kotlin.coroutines.Continuation
 
 /**
  * Service layer that realizes the necessary logic for synchronization between online games.
@@ -35,10 +33,6 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
     var connectionState = ConnectionState.DISCONNECTED
     private set
 
-    /**
-     * Map to count the amount of [sendSelectedStartingHand] messages
-     */
-    private val messageCounter = mutableMapOf<String, List<RegionCard>>()
 
     /**
      *Connects the server and creates a new game session
@@ -60,7 +54,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
 
     val success = connect(server, secret, name)
     check(success) { "Couldn't connect to $server" }
-    logger.info("Connected to server {}", server)
+    logger.info("Connected to hosted server {}", server)
     setConnectionState(ConnectionState.CONNECTED)
 
     val client = checkNotNull(currentClient)
@@ -157,7 +151,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
     }
 
     /**
-     * Sets up a local game using [GameService.startGame] and sends the entire gamestate to the other clients
+     * Sets up a local game using [GameService.startGame] and sends the entire Game State to the other clients
      * using the [InitMessage]
      *
      * @param players A list of players that are in this game
@@ -226,7 +220,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
           setConnectionState(ConnectionState.PLAYING_WAITING_FOR_OPPONENT)
         }
         logger.info(
-            "Normal mode game started; currentPlayer={}, connectionState={}",
+            "Normal mode hosted game started; currentPlayer={}, connectionState={}",
             currentPlayer,
             connectionState
         )
@@ -266,10 +260,10 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
 
       message.players.forEachIndexed { index, (name, cards) ->
         // select the player types of the other players according to the clientType attribute
-        var playerType = clientType[index]
-        val botDifficulty = clientBotDifficulty
-        if (name == client.playerName) playerType = client.playerTypes[index]
-        val player = Player(0, name, botDifficulty, playerType)
+          val playerIndex = client.joinedPlayers.indexOf(name)
+          var playerType = clientType[playerIndex]
+          if (name == client.playerName) playerType = client.playerTypes[playerIndex]
+          val player = Player(0, name, clientBotDifficulty, playerType)
 
         player.hand.addAll(cards.map { cardMapper[it] as RegionCard })
         state.players.add(player)
@@ -294,7 +288,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
 
       if (message.isAdvanced) {
         setConnectionState(ConnectionState.SELECT_ADVANCED_MODE_CARDS)
-        logger.info("Advanced mode game started; state set to {}",
+        logger.info("Advanced mode in Joined game started; state set to {}",
         ConnectionState.SELECT_ADVANCED_MODE_CARDS)
       } else {
         val currentPlayer = state.players[state.currentPlayer % state.players.size].name
@@ -360,7 +354,6 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
       check(connectionState == ConnectionState.SELECT_ADVANCED_MODE_CARDS) {
         "Unexpected Response. You are not in advanced mode."
       }
-      val client = checkNotNull(currentClient) { "Client was null" }
 
       val game = checkNotNull(rootService.currentGame)
       val state = checkNotNull(game.currentState)
@@ -368,7 +361,6 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
       val actualPlayer = state.players.find { it.name == sender}
         checkNotNull(actualPlayer)
 
-      val cardMapper = idToEntity()
       val cards = message.selectedCards.mapNotNull { id -> actualPlayer.hand.find {it.id == id} }
 
       logger.debug("Mapped selected cards: {}", cards.map { it.id })
@@ -521,8 +513,8 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
           }
         logger.debug(
           "Sending PhaseTwoMessage: sanctuaryCardId={}, regionCardId={}",
-          sanctuaryCard?.id,
-          regionCard?.id
+            null,
+            null
         )
       }
       setConnectionState(ConnectionState.PLAYING_WAITING_FOR_OPPONENT)
@@ -553,7 +545,6 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
 
       val game = checkNotNull(rootService.currentGame)
       val state = checkNotNull(game.currentState)
-      val currentPlayer = state.players[state.currentPlayer % state.players.size]
         val last = state.players.all {it.playedRegionCards.size == 8}
 
         val cardMapper = idToEntity()
