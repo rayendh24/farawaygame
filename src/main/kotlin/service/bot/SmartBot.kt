@@ -53,9 +53,7 @@ class SmartBot : BotStrategy {
         return actions
     }
 
-    // ====================================================================================
     // DECISION LOGIC
-    // ====================================================================================
 
     /**
      * Evaluates all combinations of 3 cards and returns the best set.
@@ -155,9 +153,7 @@ class SmartBot : BotStrategy {
         } ?: state.availableRegionCards.random()
     }
 
-    // ====================================================================================
-    // HELPER / SIMULATION LOGIC
-    // ====================================================================================
+    //Helperzz
 
     /**
      * Returns a list of symbols that currently played cards are "hungry" for.
@@ -210,7 +206,7 @@ class SmartBot : BotStrategy {
         return totalScore
     }
 
-    // --- Mini-Helpers copied/adapted from GameService logic for independence ---
+    // Mini-Helpers copied from GameService logic for independence
 
     private data class ResourceCounts(
         val biomes: Map<Biome, Int>,
