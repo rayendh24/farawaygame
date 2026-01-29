@@ -102,7 +102,7 @@ class ConsoleBotSimulation {
     fun testRandomVsStrategy() {
         root.addRefreshable(ConsoleRefreshable(root))
         root.gameService.startGame(
-            players = listOf("RandomBot", "StrategyBot"),
+            players = listOf("StrategyBot", "SmartBot"),
             playerTypes = listOf(PlayerType.BOT, PlayerType.BOT),
             botDifficulties = listOf(1, 2), // 👈 key line
             advancedHandCards = true
@@ -134,5 +134,8 @@ class ConsoleBotSimulation {
 
 
 fun main() {
-    ConsoleBotSimulation().testRandomVsStrategy()
+    repeat(10){
+        ConsoleBotSimulation().testRandomVsStrategy()
+    }
+
 }
