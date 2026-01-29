@@ -35,6 +35,7 @@ class NetworkServiceTest {
 
     /**
      * Initialize both connections and clients
+     * TODO auf was warten wir ? Wie können wir das überprüfen das wir weitermachen können
      */
     private fun initConnections() {
         val sessionID = "testID-${UUID.randomUUID()}"
@@ -44,6 +45,7 @@ class NetworkServiceTest {
             sessionID,
             "Host"
         )
+
         networkServiceGuest.joinGame(
             NETWORK_SERVER,
             NETWORK_SECRET,
