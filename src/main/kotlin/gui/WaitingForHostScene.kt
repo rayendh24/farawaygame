@@ -74,7 +74,7 @@ class WaitingForHostScene(
             client.botDifficulty = state
 
             val index = client.joinedPlayers.indexOf(client.playerName)
-            if (state % visuals.size == 1) {
+            if (state % visuals.size > 0) {
                 if (index != -1 && index < client.playerTypes.size) {
                     client.playerTypes[index] = PlayerType.BOT
                 }
