@@ -134,7 +134,7 @@ class ConsoleBotSimulation {
 
 
 fun main() {
-    repeat(5){
+    repeat(10){
         ConsoleBotSimulation().testRandomVsStrategy()
     }
 
