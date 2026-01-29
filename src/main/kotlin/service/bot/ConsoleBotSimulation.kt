@@ -22,7 +22,7 @@ class ConsoleBotSimulation {
     /**
      * The value of [Player.botDifficulty] for each bot.
      */
-    val botDifficulty = 1
+    val botDifficulty = 2
 
     /**
      * Test a 2-player game with advanced hand cards
@@ -99,7 +99,16 @@ class ConsoleBotSimulation {
         runGame()
     }
 
-
+    fun testRandomVsStrategy() {
+        root.addRefreshable(ConsoleRefreshable(root))
+        root.gameService.startGame(
+            players = listOf("RandomBot", "StrategyBot"),
+            playerTypes = listOf(PlayerType.BOT, PlayerType.BOT),
+            botDifficulties = listOf(1, 2), // 👈 key line
+            advancedHandCards = true
+        )
+        runGame()
+    }
     /**
      * Calls [BotService.processBotAction] until the current game is over.
      * A game must have been started beforehand.
@@ -120,4 +129,10 @@ class ConsoleBotSimulation {
         }
     }
 
+}
+
+
+
+fun main() {
+    ConsoleBotSimulation().testRandomVsStrategy()
 }
