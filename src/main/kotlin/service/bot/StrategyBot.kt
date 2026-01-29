@@ -2,8 +2,18 @@ package service.bot
 
 import entity.*
 
+/**
+ * This class contains the function we use to decide what our [StrategyBot]
+ * does when it it's their turn
+*/
 class StrategyBot : BotStrategy {
 
+    /**
+     * This function decides what the bot does depending on the [Phase]
+     * @param state the cloned [GameState] we use to evaluate the possible actions
+     * @param playerIndex the index of the bot in player order
+     * @returns a list of [BotAction]s the bot decides to do this turn
+    */
     override fun decide(state: GameState, playerIndex: Int): List<BotAction> {
         val player = state.players[playerIndex]
         val actions = mutableListOf<BotAction>()

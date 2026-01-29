@@ -71,24 +71,17 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
           { "Human players must have difficulty 0 or null" }
         }
       }
-
-      // create fresh game state
       val newGame = FarawayGame()
       val newState = GameState(
         currentPlayer = 0,
         currentRound = 1,
         phase = Phase.PLAY_HAND_CARD
       )
-
-
-
       newGame.currentState = newState
       rootService.currentGame = newGame
-      // fill draw piles (these methods must fill state.drawPileRegion / state.drawPileSanctuary)
       createRegionDrawStack()
       createSanctuaryDrawStack()
 
-      // create and add players to state
       for (i in players.indices) {
         val type = playerTypes[i]
         val diff: Int? = if (type == PlayerType.BOT) botDifficulties[i] else null
@@ -101,8 +94,6 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
           )
         )
       }
-
-      // deal start hands from region draw pile
       val cardsPerPlayer = if (advancedHandCards) 5 else 3
 
       repeat(cardsPerPlayer) {
@@ -113,7 +104,6 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
           player.hand.add(newState.drawPileRegion.removeAt(0))
         }
       }
-
       newState.availableRegionCards.clear()
       val middleSize = newState.players.size + 1
       repeat(middleSize) {

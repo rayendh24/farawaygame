@@ -3,6 +3,7 @@ package gui
 import entity.*
 import service.*
 import service.network.ConnectionState
+import org.slf4j.LoggerFactory
 
 /**
  * Refreshable that listens to all refreshes and logs them to the console.
@@ -11,18 +12,22 @@ import service.network.ConnectionState
  */
 class ConsoleRefreshable(private val root: RootService) : Refreshable {
 
+/**
+ * Logger object we use to log info, debug and errors
+ */
+    private val logger = LoggerFactory.getLogger(GameService::class.java)
   /**
    * Prints out information after starting a game from terminal
    */
     override fun refreshAfterStartGame() {
-      println("[LOG] Start New Game:")
+        logger.info("Starting New Game:")
 
       val game = checkNotNull(root.currentGame) { "No game is currently running." }
       val gameState = checkNotNull(game.currentState) { "No state available." }
 
-      println("[LOG] ${gameState.players.size} players")
-      println("[LOG] ${gameState.players[gameState.currentPlayer% gameState.players.size].name} starts.")
-      println("-------------------------------------------------------------------------------------")
+      logger.info("{} player(s)", gameState.players.size)
+      logger.info("{} starts first", gameState.players[gameState.currentPlayer % gameState.players.size].name)
+      logger.info("-------------------------------------------------------------------------------------")
     }
 
 
@@ -30,14 +35,13 @@ class ConsoleRefreshable(private val root: RootService) : Refreshable {
      * Prints out which player is next at the end of the turn
      */
     override fun refreshAfterEndTurn() {
-      println("[LOG] End Turn:")
+      logger.info(" End Turn:")
 
       val game = checkNotNull(root.currentGame) { "No game is currently running" }
       val gameState = checkNotNull(game.currentState) { "No state available."}
 
-      println("[LOG] ${gameState.players[gameState.currentPlayer% gameState.players.size].name} " +
+      logger.info(" ${gameState.players[gameState.currentPlayer% gameState.players.size].name} " +
               "is now the current player, if not by phase change the player order changes.")
-      println()
     }
 
     /**
@@ -45,15 +49,15 @@ class ConsoleRefreshable(private val root: RootService) : Refreshable {
      * @param phase current phase
      */
     override fun refreshAfterEndPhase(phase: Phase) {
-      println("[LOG] End Phase:")
+      logger.info("End Phase:")
 
       val game = checkNotNull(root.currentGame) { "No game is currently running" }
       val gameState = checkNotNull(game.currentState) { "No state available."}
 
-      println("[LOG] This is round ${gameState.currentRound}")
-      println("[LOG] This is phase ${gameState.phase}")
-      println("[LOG] Player to move ${gameState.players[gameState.currentPlayer % gameState.players.size].name}")
-      println("-------------------------------------------------------------------------------------")
+      logger.info("This is round {}", gameState.currentRound)
+      logger.info("This is phase {}", gameState.phase)
+      logger.info("Player to move {}", gameState.players[gameState.currentPlayer % gameState.players.size].name)
+      logger.info("-------------------------------------------------------------------------------------")
     }
 
     /**
@@ -61,40 +65,39 @@ class ConsoleRefreshable(private val root: RootService) : Refreshable {
      * @param winner the player who won the game
      */
     override fun refreshAfterEndGame(winner : Player?) {
-      println("[LOG] Game Ended:")
+      logger.info("[Game Ended:")
       checkNotNull(winner)
       val gameState = checkNotNull(root.currentGame?.currentState)
 
-      println("[LOG] ${winner.name} has won")
-      println("[LOG] ${winner.name} had ${winner.score} points!")
-      println("-------------------------------------------------------------------------------------")
+      logger.info("{} has won", winner.name)
+      logger.info("{} had {} points!", winner.name, winner.score)
+      logger.info("-------------------------------------------------------------------------------------")
 
       for(player in gameState.players) {
-        println(" ${player.name} has ${player.score} points, here's the point breakdown:")
-        println("-------------------------------------------------------------------------------------")
+          logger.info("{} has these sanctuary cards in his hand with IDs: {}", player.playedSanctuaryCards.forEach { it.id })
+          logger.info("{} has played these region cards with IDs: {}", player.playedRegionCards.forEach { it.id })
+          logger.info(" {} has {} points, here's the point breakdown:", player.name, player.score)
+        logger.info("-------------------------------------------------------------------------------------")
         val scoreList = root.gameService.calculateScoreBreakdown(player)
-        scoreList.forEach { println("\t\t\t $it") }
-        println("-------------------------------------------------------------------------------------")
+        scoreList.forEach { logger.info("\t\t\t {}",it) }
+        logger.info("-------------------------------------------------------------------------------------")
       }
-      println()
     }
 
     /**
      * Prints out whether a move has been undone
      */
     override fun refreshAfterUndo() {
-      println("[LOG] Undo:")
-      println("[LOG] Last move has been undone.")
-      println()
+      logger.info(" Undo:")
+      logger.info(" Last move has been undone.")
     }
 
     /**
      * Prints out whether a move has been redone
      */
     override fun refreshAfterRedo() {
-      println("[LOG] Redo:")
-      println("[LOG] Last undone move has been redone.")
-      println()
+      logger.info(" Redo:")
+      logger.info(" Last undone move has been redone.")
     }
 
     /**
@@ -102,14 +105,13 @@ class ConsoleRefreshable(private val root: RootService) : Refreshable {
      * @param regionCard [RegionCard] the player played
      */
     override fun refreshAfterPlayCard(regionCard: RegionCard) {
-      println("[LOG] Played a card:")
+      logger.info(" Played a card:")
 
       val game = checkNotNull(root.currentGame) { "No game is currently loaded." }
       val gameState = checkNotNull(game.currentState) { "No state available."}
 
-      println("[LOG] ${gameState.players[gameState.currentPlayer % gameState.players.size].name} " +
-              "has played the card with time ${regionCard.regionTime}.")
-      println()
+      logger.info("{} has played the card with time {}.", regionCard.regionTime,
+                  gameState.players[gameState.currentPlayer % gameState.players.size].name)
     }
 
     /**
@@ -117,14 +119,13 @@ class ConsoleRefreshable(private val root: RootService) : Refreshable {
      * @param regionCard the [RegionCard] player picked from center
      */
     override fun refreshAfterSelectRegionCard(regionCard: RegionCard) {
-      println("[LOG] Selected a region card:")
+      logger.info(" Selected a region card:")
 
       val game = checkNotNull(root.currentGame) { "No game is currently loaded." }
       val gameState = checkNotNull(game.currentState) { "No state available."}
 
-      println("[LOG] ${gameState.players[gameState.currentPlayer % gameState.players.size].name} " +
-      "has selected a region card with ID = ${regionCard.id}")
-      println()
+      logger.info("{} has selected a region card with ID = {}",
+                  gameState.players[gameState.currentPlayer % gameState.players.size].name, regionCard.id)
     }
 
 
@@ -133,14 +134,13 @@ class ConsoleRefreshable(private val root: RootService) : Refreshable {
      * @param sanctuaryCard selected [SanctuaryCard]
      */
     override fun refreshAfterSelectSanctuaryCard(sanctuaryCard: SanctuaryCard) {
-      println("[LOG] Selected a sanctuary card:")
+      logger.info(" Selected a sanctuary card:")
 
       val game = checkNotNull(root.currentGame) { "No game is currently loaded." }
       val gameState = checkNotNull(game.currentState) { "No state available."}
 
-      println("[LOG] ${gameState.players[gameState.currentPlayer % gameState.players.size].name} " +
-      "has selected a sanctuary card with ID = ${sanctuaryCard.id}")
-      println()
+      logger.info("{} has selected a sanctuary card with ID = {}",
+                  gameState.players[gameState.currentPlayer % gameState.players.size].name, sanctuaryCard.id)
     }
 
 

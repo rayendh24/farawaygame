@@ -257,7 +257,6 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         currentRound = 1,
         phase = if (message.isAdvanced) Phase.SELECT_STARTING_HAND else Phase.PLAY_HAND_CARD
       )
-
       message.players.forEachIndexed { index, (name, cards) ->
         // select the player types of the other players according to the clientType attribute
           val playerIndex = client.joinedPlayers.indexOf(name)

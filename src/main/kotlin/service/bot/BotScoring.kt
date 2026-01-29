@@ -2,10 +2,16 @@ package service.bot
 
 import entity.*
 
+/**
+* This object determines what our bot values while deciding to pick or play a card
+*/
 object BotScoring {
 
     /**
      * Used during SELECT_STARTING_HAND
+     * @param card the [RegionCard] we are evaluating
+     * @param hand players's hand of cards
+     * @returns the estimated weighted score we gain if we play the [RegionCard]
      */
     fun startingHandScore(card: RegionCard, hand: List<RegionCard>): Int {
         var score = 0
@@ -35,6 +41,10 @@ object BotScoring {
 
     /**
      * Used during PLAY_HAND_CARD
+     * @param card the [RegionCard] we are evaluating if we want to play
+     * @param lastPlayedNr the region time of the last [RegionCard] (if we played any)
+     * @param sanctuaryCount the amount of [SanctuaryCard] we played till now
+     * @returns the estimated weighted score we gain if we play the given [RegionCard]
      */
     fun playCardScore(
         card: RegionCard,
@@ -60,6 +70,9 @@ object BotScoring {
 
     /**
      * Used during SELECT_CARDS for sanctuaries
+     * @param card the [SanctuaryCard] we are evaluating
+     * @param player the current player (bot)
+     * @returns the estimated weighted score we gain from selecting this [SanctuaryCard]
      */
     fun sanctuaryScore(card: SanctuaryCard, player: Player): Int {
         var score = 0
@@ -84,6 +97,9 @@ object BotScoring {
 
     /**
      * Used during SELECT_CARDS for region draft
+     * @param card the [RegionCard] we plan on choosing
+     * @returns the estimated weighted score we get by selecting
+     * that [RegionCard] from the middle
      */
     fun regionPickScore(card: RegionCard): Int {
         var score = 0
