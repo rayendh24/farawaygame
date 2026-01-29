@@ -86,12 +86,12 @@ private fun SymbolCountsDTO.toSymbolList(): List<Symbol> {
 /**
  * Help function that converts any quest.types to corresponding [RegionCard.questSymbol]
  */
-private fun extractQuestSymbol(types: List<String>): List<Symbol> {
+private fun extractQuestSymbol(type: List<String>): List<Symbol> {
   return when {
-    types.isEmpty() -> listOf()
-    types.contains("wonders_plant") -> listOf(Symbol.PLANT)
-    types.contains("wonders_animal") -> listOf(Symbol.ANIMAL)
-    types.contains("wonders_mineral") -> listOf(Symbol.MINERAL)
+    type.isEmpty() -> listOf()
+    type.contains("plant") -> listOf(Symbol.PLANT)
+    type.contains("animal") -> listOf(Symbol.ANIMAL)
+    type.contains("mineral") -> listOf(Symbol.MINERAL)
     else -> listOf()
   }
 }
