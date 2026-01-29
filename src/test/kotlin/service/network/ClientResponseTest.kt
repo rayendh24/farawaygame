@@ -48,8 +48,10 @@ class ClientResponseTest {
     networkClient             = NetworkClient("Client","server","secret",networkService)
     gameResponseSuccess       = CreateGameResponse(Pair(CreateGameResponseStatus.SUCCESS,"Session ID"))
     gameResponseFailure       = CreateGameResponse(Pair(CreateGameResponseStatus.SERVER_ERROR, "Session ID"))
-    joinResponseSuccess       = JoinGameResponse(JoinGameResponseStatus.SUCCESS, "Session ID", networkClient.joinedPlayers, "Message" )
-    joinResponseFailure       = JoinGameResponse(JoinGameResponseStatus.SERVER_ERROR, "Session ID", networkClient.joinedPlayers, "Message")
+    joinResponseSuccess       = JoinGameResponse(JoinGameResponseStatus.SUCCESS, "Session ID",
+    networkClient.joinedPlayers, "Message" )
+    joinResponseFailure       = JoinGameResponse(JoinGameResponseStatus.SERVER_ERROR, "Session ID",
+    networkClient.joinedPlayers, "Message")
     playerJoinedNotification  = PlayerJoinedNotification("Player joined", "Sender")
     playerLeftNotification    = PlayerLeftNotification("Player left", "Sender")
     errorMessages             = Errors(mutableMapOf())

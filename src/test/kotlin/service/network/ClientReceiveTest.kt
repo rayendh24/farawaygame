@@ -35,15 +35,11 @@ class ClientReceiveTest {
   private lateinit var networkService : NetworkService
   private lateinit var networkClient : NetworkClient
   private lateinit var initMessage : InitMessage
-  private lateinit var phaseTwoMessage : PhaseTwoMessage
-  private lateinit var selectedRegionCardMessage : SelectedRegionCardMessage
   private lateinit var selectStartingHandMessage : SelectedStartingHandMessage
   private lateinit var playerList : List<Pair<String,List<Int>>>
   private lateinit var drawStack  : List<Int>
   private lateinit var sanctuaryStack : List<Int>
   private lateinit var selectedCards : List<Int>
-  private lateinit var game : FarawayGame
-  private lateinit var state : GameState
 
   /**
    * Initialises the data we use in the tests
