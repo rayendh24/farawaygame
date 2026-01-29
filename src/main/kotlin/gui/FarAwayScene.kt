@@ -276,7 +276,7 @@ class FarAwayScene(
 
 
     private val playerSanctuaryArea = Pane<CardView>(
-        posX = 14,
+        posX = 22,
         posY = 267,
         width = 472,
         height = 355,
@@ -284,7 +284,7 @@ class FarAwayScene(
     )
 
     private val playerSanctuaryAreaBackground = Label(
-        posX = 14,
+        posX = 22,
         posY = 267,             // 210 + 412 = 622 622 - 355
         width = 472,
         height = 355,
@@ -297,7 +297,7 @@ class FarAwayScene(
 
 
     private val playerSanctuaryAreaText = Label(
-        posX = 16,
+        posX = 24,
         posY = 276,
         width = 200,
         height = 18,
@@ -332,7 +332,7 @@ class FarAwayScene(
     }
 
     private val selectableAreaText = Label(
-        posX = 500,
+        posX = 524,
         posY = 217,
         width = 300,
         height = 24,
@@ -342,12 +342,13 @@ class FarAwayScene(
             color = Color(0x3A213E),
             family = "Inter",
             fontWeight = Font.FontWeight.EXTRA_BOLD
-        )
+        ),
+        alignment = Alignment.CENTER_LEFT
     )
 
     private val playerStoryArea = Label(
-        posX = 427,
-        posY = 641,
+        posX = 426,
+        posY = 638,
         width = 1065,
         height = 142,
     ).apply {
@@ -357,13 +358,13 @@ class FarAwayScene(
         }
     }
     private val playerStoryAreaText = Label(
-        posX = 452,
+        posX = 443,
         posY = 645,
         width = 300,
         text = "PLAYER STORY",
         alignment = Alignment.TOP_LEFT,
         font = Font(
-            size = 16,
+            size = 14,
             color = Color(0x3A213E),
             family = "Inter",
             fontWeight = Font.FontWeight.EXTRA_BOLD
@@ -390,8 +391,8 @@ class FarAwayScene(
         }
     }
     private val handCardsAreaText = Label(
-        posX = 573,
-        posY = 801,
+        posX = 495,
+        posY = 798,
         width = 300,
         text = "PLAYER HANDCARDS",
         font = Font(
@@ -403,19 +404,19 @@ class FarAwayScene(
     )
 
     private val drawPilesArea = Label(
-        posX = 1462,
-        posY = 345,
+        posX = 1437,
+        posY = 344,
         width = 407,
         height = 278,
     ).apply {
-        opacity = 0.35
+        opacity = 0.25
         visual = ColorVisual(r = 172, g = 172, b = 172).apply {
             style.borderRadius = BorderRadius.MEDIUM
         }
     }
     private val drawPilesAreaText = Label(
-        posX = 1477,
-        posY = 357,
+        posX = 1438,
+        posY = 350,
         text = "DRAW PILES",
         font = Font(
             size = 16,
@@ -593,15 +594,15 @@ class FarAwayScene(
     }
 
     private val sanctuaryStack = LabeledStackView(
-        posX = 1496,
-        posY = 465,
+        posX = 1471,
+        posY = 464,
         width = 90,
         height = 138,
     )
 
     private val regionStack = LabeledStackView(
-        posX = 1631,
-        posY = 399,
+        posX = 1606,
+        posY = 398,
         width = 206,
         height = 206,
     )
@@ -684,8 +685,8 @@ class FarAwayScene(
             backGround,
             titleBanner,
             playerSanctuaryAreaBackground,
-            playerSanctuaryArea,
             playerSanctuaryAreaText,
+            playerSanctuaryArea,
             selectableCardAreaBackground,
             selectableCardArea,
             selectableAreaText,
@@ -987,6 +988,7 @@ class FarAwayScene(
         startX: Number,
         startY: Number,
         maxPerRow: Int,
+        enableZoom: Boolean = false,
         onCardClicked: (T, FarawayCardView) -> Unit
     ) {
 
@@ -1019,6 +1021,27 @@ class FarAwayScene(
             cardView.onMouseClicked = {
                 onCardClicked(card, cardView)
             }
+
+            if(enableZoom){
+                cardView.onMouseEntered = {
+                    cardView.scale = 1.5
+                    cardView.toFront()
+                }
+
+                cardView.onMouseExited = {
+
+                    val isSelected = selectedCards.any {it.id == card.id }
+
+                    if(isSelected){
+                        cardView.scale = 1.05
+                    } else {
+                        cardView.scale = 1.0
+                    }
+
+
+                }
+            }
+
             areaPane.add(cardView)
         }
     }
@@ -1335,12 +1358,12 @@ class FarAwayScene(
         fillAreaWithCards(
             handCardsView,
             currentPlayer.hand,
-            cardWidth = 165,
-            cardHeight = 166,
-            gapX = (760 - 3 * 165) / 2 - 40,
-            gapY = 100,
-            startX = 40,
-            startY = (206 - 166) / 2,
+            cardWidth = 205,
+            cardHeight = 205,
+            gapX = 71,
+            gapY = 0,
+            startX = 3,
+            startY = 0,
             maxPerRow = 3
         ) { clickedCard, clickedView ->
             handleSelectedCards(clickedCard, clickedView)
@@ -1360,8 +1383,9 @@ class FarAwayScene(
             cardHeight = 105,
             gapX = 24,
             gapY = 17,
-            startX = 31,
-            startY = 31,
+            startX = 29,
+            startY = 25,
+            enableZoom = true,
             maxPerRow = 8
         ) { clickedCard, clickedView ->
             handleSelectedCards(clickedCard, clickedView)
