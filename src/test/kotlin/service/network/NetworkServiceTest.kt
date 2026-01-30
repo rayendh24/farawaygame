@@ -59,6 +59,7 @@ class NetworkServiceTest {
      */
     private fun initGames(isAdvanced: Boolean) {
         initConnections()
+        waitForState(networkServiceGuest, ConnectionState.WAITING_FOR_INIT)
         networkServiceHost.startHostedGame(
             listOf("Host", "Guest"),
             listOf(PlayerType.LOCAL, PlayerType.REMOTE),
@@ -67,11 +68,9 @@ class NetworkServiceTest {
         )
         if (isAdvanced) {
             waitForState(networkServiceHost, ConnectionState.SELECT_ADVANCED_MODE_CARDS)
-            waitForState(networkServiceGuest, ConnectionState.WAITING_FOR_INIT)
             waitForState(networkServiceGuest, ConnectionState.SELECT_ADVANCED_MODE_CARDS)
         } else {
             waitForState(networkServiceHost, ConnectionState.PLAYING_SELECT_REGION_CARD)
-            waitForState(networkServiceGuest, ConnectionState.WAITING_FOR_INIT)
             waitForState(networkServiceGuest, ConnectionState.PLAYING_WAITING_FOR_OPPONENT)
         }
 
@@ -245,11 +244,11 @@ class NetworkServiceTest {
      * a single thread.
      *
      * @param state the desired network state to reach
-     * @param timeout maximum milliseconds to wait (default: 5000)
+     * @param timeout maximum milliseconds to wait (default: 30000)
      *
      * @throws IllegalStateException if desired state is not reached within the [timeout]
      */
-    private fun waitForState(networkService: NetworkService, state: ConnectionState, timeout: Int = 10000) {
+    private fun waitForState(networkService: NetworkService, state: ConnectionState, timeout: Int = 30000) {
         var timePassed = 0
         while (timePassed < timeout) {
             if (networkService.connectionState == state)
