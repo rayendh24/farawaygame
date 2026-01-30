@@ -96,16 +96,20 @@ class NetworkServiceTest {
     }
 
     /**
-     * Tests if [NetworkService.disconnect] resets the connection state
+     * Tests if [NetworkService.disconnect] resets the clients
      */
     @Test
-    fun disconnectResetsState() {
+    fun disconnectResetsClients() {
         initConnections()
         networkServiceGuest.disconnect()
         networkServiceHost.disconnect()
 
-        assertEquals(ConnectionState.DISCONNECTED, networkServiceHost.connectionState)
-        assertEquals(ConnectionState.DISCONNECTED, networkServiceGuest.connectionState)
+        waitForState(networkServiceHost, ConnectionState.DISCONNECTED)
+        waitForState(networkServiceGuest, ConnectionState.DISCONNECTED)
+
+        assertNull(networkServiceHost.currentClient)
+        assertNull(networkServiceGuest.currentClient)
+
     }
 
     /**
