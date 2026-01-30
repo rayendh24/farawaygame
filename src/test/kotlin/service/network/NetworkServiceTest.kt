@@ -1,6 +1,5 @@
 package service.network
 
-import edu.udo.cs.sopra.ntf.*
 import service.RootService
 import kotlin.test.*
 import entity.*
@@ -15,11 +14,6 @@ class NetworkServiceTest {
     private lateinit var rootServiceGuest: RootService
     private lateinit var networkServiceHost: NetworkService
     private lateinit var networkServiceGuest: NetworkService
-
-    companion object {
-        const val NETWORK_SERVER = "sopra.cs.tu-dortmund.de:80/bgw-net/connect"
-        const val NETWORK_SECRET = "SoFarAway"
-    }
 
     /** This function sets up the necessary objects to use in tests. This function runs before
      * every single test, hence the @BeforeTest tag
@@ -261,4 +255,11 @@ class NetworkServiceTest {
         error("Did not arrive at state $state after waiting $timeout ms")
     }
 
+    /**
+     * BGW-Net server used by clients and the network secret. The tests might not work if it is not up to date.
+     */
+    companion object {
+        const val NETWORK_SERVER = "sopra.cs.tu-dortmund.de:80/bgw-net/connect"
+        const val NETWORK_SECRET = "SoFarAway"
+    }
 }
