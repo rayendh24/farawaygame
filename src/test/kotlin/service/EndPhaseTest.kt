@@ -175,6 +175,7 @@ class EndPhaseTest {
     @Test
     fun testCallOfEndGame() {
       state.phase = Phase.SELECT_CARDS
+      state.currentRound  = 8
       state.currentPlayer = 0
 
       val card1 = RegionCard(
@@ -183,6 +184,10 @@ class EndPhaseTest {
         questPoints = 5,
         regionTime = 1
       )
+      repeat(3) {
+        state.drawPileRegion.add(card1)
+        state.availableRegionCards.add(card1)
+      }
       repeat(8){
         player1.playedRegionCards.add(card1)
         player2.playedRegionCards.add(card1)

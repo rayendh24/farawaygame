@@ -50,7 +50,7 @@ class EndGameTest {
         game = FarawayGame()
         gameState = GameState(
             currentPlayer = 0,
-            currentRound = 10,
+            currentRound = 8,
             phase = Phase.SELECT_CARDS
         )
     }

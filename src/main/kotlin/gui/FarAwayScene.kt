@@ -27,8 +27,8 @@ import kotlin.math.roundToInt
  * us to connect GUI and service layers
  */
 class FarAwayScene(
-  private val app: FarawayApplication,
-  private val rootService: RootService
+    private val app: FarawayApplication,
+    private val rootService: RootService
 ) : BoardGameScene(1920, 1080), Refreshable {
 
 
@@ -608,8 +608,6 @@ class FarAwayScene(
     )
 
 
-
-
     private val playerButtons = listOf(
         playerButton01,
         playerButton02,
@@ -749,13 +747,13 @@ class FarAwayScene(
 
                     val clickedPlayer = state.players[index]
 
-                    val isClickable = if(game.isOnlineGame){
+                    val isClickable = if (game.isOnlineGame) {
                         clickedPlayer.type == PlayerType.REMOTE
-                    }else{
+                    } else {
                         index != currentPlayerIndex
                     }
 
-                    if(isClickable){
+                    if (isClickable) {
 
                         val selectedPlayer = state.players[index]
                         playerInventoryOverlay.isVisible = true
@@ -909,12 +907,11 @@ class FarAwayScene(
 
         val currentPlayer = state.players[state.currentPlayer % state.players.size]
 
-        if(currentPlayer.type == PlayerType.BOT){
-            if(simulationSpeed == 0.0){
+        if (currentPlayer.type == PlayerType.BOT) {
+            if (simulationSpeed == 0.0) {
                 actionButton.text = "PAUSED (BOT TURN)"
                 actionButton.isDisabled = true
-            }
-            else{
+            } else {
                 actionButton.text = "BOT MOVE"
             }
         }
@@ -925,8 +922,6 @@ class FarAwayScene(
         }
 
     }
-
-
 
 
     private fun openStackOverlay(
@@ -1022,7 +1017,7 @@ class FarAwayScene(
                 onCardClicked(card, cardView)
             }
 
-            if(enableZoom){
+            if (enableZoom) {
                 cardView.onMouseEntered = {
                     cardView.scale = 1.5
                     cardView.toFront()
@@ -1030,9 +1025,9 @@ class FarAwayScene(
 
                 cardView.onMouseExited = {
 
-                    val isSelected = selectedCards.any {it.id == card.id }
+                    val isSelected = selectedCards.any { it.id == card.id }
 
-                    if(isSelected){
+                    if (isSelected) {
                         cardView.scale = 1.05
                     } else {
                         cardView.scale = 1.0
@@ -1047,14 +1042,14 @@ class FarAwayScene(
     }
 
 
-    private fun getLocalBotPlayer(state: GameState): Player{
+    private fun getLocalBotPlayer(state: GameState): Player {
         val game = checkNotNull(rootService.currentGame)
-        if(game.isOnlineGame){
-            for(player in state.players){
-                if(player.type == PlayerType.LOCAL){
+        if (game.isOnlineGame) {
+            for (player in state.players) {
+                if (player.type == PlayerType.LOCAL) {
                     return player
                 }
-                if(player.type == PlayerType.BOT){
+                if (player.type == PlayerType.BOT) {
                     return player
                 }
             }
@@ -1135,6 +1130,12 @@ class FarAwayScene(
 
         when (state.phase) {
             Phase.SELECT_CARDS -> {
+                if (state.currentRound >= 8) {
+                    if (!game.isOnlineGame && state.players[state.currentPlayer].type != PlayerType.BOT) {
+                        rootService.playerActionService.selectRegionCard(null)
+                    }
+                    return
+                }
                 showRegionArea(state.availableRegionCards)
             }
 
@@ -1143,6 +1144,7 @@ class FarAwayScene(
             }
 
             Phase.PLAY_HAND_CARD -> {
+                if (state.currentRound > 8) return
                 showRegionArea(state.availableRegionCards)
                 selectableAreaText.text = "PHASE: PLAY HAND CARD"
             }
@@ -1173,7 +1175,7 @@ class FarAwayScene(
         val phase = state.phase
         val currentPlayer = state.players[state.currentPlayer % state.players.size]
 
-        if(simulationSpeed == 0.0){
+        if (simulationSpeed == 0.0) {
             setSpeed(1.0)
         }
 
@@ -1249,7 +1251,7 @@ class FarAwayScene(
         val phase = state.phase
 
 
-        if (! isClickable(clickedView)) return
+        if (!isClickable(clickedView)) return
 
         val isSelected = selectedCards.any { it.id == clickedCard.id }
 
@@ -1418,9 +1420,9 @@ class FarAwayScene(
 
                 label.text = player.name
 
-                if(game.isOnlineGame && (player.type == PlayerType.LOCAL || player.type == PlayerType.BOT)){
+                if (game.isOnlineGame && (player.type == PlayerType.LOCAL || player.type == PlayerType.BOT)) {
                     label.text = "YOU"
-                }else{
+                } else {
                     label.text = player.name
                 }
 
@@ -1534,7 +1536,7 @@ class FarAwayScene(
 
         updateMiddleSection()
 
-        if (! app.advancedMode) {
+        if (!app.advancedMode) {
             updateHandcards()
         }
 
@@ -1551,7 +1553,6 @@ class FarAwayScene(
         }
 
         updateButtons()
-
 
         performNextMove()
     }
@@ -1575,9 +1576,9 @@ class FarAwayScene(
             updateMiddleSection()
             actionButton.isDisabled = false
         } else {
-            if(game.isOnlineGame && state.phase != Phase.SELECT_STARTING_HAND){
+            if (game.isOnlineGame && state.phase != Phase.SELECT_STARTING_HAND) {
                 updateHandcards()
-            }else{
+            } else {
                 handCardsView.clear()
             }
 
@@ -1762,7 +1763,8 @@ class FarAwayScene(
 
         updateMiddleSection()
 
-        performNextMove()
+        if (rootService.currentGame != null) performNextMove()
+
     }
 
 

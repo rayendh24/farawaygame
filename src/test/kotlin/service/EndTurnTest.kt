@@ -46,6 +46,8 @@ class EndTurnTest {
         testRefreshable = TestRefreshable(rootService)
         rootService.addRefreshable(testRefreshable)
         rootService.currentGame = game
+
+        testRefreshable.reset()
     }
 
 
@@ -89,7 +91,7 @@ class EndTurnTest {
         // Check Player Index (is set to 0 in endPhase())
         assertEquals(0, state.currentPlayer)
 
-        assertTrue(testRefreshable.refreshAfterEndTurnCalled, "Refreshable should be called")
+        assertTrue(testRefreshable.refreshAfterEndPhaseCalled, "Refreshable should be called")
 
         //  it is the last turn of PLAY_HAND_CARD and should not be refilled
         // CORRECT THE real number of SanctuaryCards the first player next phase should see
