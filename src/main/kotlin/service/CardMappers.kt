@@ -13,15 +13,17 @@ fun CardDTO.toEntity(): Card {
     var mappedQuestType = QuestType.NONE
     var mappedQuestPoints = 0
     var mappedQuestBiomes = listOf<Biome>()
+    var mappedConditions  = listOf<Symbol>()
     var mappedQuestSymbols = listOf<Symbol>()
 
     // Does the quest exists?
     val currentQuest = this.quest
     if (currentQuest != null) {
         mappedQuestPoints = currentQuest.fame
-        mappedQuestSymbols = currentQuest.prerequisites.toSymbolList()
+        mappedConditions = currentQuest.prerequisites.toSymbolList()
 
         // Use helper-functions to fill the data
+        mappedQuestSymbols = extractQuestSymbol(currentQuest.types)
         mappedQuestType = determineQuestType(currentQuest.types)
         mappedQuestBiomes = extractQuestBiomes(currentQuest.types)
     }
@@ -46,7 +48,7 @@ fun CardDTO.toEntity(): Card {
             questPoints = mappedQuestPoints,
             night = this.time.night,
             regionTime = this.time.duration,
-            conditions = emptyList(), // JSON does not strictly have "play conditions", only quest prerequisites
+            conditions = mappedConditions,
             quest = mappedQuestType,
             questBiomes = mappedQuestBiomes,
             symbol = mappedSymbols,
@@ -80,6 +82,20 @@ private fun SymbolCountsDTO.toSymbolList(): List<Symbol> {
     repeat(this.plant) { list.add(Symbol.PLANT) }
     return list
 }
+
+/**
+ * Help function that converts any quest.types to corresponding [RegionCard.questSymbol]
+ */
+private fun extractQuestSymbol(types: List<String>): List<Symbol> {
+  return when {
+    types.isEmpty() -> listOf()
+    types.contains("wonders_plant") -> listOf(Symbol.PLANT)
+    types.contains("wonders_animal") -> listOf(Symbol.ANIMAL)
+    types.contains("wonders_mineral") -> listOf(Symbol.MINERAL)
+    else -> listOf()
+  }
+}
+
 
 /**
  * Help function to decide the QuestType based on the list of strings.

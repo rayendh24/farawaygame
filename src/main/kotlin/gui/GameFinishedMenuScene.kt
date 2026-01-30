@@ -1,10 +1,13 @@
 package gui
 
+import entity.Card
 import entity.Player
+import gui.FarAwayScene.FarawayCardView
 import gui.components.PlayerPointsView
 import service.Refreshable
 import service.RootService
 import tools.aqua.bgw.components.StaticComponentView
+import tools.aqua.bgw.components.gamecomponentviews.CardView
 import tools.aqua.bgw.components.layoutviews.Pane
 import tools.aqua.bgw.components.uicomponents.Button
 import tools.aqua.bgw.components.uicomponents.Label
@@ -33,6 +36,8 @@ class GameFinishedMenuScene(
         "1", "2", "3", "4", "5", "6", "7", "8"
     )
     private val paneHeight = 890
+
+    private val imageLoader = CardImageLoader()
 
     private val playerNameLabels = List(6) { index ->
         Label(
@@ -172,7 +177,76 @@ class GameFinishedMenuScene(
         }
     }
 
+    private val playerInventoryOverlay = Pane<StaticComponentView<*>>(
+        posX = 0,
+        posY = 0,
+        width = 1920,
+        height = 915,
+        visual = ColorVisual.TRANSPARENT
+    ).apply {
+        isVisible = false
+    }
 
+    private val playerInventoryBackground = Label (
+        posX = 0,
+        posY = 165,
+        width = 1920,
+        height = 915,
+        visual = ImageVisual("backgrounds/area.png")
+    ).apply {
+        opacity = 0.85
+    }
+
+    private val overlayStoryView = Pane<CardView>(
+        posX = 70,
+        posY = 285,
+        width = 1470,
+        height = 190,
+        visual = ColorVisual.TRANSPARENT
+    )
+
+    private val overlaySanctuaryView = Pane<CardView>(
+        posX = 70,
+        posY = 562,
+        width = 1170,
+        height = 200,
+        visual = ColorVisual.TRANSPARENT
+    )
+
+
+    private val playerStoryText = Label(
+        posX = 70,
+        posY = 210,
+        width = 339,
+        height = 60,
+        text = "PLAYER STORY",
+        font = Font(
+            size = 16,
+            color = Color(0x3A213E),
+            family = "Inter",
+            fontWeight = Font.FontWeight.EXTRA_BOLD
+        )
+    ).apply {
+        visual = ImageVisual("buttons/blankButton02.png")
+        isVisible = false
+    }
+
+    private val playerSanctuariesText = Label(
+        posX = 70,
+        posY = 486,
+        width = 339,
+        height = 60,
+        text = "PLAYER SANCTUARIES",
+        font = Font(
+            size = 16,
+            color = Color(0x3A213E),
+            family = "Inter",
+            fontWeight = Font.FontWeight.EXTRA_BOLD
+        )
+    ).apply {
+        visual = ImageVisual("buttons/blankButton02.png")
+        isVisible = false
+    }
 
 
 
@@ -215,8 +289,17 @@ class GameFinishedMenuScene(
             winnerTextRight,
             winnerPlayerLeft,
             winnerPlayerRight,
-            contentPane
+            contentPane,
+            playerInventoryOverlay
         )
+
+        playerInventoryOverlay.add(playerInventoryBackground)
+        playerInventoryOverlay.add(playerStoryText)
+        playerInventoryOverlay.add(playerSanctuariesText)
+
+        playerInventoryOverlay.add(overlayStoryView)
+        playerInventoryOverlay.add(overlaySanctuaryView)
+
 
         contentPane.add(tableBackground)
         contentPane.addAll(scoreColumnBackgrounds)
@@ -224,6 +307,57 @@ class GameFinishedMenuScene(
         contentPane.addAll(playerNameLabels)
         contentPane.addAll(allTotalScores)
         contentPane.addAll(roundLabels)
+
+        playerInventoryOverlay.onMouseClicked = {
+            playerInventoryOverlay.isVisible = false
+        }
+    }
+
+
+    private fun <T : Card> fillAreaWithCards(
+        areaPane: Pane<CardView>,
+        cards: List<T>,
+        cardWidth: Number,
+        cardHeight: Number,
+        gapX: Number,
+        gapY: Number,
+        startX: Number,
+        startY: Number,
+        maxPerRow: Int,
+        onCardClicked: (T, FarawayCardView) -> Unit
+    ) {
+
+        areaPane.clear()
+
+        cards.forEachIndexed { index, card ->
+
+            val col = index % maxPerRow
+            val row = index / maxPerRow
+
+            val posX = startX.toDouble() + col * (cardWidth.toDouble() + gapX.toDouble())
+
+            val posY = startY.toDouble() + row * (cardHeight.toDouble() + gapY.toDouble())
+
+
+            val frontVisual = imageLoader.frontImage(card)
+
+            val cardView = FarawayCardView(
+                card = card,
+                front = frontVisual
+            ).apply {
+
+                width = cardWidth.toDouble()
+                height = cardHeight.toDouble()
+                this.posX = posX
+                this.posY = posY
+
+
+            }
+            cardView.onMouseClicked = {
+                onCardClicked(card, cardView)
+            }
+            areaPane.add(cardView)
+        }
     }
 
     /**
@@ -246,8 +380,40 @@ class GameFinishedMenuScene(
 
             playerFaces[index].visual =
                 ImageVisual("avatar/$safeIndex.png")
-        }
 
+
+            playerFaces[index].onMouseClicked = {
+                playerInventoryOverlay.isVisible = true
+                playerStoryText.isVisible = true
+                playerSanctuariesText.isVisible = true
+
+                fillAreaWithCards(
+                    areaPane = overlayStoryView,
+                    cards = player.playedRegionCards,
+                    cardWidth = 186,
+                    cardHeight = 186,
+                    gapX = 27,
+                    gapY = 0,
+                    startX = 0,
+                    startY = 0,
+                    maxPerRow = 8
+                ) { _ , _ -> }
+
+                fillAreaWithCards(
+                    areaPane = overlaySanctuaryView,
+                    cards = player.playedSanctuaryCards,
+                    cardWidth = 125,
+                    cardHeight = 192,
+                    gapX = 27,
+                    gapY = 0,
+                    startX = 0,
+                    startY = 0,
+                    maxPerRow = 8
+                ) { _ , _ -> }
+            }
+            playerFaces[index].onMouseEntered = { playerFaces[index].opacity = 0.8}
+            playerFaces[index].onMouseExited = { playerFaces[index].opacity = 1.0}
+        }
 
         winner?.let {
             winnerPlayerLeft.text = it.name
