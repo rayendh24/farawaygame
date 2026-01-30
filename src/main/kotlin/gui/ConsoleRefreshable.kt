@@ -136,7 +136,7 @@ class ConsoleRefreshable(private val root: RootService) : Refreshable {
     override fun refreshAfterSelectSanctuaryCard(sanctuaryCard: SanctuaryCard) {
       logger.info(" Selected a sanctuary card:")
 
-      val game = checkNotNull(root.currentGame) { "No game is currently loaded." }
+      val game  = root.currentGame ?: return
       val gameState = checkNotNull(game.currentState) { "No state available."}
 
       logger.info("{} has selected a sanctuary card with ID = {}",

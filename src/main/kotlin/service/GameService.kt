@@ -3,7 +3,7 @@ package service
 import entity.*
 import kotlinx.serialization.json.Json
 import kotlin.checkNotNull
-import org.slf4j.Logger
+// import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 /**
  * Service layer class providing the logic for actions that are not directly related to
@@ -169,8 +169,8 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         Phase.SELECT_CARDS -> if (!wasLastOnTurn) refillSelectableSanctuaryCards()
         else -> {}
       }
+       if (!wasLastOnTurn) onAllRefreshables {refreshAfterEndTurn()}
 
-      onAllRefreshables {refreshAfterEndTurn()}
 
       // The redoStack needs to be cleared, when a move has been done
       game.redoStack.clear()
@@ -209,11 +209,6 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
       val currentPlayerIndex = state.currentPlayer % state.players.size
       require(currentPlayerIndex == 0) { "Not all players did their action" }
 
-      if (state.players.all { it.playedRegionCards.size == 8 } && state.phase == Phase.SELECT_CARDS) {
-        endGame()
-        return
-      }
-
       when (state.phase) {
         Phase.PLAY_HAND_CARD -> {
           state.phase = Phase.SELECT_CARDS
@@ -228,6 +223,10 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
           // End of SELECT_CARDS-Phase:
           // Prepare new round with the region cards in center
           state.currentRound += 1
+          if (state.currentRound == 9) {
+            endGame()
+            return
+          }
           state.phase = Phase.PLAY_HAND_CARD
           state.currentPlayer = 0
 
@@ -246,6 +245,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
       }
 
       logger.info("Phase ended, transitioning from {}", state.phase)
+
       // Refresh UI
       onAllRefreshables { refreshAfterEndPhase(state.phase) }
     }
