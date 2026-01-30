@@ -244,8 +244,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
     internal fun startJoinedGame(message: InitMessage) {
         logger.info(
             "startJoinedGame called: isAdvanced={}, players={}",
-            message.isAdvanced,
-            message.players.map { it.first }
+            message.isAdvanced, message.players.map { it.first }
         )
         check(connectionState == ConnectionState.WAITING_FOR_INIT) {
             "Tried to start a game without being in a lobby"
@@ -257,11 +256,10 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         val game = FarawayGame()
         val cardMapper = idToEntity()
         val state = GameState(
-            currentPlayer = 0,
-            currentRound = 1,
+            currentPlayer = 0, currentRound = 1,
             phase = if (message.isAdvanced) Phase.SELECT_STARTING_HAND else Phase.PLAY_HAND_CARD
         )
-        message.players.forEachIndexed { index, (name, cards) ->
+        message.players.forEachIndexed { _ , (name, cards) ->
             // select the player types of the other players according to the clientType attribute
             val playerIndex = client.joinedPlayers.indexOf(name)
             var playerType = clientType[playerIndex]
@@ -305,8 +303,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
             }
             logger.info(
                 "Normal mode game started; currentPlayer={}, connectionState={}",
-                currentPlayer,
-                connectionState
+                currentPlayer, connectionState
             )
         }
         logger.debug("startJoinedGame")

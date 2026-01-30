@@ -99,6 +99,9 @@ class ConsoleBotSimulation {
         runGame()
     }
 
+    /**
+     * starts a game with Strategy bot against Smart bot
+     */
     fun testRandomVsStrategy() {
         root.addRefreshable(ConsoleRefreshable(root))
         root.gameService.startGame(

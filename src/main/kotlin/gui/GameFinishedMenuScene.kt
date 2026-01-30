@@ -260,13 +260,6 @@ class GameFinishedMenuScene(
         )
     }
 
-    private fun setWinnerFace(label: Label, winner: Player, players: List<Player>) {
-        val sortedNames = players.map { it.name.trim() }.sorted()
-        val avatarIndex = sortedNames.indexOf(winner.name.trim()) + 1
-        val safeIndex = if (avatarIndex > 0) avatarIndex else 1
-
-        label.visual = ImageVisual("avatar/$safeIndex.png")
-    }
 
     private val playerFaces = List(6) { index ->
         Label(
@@ -313,6 +306,14 @@ class GameFinishedMenuScene(
         }
     }
 
+
+    private fun setWinnerFace(label: Label, winner: Player, players: List<Player>) {
+        val sortedNames = players.map { it.name.trim() }.sorted()
+        val avatarIndex = sortedNames.indexOf(winner.name.trim()) + 1
+        val safeIndex = if (avatarIndex > 0) avatarIndex else 1
+
+        label.visual = ImageVisual("avatar/$safeIndex.png")
+    }
 
     private fun <T : Card> fillAreaWithCards(
         areaPane: Pane<CardView>,

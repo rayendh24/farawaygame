@@ -74,7 +74,8 @@ class ConsoleRefreshable(private val root: RootService) : Refreshable {
       logger.info("-------------------------------------------------------------------------------------")
 
       for(player in gameState.players) {
-          logger.info("{} has these sanctuary cards in his hand with IDs: {}", player.playedSanctuaryCards.forEach { it.id })
+          logger.info("{} has these sanctuary cards in his hand with IDs: {}",
+          player.playedSanctuaryCards.forEach { it.id })
           logger.info("{} has played these region cards with IDs: {}", player.playedRegionCards.forEach { it.id })
           logger.info(" {} has {} points, here's the point breakdown:", player.name, player.score)
         logger.info("-------------------------------------------------------------------------------------")

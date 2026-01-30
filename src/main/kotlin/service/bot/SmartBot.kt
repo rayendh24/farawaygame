@@ -246,7 +246,8 @@ class SmartBot : BotStrategy {
                 targets.sumOf { res.biomes.getOrDefault(it, 0) } * card.questPoints
             }
             QuestType.COLORSET -> {
-                val minSet = Biome.entries.filter { it != Biome.NONE }.minOfOrNull { res.biomes.getOrDefault(it, 0) } ?: 0
+                val minSet = Biome.entries.filter { it != Biome.NONE }
+                .minOfOrNull { res.biomes.getOrDefault(it, 0) } ?: 0
                 card.questPoints * minSet
             }
             QuestType.SYMBOL -> {
