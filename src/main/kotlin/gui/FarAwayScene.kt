@@ -1135,12 +1135,6 @@ class FarAwayScene(
 
         when (state.phase) {
             Phase.SELECT_CARDS -> {
-                if(state.currentRound == 8) {
-                    if (!game.isOnlineGame && state.players[state.currentPlayer].type != PlayerType.BOT) {
-                        rootService.playerActionService.selectRegionCard(null)
-                    }
-                    return
-                }
                 showRegionArea(state.availableRegionCards)
             }
 

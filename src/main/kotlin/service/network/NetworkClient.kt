@@ -24,7 +24,7 @@ import org.slf4j.LoggerFactory
  * @param networkService A reference to the [NetworkService]
  */
 class NetworkClient(clientName: String, server: String, secret: String,
-    var networkService: NetworkService) : BoardGameClient(clientName, server, secret, NetworkLogging.VERBOSE) {
+    var networkService: NetworkService) : BoardGameClient(clientName, server, secret, NetworkLogging.INFO) {
 
   /**
    * Our logger for info and debugging
