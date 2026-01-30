@@ -39,18 +39,11 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
    * @throws IllegalArgumentException If any parameter is empty or not initialized.
    */
     fun startGame(
-      players: List<String>,
-      botDifficulties: List<Int?>, // Since players' botDifficulty are null, list elements should be nullable
-      playerTypes: List<PlayerType>,
-      advancedHandCards: Boolean
+      players: List<String>, botDifficulties: List<Int?>, 
+      playerTypes: List<PlayerType>, advancedHandCards: Boolean
     ) {
-
-      logger.info(
-        "Starting game: players={}, types={}, advanced={}",
-        players,
-        playerTypes,
-        advancedHandCards
-      )
+      logger.info("Starting game: players={}, types={}, advanced={}",
+        players, playerTypes, advancedHandCards)
       // Having a notNull check is detrimental here, 
       // since we want our currentGame and currentState to be null at start
       check(rootService.currentGame == null) { "There should be no active game!" }
@@ -73,10 +66,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
       }
       val newGame = FarawayGame()
       val newState = GameState(
-        currentPlayer = 0,
-        currentRound = 1,
-        phase = Phase.PLAY_HAND_CARD
-      )
+        currentPlayer = 0, currentRound = 1, phase = Phase.PLAY_HAND_CARD)
       newGame.currentState = newState
       rootService.currentGame = newGame
       createRegionDrawStack()
@@ -87,11 +77,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         val diff: Int? = if (type == PlayerType.BOT) botDifficulties[i] else null
 
         newState.players.add(
-          Player(
-            name = players[i],
-            type = type,
-            botDifficulty = diff
-          )
+          Player(name = players[i],type = type, botDifficulty = diff)
         )
       }
       val cardsPerPlayer = if (advancedHandCards) 5 else 3
@@ -120,10 +106,8 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
       newGame.currentState = newState
       rootService.currentGame = newGame
 
-      logger.info(
-        "Game successfully started: players={}, phase={}",
-        newState.players.size,
-        newState.phase
+      logger.info("Game successfully started: players={}, phase={}",
+        newState.players.size, newState.phase
       )
       onAllRefreshables { refreshAfterStartGame() }
     }
