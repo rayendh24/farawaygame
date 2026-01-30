@@ -117,10 +117,10 @@ class CardMappersTest {
       assertEquals(QuestType.NIGHT, regionCard.quest)
       assertEquals(3, regionCard.questPoints)
       // Quest requires 1 mineral, 1 animal, 1 plant
-      assertEquals(3, regionCard.questSymbol.size)
-      assertTrue(regionCard.questSymbol.contains(Symbol.MINERAL))
-      assertTrue(regionCard.questSymbol.contains(Symbol.ANIMAL))
-      assertTrue(regionCard.questSymbol.contains(Symbol.PLANT))
+      assertEquals(3, regionCard.conditions.size)
+      assertTrue(regionCard.conditions.contains(Symbol.MINERAL))
+      assertTrue(regionCard.conditions.contains(Symbol.ANIMAL))
+      assertTrue(regionCard.conditions.contains(Symbol.PLANT))
     }
 
     /**
@@ -134,8 +134,8 @@ class CardMappersTest {
       val regionCard = card as RegionCard
       assertEquals(Biome.BLUE, regionCard.biome)
       assertEquals(24, regionCard.questPoints)
-      assertEquals(5, regionCard.questSymbol.size)
-      assertTrue(regionCard.questSymbol.all { it == Symbol.MINERAL })
+      assertEquals(5, regionCard.conditions.size)
+      assertTrue(regionCard.conditions.all { it == Symbol.MINERAL })
     }
 
     /**
