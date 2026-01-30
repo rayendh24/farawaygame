@@ -251,7 +251,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
     }
 
 
-    private fun endGame() {  
+    private fun endGame() {
       val game = checkNotNull(rootService.currentGame) { "No game running" }
       val state = checkNotNull(game.currentState) { "No game state" }
 
@@ -260,7 +260,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
 
       val winner = state.players.maxWith(
         compareBy<Player> { it.score }
-        .thenBy { player ->  player.playedRegionCards.minOf { -it.regionTime } }
+        .thenByDescending { player ->  player.playedRegionCards.minOf { it.regionTime } }
       )
       onAllRefreshables { refreshAfterEndGame(winner) }
       //Reset current game to null after refreshing
