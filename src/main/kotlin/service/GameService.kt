@@ -149,7 +149,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
 
       // Call refillSelectableSanctuaryCards according to the rules
       when (state.phase) {
-        Phase.PLAY_HAND_CARD -> if (wasLastOnTurn) refillSelectableSanctuaryCards()
+        // Phase.PLAY_HAND_CARD -> if (wasLastOnTurn) refillSelectableSanctuaryCards()
         Phase.SELECT_CARDS -> if (!wasLastOnTurn) refillSelectableSanctuaryCards()
         else -> {}
       }
