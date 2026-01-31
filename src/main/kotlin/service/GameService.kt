@@ -39,7 +39,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
    * @throws IllegalArgumentException If any parameter is empty or not initialized.
    */
     fun startGame(
-      players: List<String>, botDifficulties: List<Int?>, 
+      players: List<String>, botDifficulties: List<Int?>,
       playerTypes: List<PlayerType>, advancedHandCards: Boolean
     ) {
       logger.info("Starting game: players={}, types={}, advanced={}",

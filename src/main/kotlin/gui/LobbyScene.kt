@@ -40,6 +40,9 @@ class LobbyScene(
 
     private var randomPlayerOrder = false
 
+    private var selectedPlayer1: Int? = null
+    private var selectedPlayer2: Int? = null
+
 
     /**
      * Currently selected player types.
@@ -173,6 +176,17 @@ class LobbyScene(
             app = app
         ).apply {
 
+
+            pawn.onMouseClicked = {
+                handlePlayerSwapClick(index)
+                if (selectedPlayer1 != null && selectedPlayer2 != null) {
+                    val player1 = checkNotNull(selectedPlayer1)
+                    val player2 = checkNotNull(selectedPlayer2)
+                    swapPlayers(player1, player2)
+                }
+                updatePlayerSetupViews()
+            }
+
             addButton.onMouseClicked = {
                 if (playerCount < 6) {
                     addPlayer()
@@ -195,6 +209,7 @@ class LobbyScene(
     }
 
 
+
     /**
      * Initializes the scene by setting the background color and adding the label.
      */
@@ -213,14 +228,17 @@ class LobbyScene(
                     botDifficulties[id] = v.state
                     if (botDifficulties[id] != 0) {
                         playerTypes[id] = PlayerType.BOT
-                        if(networkMode){
+                        if (networkMode && id == localPlayerIndex) {
                             val client = checkNotNull(app.rootService.networkService.currentClient)
                             client.botDifficulty = botDifficulties[id]
                         }
-                    }else{
-                        playerTypes[id] = PlayerType.LOCAL
-
-                        if(networkMode){
+                    } else {
+                        if(networkMode && id != localPlayerIndex){
+                            playerTypes[id] = PlayerType.REMOTE
+                        }else {
+                            playerTypes[id] = PlayerType.LOCAL
+                        }
+                        if (networkMode && id == localPlayerIndex) {
                             val client = checkNotNull(app.rootService.networkService.currentClient)
                             client.botDifficulty = null
                         }
@@ -244,6 +262,19 @@ class LobbyScene(
 
         updateAdvButton()
         updateRndButton()
+    }
+
+    private fun handlePlayerSwapClick(index: Int) {
+        if (selectedPlayer1 == null) {
+            selectedPlayer1 = index
+        } else if (selectedPlayer1 == index) {
+            selectedPlayer1 = null
+        } else if (selectedPlayer2 == null) {
+            selectedPlayer2 = index
+        } else if (selectedPlayer2 == index) {
+            selectedPlayer1 = null
+        }
+        updatePlayerSetupViews()
     }
 
     private fun updateAdvButton() {
@@ -272,13 +303,16 @@ class LobbyScene(
 
         val index = playerTypes.size
 
+        if (index > 0){
+            playerSetupViews[index].difficultyButton.isVisible = false
+        }
         val playerType = if (!networkMode || localPlayerIndex == index) {
             PlayerType.LOCAL
         } else {
             PlayerType.REMOTE
         }
 
-        var playerName = " "
+        var playerName = ""
 
         if (networkMode) {
             val client = checkNotNull(root.networkService.currentClient)
@@ -296,8 +330,7 @@ class LobbyScene(
             } else {
                 playerNames.add(botName)
             }
-        }
-        else {
+        } else {
             playerTypes.add(playerType)
             playerNames.add(playerName)
         }
@@ -316,8 +349,57 @@ class LobbyScene(
         playerTypes.removeLast()
         botDifficulties.removeLast()
         playerNames.removeLast()
+        if (playerCount > 0) {
+            updatePlayerSetupViews()
+        }
+    }
 
+    private fun swapPlayers(playerIndex1: Int, playerIndex2: Int) {
+        val name1 = playerNames[playerIndex1]
+        val type1 = playerTypes[playerIndex1]
+        val botDifficulty1 = botDifficulties[playerIndex1]
+
+        val name2 = playerNames[playerIndex2]
+        val type2 = playerTypes[playerIndex2]
+        val botDifficulty2 = botDifficulties[playerIndex2]
+
+        var botState1 = botDifficulties[playerIndex1]
+        if (botState1 == null) {
+            botState1 = 0
+        }
+
+        val tempVisual = playerSetupViews[playerIndex1].pawn.visual
+        playerSetupViews[playerIndex1].pawn.visual = playerSetupViews[playerIndex2].pawn.visual
+        playerSetupViews[playerIndex2].pawn.visual = tempVisual
+
+        playerSetupViews[playerIndex1].state = playerSetupViews[playerIndex2].state
+        playerSetupViews[playerIndex2].state = botState1
+
+        playerNames[playerIndex1] = name2
+        playerTypes[playerIndex1] = type2
+        botDifficulties[playerIndex1] = botDifficulty2
+
+        playerNames[playerIndex2] = name1
+        playerTypes[playerIndex2] = type1
+        botDifficulties[playerIndex2] = botDifficulty1
+
+        if (networkMode) {
+            if (localPlayerIndex == playerIndex1) {
+                localPlayerIndex = playerIndex2
+            } else if (localPlayerIndex == playerIndex2) {
+                localPlayerIndex = playerIndex1
+            }
+        }
+
+        selectedPlayer1 = null
+        selectedPlayer2 = null
+        playerSetupViews[playerIndex1].updatePlayerCard()
+        playerSetupViews[playerIndex2].updatePlayerCard()
+
+        playerSetupViews[playerIndex1].difficultyButton.isVisible = playerTypes[playerIndex1] == PlayerType.LOCAL
+        playerSetupViews[playerIndex2].difficultyButton.isVisible = playerTypes[playerIndex2] == PlayerType.LOCAL
         updatePlayerSetupViews()
+
     }
 
     private fun randomizePlayerOrder() {
@@ -391,6 +473,9 @@ class LobbyScene(
         // val sortedName = currentNames.filter { it.isNotBlank() }.sorted()
 
         playerSetupViews.forEachIndexed { index, view ->
+
+            view.scale = if (index == selectedPlayer1 || index == selectedPlayer2) 1.1 else 1.0
+
             view.isVisible = index < playerCount
 
             val type = if (index < playerTypes.size) playerTypes[index] else PlayerType.LOCAL
@@ -405,28 +490,19 @@ class LobbyScene(
 
             if (!networkMode) {
                 view.addButton.isVisible = isLastVisible && playerCount < playerSetupViews.size
+                view.difficultyButton.isVisible = true
             } else {
                 view.addButton.isVisible = false
                 view.removeButton.isVisible = false
-                if (index > 0) {
-                    view.difficultyButton.isVisible = false
-                }
+
+                view.difficultyButton.isVisible = (index == localPlayerIndex)
             }
 
 
 
             view.removeButton.isVisible = isLastVisible && playerCount > 2
 
-            if (index < playerNames.size) {
-                val fullName = playerNames[index]
-                val name = fullName.trim()
 
-//                val avatarIndex = if (name.isNotBlank()) {
-//                    sortedName.indexOf(name) + 1
-//                } else {
-//                    index + 1
-//                }
-            }
         }
     }
 
@@ -464,11 +540,26 @@ class LobbyScene(
 
     }
 
+    /**
+     * Adjusts the GUI if a player joins in lobby
+     */
     override fun refreshAfterPlayerAdjustment() {
         addPlayer()
         println("refreshAfterPlayerAdjustment in LobbyScene")
     }
+
+    /**
+     * Resets every playerView to default state after 
+     * [service.GameService.endGame] is called
+     */
+    override fun refreshAfterEndGame(winner: Player?) {
+        playerSetupViews.forEach { view ->
+            view.resetToDefault()
+        }
+    }
 }
+
+
 
 
 
