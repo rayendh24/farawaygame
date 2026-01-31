@@ -11,7 +11,7 @@ import tools.aqua.bgw.visual.ImageVisual
 import tools.aqua.bgw.visual.Visual
 
 /**
- * Custom component for the player view in the [gui.lobbyScene].
+ * Custom component for the player view in the [gui.LobbyScene].
  *
  * Contains the player pawn as well as buttons for player type and bot difficulty.
  *
@@ -51,7 +51,7 @@ class PlayerSetupView(
             updatePlayerCard()
         }
 
-    private val playerCard = Label(
+     val playerCard = Label(
         posX = this.width / 2 - cardWidth / 2,
         posY = 0,
         width = cardWidth,
@@ -63,7 +63,7 @@ class PlayerSetupView(
         }
     )
 
-    private val pawn = Label(
+    val pawn = Label(
         posX = this.width / 2 - pawnSize / 2,
         posY = 60,
         width = pawnSize,
@@ -98,7 +98,7 @@ class PlayerSetupView(
         },
         text = "Player ${playerId + 1}"
     ).apply {
-        onKeyPressed = {
+        onTextChanged = {
             onChanged?.invoke(playerId)
         }
 
@@ -185,7 +185,10 @@ class PlayerSetupView(
         updatePlayerCard()
     }
 
-    private fun updatePlayerCard() {
+    /**
+     * Updates the player card in if the player is a bot
+     */
+     fun updatePlayerCard() {
         botName.isVisible = this.isVisible && state != 0
         nameField.isVisible = this.isVisible && state == 0
 
@@ -193,6 +196,8 @@ class PlayerSetupView(
         if (state == 2) botName.text = "Bot #${playerId + 1} hard"
 
         nameField.isDisabled = remotePlayer
+
+        difficultyButton.visual = ImageVisual(visuals[state])
 
     }
 

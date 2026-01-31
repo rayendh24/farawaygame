@@ -1,5 +1,6 @@
 package gui
 
+import gui.types.LobbyMode
 import service.Refreshable
 import service.RootService
 import tools.aqua.bgw.core.MenuScene
@@ -42,7 +43,7 @@ class NewGameMenuScene(
         )
     ).apply{
         onMouseClicked = {
-            //app.lobbyScene.isOnlineMode = false
+            app.lobbyScene.setNetworkMode(LobbyMode.LOCAL, 2, null)
             app.showMenuScene(app.lobbyScene)
 
         }
