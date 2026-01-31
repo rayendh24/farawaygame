@@ -404,30 +404,31 @@ class LobbyScene(
 
     private fun randomizePlayerOrder() {
 
-        val playerPackage = mutableListOf<PlayerConfig>()
+        val playerPackage = playerNames.indices.toList().shuffled()
 
-        for (i in playerNames.indices) {
-            val name = playerNames[i]
-            val type = playerTypes[i]
-            val botDifficulty = botDifficulties[i]
+        val oldNames = playerNames.toList()
+        val oldTypes = playerTypes.toList()
+        val oldDifficulties = botDifficulties.toList()
 
-            val player = PlayerConfig(name, type, botDifficulty)
+        val oldAvatars = playerNames.indices.map { playerSetupViews[it].pawn.visual }
+        val oldStates = playerNames.indices.map { playerSetupViews[it].state }
 
+        val oldLocalIndex = localPlayerIndex
 
-            playerPackage.add(player)
+        for(newIndex in playerPackage.indices){
+            val oldIndex = playerPackage[newIndex]
 
+            playerNames[newIndex] = oldNames[oldIndex]
+            playerTypes[newIndex] = oldTypes[oldIndex]
+            botDifficulties[newIndex] = oldDifficulties[oldIndex]
+
+            playerSetupViews[newIndex].pawn.visual = oldAvatars[oldIndex]
+            playerSetupViews[newIndex].state = oldStates[oldIndex]
+
+            if(oldLocalIndex == oldIndex){
+                localPlayerIndex = newIndex
+            }
         }
-        playerPackage.shuffle()
-
-        println(playerNames.size)
-
-        for (i in playerPackage.indices) {
-            println(i)
-            playerNames[i] = playerPackage[i].name
-            playerTypes[i] = playerPackage[i].type
-            botDifficulties[i] = playerPackage[i].botDifficulty
-        }
-
         updatePlayerSetupViews()
     }
 
