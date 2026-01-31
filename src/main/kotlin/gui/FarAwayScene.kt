@@ -1124,6 +1124,7 @@ class FarAwayScene(
         val currentPlayer = state.players[state.currentPlayer % state.players.size]
 
         if (currentPlayer.selectableSanctuaryCards.isNotEmpty()) {
+            updateSanctuaryStackView(state.drawPileSanctuary, sanctuaryStack)
             showSanctuaryArea(currentPlayer.selectableSanctuaryCards)
             return
         }
